@@ -3419,6 +3419,7 @@ MonoBehaviour:
     _point: {fileID: 1556074152}
   _waves:
   - {fileID: 11400000, guid: e55d63cda3013434f9cbf549bcc8082e, type: 2}
+  - {fileID: 11400000, guid: e55d63cda3013434f9cbf549bcc8082e, type: 2}
 --- !u!4 &538230579
 Transform:
   m_ObjectHideFlags: 0
