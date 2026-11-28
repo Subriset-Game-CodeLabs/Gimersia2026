@@ -41,6 +41,8 @@ public class SpiritAnimator : MonoBehaviour
     };
     [SerializeField] private WeightedAnimState _specialAttackState =
         new WeightedAnimState { stateName = "SpecialAttack", weight = 15f };
+    [Tooltip("Nomor frame pada klip SpecialAttack untuk memunculkan VFX/serangan (dipakai jika klip belum memiliki Animation Event 'OnFireProjectile' / 'OnTriggerSpecialVfx').")]
+    [SerializeField, Min(0)] private int _specialAttackTriggerFrame = 15;
 
     [Header("4. Pohon / Work (4 Animasi Acak)")]
     [SerializeField] private WeightedAnimState[] _treeWorkStates =
@@ -60,6 +62,7 @@ public class SpiritAnimator : MonoBehaviour
     private bool _isPlayingLongIdle;
     private bool _isMovingVisual;
     private bool _isAttackPlaying;
+    private bool _specialFrameFallbackTriggered;
     private string _currentStateName;
 
     public bool IsAttackInProgress => _isAttackPlaying;
@@ -102,6 +105,7 @@ public class SpiritAnimator : MonoBehaviour
     private void HandleSpiritStateChanged(SpiritState newState)
     {
         _isAttackPlaying = false;
+        _specialFrameFallbackTriggered = false;
 
         switch (newState)
         {
@@ -175,6 +179,7 @@ public class SpiritAnimator : MonoBehaviour
                 _isMovingVisual = true;
                 _moveVisualStartedAt = Time.time;
                 _isAttackPlaying = false;
+                _specialFrameFallbackTriggered = false;
                 CrossFadeTo(_moveStateName);
             }
             else if (!chasing && _isMovingVisual)
@@ -185,12 +190,59 @@ public class SpiritAnimator : MonoBehaviour
                     PlayRandomIdle(forceLongIdle: false);
                 }
             }
-            else if (!chasing && _isAttackPlaying && HasCurrentClipFinished(ignoreLoopFlag: true))
+            else if (!chasing && _isAttackPlaying)
             {
-                _isAttackPlaying = false;
-                PlayRandomIdle(forceLongIdle: false);
+                EvaluateSpecialAttackFrameFallback();
+
+                if (HasCurrentClipFinished(ignoreLoopFlag: true))
+                {
+                    _isAttackPlaying = false;
+                    PlayRandomIdle(forceLongIdle: false);
+                }
             }
         }
+    }
+
+    private void EvaluateSpecialAttackFrameFallback()
+    {
+        if (_specialFrameFallbackTriggered || _specialAttackTriggerFrame <= 0) return;
+        if (_currentStateName != _specialAttackState.stateName) return;
+        if (_animator.IsInTransition(0)) return;
+
+        AnimatorStateInfo info = _animator.GetCurrentAnimatorStateInfo(0);
+        if (!info.IsName(_specialAttackState.stateName)) return;
+
+        AnimatorClipInfo[] clipInfos = _animator.GetCurrentAnimatorClipInfo(0);
+        AnimationClip activeClip = (clipInfos != null && clipInfos.Length > 0) ? clipInfos[0].clip : null;
+        if (activeClip == null) return;
+
+        // Jika klip sudah memiliki Animation Event, biarkan Animation Event yang memicu
+        if (ClipHasReleaseEvent(activeClip)) return;
+
+        float totalFrames = Mathf.Max(1f, activeClip.length * activeClip.frameRate);
+        float targetNormalizedTime = Mathf.Clamp01(_specialAttackTriggerFrame / totalFrames);
+
+        if (info.normalizedTime >= targetNormalizedTime)
+        {
+            _specialFrameFallbackTriggered = true;
+            _controller.TriggerAnimationProjectileRelease();
+        }
+    }
+
+    private static bool ClipHasReleaseEvent(AnimationClip clip)
+    {
+        if (clip == null) return false;
+        AnimationEvent[] events = clip.events;
+        for (int i = 0; i < events.Length; i++)
+        {
+            string fn = events[i].functionName;
+            if (fn == nameof(SpiritAnimationEvents.OnFireProjectile) ||
+                fn == nameof(SpiritAnimationEvents.OnTriggerSpecialVfx))
+            {
+                return true;
+            }
+        }
+        return false;
     }
 
     public bool PlayAttack(float attackSpeedMultiplier)
@@ -199,6 +251,7 @@ public class SpiritAnimator : MonoBehaviour
         _isPlayingLongIdle = false;
         _isMovingVisual = false;
         _isAttackPlaying = true;
+        _specialFrameFallbackTriggered = false;
 
         if (_animator != null && !string.IsNullOrEmpty(_attackSpeedParam))
         {

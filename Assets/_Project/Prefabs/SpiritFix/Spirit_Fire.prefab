@@ -475,7 +475,7 @@ Animator:
   m_GameObject: {fileID: 2857255032970657408}
   m_Enabled: 1
   m_Avatar: {fileID: 9000000, guid: 0ca45d9d8f992fa43878c7706c579a1b, type: 3}
-  m_Controller: {fileID: 9100000, guid: 3b6abc8a5555f774cb2cbf97ec1000b5, type: 2}
+  m_Controller: {fileID: 9100000, guid: 5348b460b2d3bab43b7ed2938fc8a62c, type: 2}
   m_CullingMode: 1
   m_UpdateMode: 0
   m_ApplyRootMotion: 0
@@ -1396,7 +1396,9 @@ MonoBehaviour:
   _combatSettings: {fileID: 11400000, guid: 6c8fdfb0428eb5943ac006cc82f0cbbc, type: 2}
   _logItemDamageSnapshots: 0
   _specialAttackDamageMultiplier: 1.6
-  _specialProjectileScale: 1.65
+  _specialProjectileScale: 1
+  _specialAttackAoERadius: 2.2
+  _specialAoEDamageMultiplier: 0.6
   _shoreFormationSpacing: 0.85
 --- !u!114 &6108080466372183369
 MonoBehaviour:
@@ -1413,6 +1415,19 @@ MonoBehaviour:
   _element: 2
   _projectilePrefab: {fileID: 5453607566418548200, guid: 55b649725a774114db9df67c415a2b1f, type: 3}
   _projectileSpawnPoint: {fileID: 2129808919053835304}
+  _useTargetVfxForSpecialAttack: 0
+  _specialAttackVfxPrefab: {fileID: 0}
+  _specialVfxPositionOffset: {x: 0, y: -0.25, z: 0}
+  _specialVfxRotationOffset: {x: 0, y: 0, z: 0}
+  _specialVfxScale: 1
+  _specialVfxFollowTarget: 1
+  _specialVfxDamageDelay: 0.5
+  _specialVfxDestroyDuration: 0
+  _specialProjectilePrefab: {fileID: 0}
+  _specialProjectileAttachedVfxPrefab: {fileID: 7251879486380165639, guid: c2f6a8962aac3814aa56cb9647c93470, type: 3}
+  _specialProjectileVfxPositionOffset: {x: 0, y: 0, z: 0}
+  _specialProjectileVfxRotationOffset: {x: -90, y: 0, z: 0}
+  _specialProjectileVfxScale: 4
   _selectionRing: {fileID: 8381218445791120431}
   _selectionTriangleIndicator: {fileID: 5137681802849673398}
   _attackRangeCylinder: {fileID: 3299360786574707420}
@@ -1461,6 +1476,7 @@ MonoBehaviour:
   _specialAttackState:
     stateName: SpecialAttack
     weight: 15
+  _specialAttackTriggerFrame: 15
   _treeWorkStates:
   - stateName: Work_1
     weight: 25

@@ -18,4 +18,12 @@ public class SpiritAnimationEvents : MonoBehaviour
         if (_controller != null)
             _controller.TriggerAnimationProjectileRelease();
     }
+
+    /// <summary>
+    /// Alias event opsional khusus untuk frame kemunculan VFX pada animasi SpecialAttack.
+    /// </summary>
+    public void OnTriggerSpecialVfx()
+    {
+        OnFireProjectile();
+    }
 }

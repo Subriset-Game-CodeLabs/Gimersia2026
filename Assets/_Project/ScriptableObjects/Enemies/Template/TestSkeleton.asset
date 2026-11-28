@@ -37,6 +37,6 @@ MonoBehaviour:
     - Skeleton_19
     - Skeleton_20
     _spawnPointId: 
-    _count: 1
+    _count: 4
     _spawnInterval: 3
     _initialDelay: 0

@@ -1195,6 +1195,8 @@ MonoBehaviour:
   _logItemDamageSnapshots: 0
   _specialAttackDamageMultiplier: 1.6
   _specialProjectileScale: 1.65
+  _specialAttackAoERadius: 2.2
+  _specialAoEDamageMultiplier: 0.6
   _shoreFormationSpacing: 0.85
 --- !u!114 &6108080466372183369
 MonoBehaviour:
@@ -1211,6 +1213,19 @@ MonoBehaviour:
   _element: 1
   _projectilePrefab: {fileID: 5453607566418548200, guid: 0c15289fc61dc8547a2b96b55dcfd84f, type: 3}
   _projectileSpawnPoint: {fileID: 2129808919053835304}
+  _useTargetVfxForSpecialAttack: 1
+  _specialAttackVfxPrefab: {fileID: 5911893088733641442, guid: f6573a110c1967643a98d0efdba24be8, type: 3}
+  _specialVfxPositionOffset: {x: 0, y: -0.25, z: 0}
+  _specialVfxRotationOffset: {x: 0, y: 0, z: 0}
+  _specialVfxScale: 1
+  _specialVfxFollowTarget: 1
+  _specialVfxDamageDelay: 1.2
+  _specialVfxDestroyDuration: 0
+  _specialProjectilePrefab: {fileID: 0}
+  _specialProjectileAttachedVfxPrefab: {fileID: 0}
+  _specialProjectileVfxPositionOffset: {x: 0, y: 0, z: 0}
+  _specialProjectileVfxRotationOffset: {x: -90, y: 0, z: 0}
+  _specialProjectileVfxScale: 1
   _selectionRing: {fileID: 8381218445791120431}
   _selectionTriangleIndicator: {fileID: 6542982345684904552}
   _attackRangeCylinder: {fileID: 9023813966861316554}
@@ -1259,6 +1274,7 @@ MonoBehaviour:
   _specialAttackState:
     stateName: SpecialAttack
     weight: 15
+  _specialAttackTriggerFrame: 15
   _treeWorkStates:
   - stateName: Work_1
     weight: 25
