@@ -50,11 +50,14 @@ public class IslandSpawner : MonoBehaviour
     {
         public IslandTile tile;
         public Transform transform;
+        public MeshRenderer[] renderers;
         public Vector3 targetLocalPos;
         public Vector3 targetLocalScale;
         public float screenTopScore;
         public float screenLeftTieBreaker;
     }
+
+    private readonly List<TileIntroEntry> _preparedTileEntries = new List<TileIntroEntry>(160);
 
     private void Awake()
     {
@@ -147,6 +150,12 @@ public class IslandSpawner : MonoBehaviour
 
     private IEnumerator RunIslandIntroSequenceRoutine()
     {
+        // Tunggu 1 frame agar seluruh Start() (termasuk IslandNavigation.BuildNavMesh) selesai
+        // selagi semua MeshRenderer tile masih aktif di permukaan Y=0 dan kamera masih tertutup awan.
+        yield return null;
+
+        SetPreparedTilesRendererEnabled(false);
+
         if (_openingDirector == null)
         {
 #if UNITY_2022_2_OR_NEWER
@@ -161,6 +170,7 @@ public class IslandSpawner : MonoBehaviour
             while (!_openingDirector.IsOpeningFinished)
                 yield return null;
         }
+
         // Tahap 1: Gelombang kemunculan seluruh 144 tile pulau dari sudut puncak atas belah ketupat
         yield return StartCoroutine(PlayTilesRisingWaveRoutine());
         IsIntroTilesRising = false;
@@ -212,8 +222,6 @@ public class IslandSpawner : MonoBehaviour
         }
     }
 
-    private readonly List<TileIntroEntry> _preparedTileEntries = new List<TileIntroEntry>(160);
-
     private void PrepareTilesForIntro()
     {
         _preparedTileEntries.Clear();
@@ -234,14 +242,14 @@ public class IslandSpawner : MonoBehaviour
                 Vector3 targetLocalScale = tileTransform.localScale;
                 Vector3 worldPos = tileTransform.position;
 
+                MeshRenderer[] renderers = tile.GetComponentsInChildren<MeshRenderer>(true);
                 tile.SetIntroAnimating(true);
-                tileTransform.localPosition = targetLocalPos + Vector3.down * _tileStartDepth;
-                tileTransform.localScale = targetLocalScale * _tileStartScale;
 
                 _preparedTileEntries.Add(new TileIntroEntry
                 {
                     tile = tile,
                     transform = tileTransform,
+                    renderers = renderers,
                     targetLocalPos = targetLocalPos,
                     targetLocalScale = targetLocalScale,
                     screenTopScore = Vector3.Dot(worldPos, topDirXZ),
@@ -260,6 +268,22 @@ public class IslandSpawner : MonoBehaviour
             });
         }
     }
+
+    private void SetPreparedTilesRendererEnabled(bool isEnabled)
+    {
+        for (int i = 0; i < _preparedTileEntries.Count; i++)
+        {
+            MeshRenderer[] renderers = _preparedTileEntries[i].renderers;
+            if (renderers == null) continue;
+
+            for (int r = 0; r < renderers.Length; r++)
+            {
+                if (renderers[r] != null)
+                    renderers[r].enabled = isEnabled;
+            }
+        }
+    }
+
     private IEnumerator PlayTilesRisingWaveRoutine()
     {
         if (_preparedTileEntries.Count == 0)
@@ -267,6 +291,18 @@ public class IslandSpawner : MonoBehaviour
 
         if (_preparedTileEntries.Count == 0)
             yield break;
+
+        for (int i = 0; i < _preparedTileEntries.Count; i++)
+        {
+            TileIntroEntry entry = _preparedTileEntries[i];
+            if (entry.transform != null)
+            {
+                entry.transform.localPosition = entry.targetLocalPos + Vector3.down * _tileStartDepth;
+                entry.transform.localScale = entry.targetLocalScale * _tileStartScale;
+            }
+        }
+
+        SetPreparedTilesRendererEnabled(true);
 
         float topMostScore = _preparedTileEntries[0].screenTopScore;
         float rowBandSize = 0.65f;

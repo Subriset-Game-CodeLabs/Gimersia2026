@@ -9718,7 +9718,7 @@ MonoBehaviour:
   _dirtyStageStagger: 0.13
   _dirtyBlockWaveDelay: 0.045
   _spiritSpawner: {fileID: 659813557}
-  _openingDirector: {fileID: 0}
+  _openingDirector: {fileID: 2099845898}
   _treePrefab: {fileID: 3697809676261520579, guid: 0dbefac6a036c9a449f64563500a496d, type: 3}
   _teamworkSettings: {fileID: 11400000, guid: 262761ec0639e8a47a0b3954b51ad648, type: 2}
 --- !u!4 &1948477041
