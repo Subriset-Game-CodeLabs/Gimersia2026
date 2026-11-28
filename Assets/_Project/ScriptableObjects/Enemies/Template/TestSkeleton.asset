@@ -10,7 +10,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7a097a236ab9cbb48bbfef8a9cf42260, type: 3}
-  m_Name: TestEnemySpawn
+  m_Name: TestSkeleton
   m_EditorClassIdentifier: Assembly-CSharp::EnemyWaveDefinition
   _groups:
   - _enemyDefinition: {fileID: 11400000, guid: 60871b05acb3da64d9396e4b3246e30c, type: 2}
@@ -37,6 +37,6 @@ MonoBehaviour:
     - Skeleton_19
     - Skeleton_20
     _spawnPointId: 
-    _count: 2
+    _count: 1
     _spawnInterval: 3
-    _initialDelay: 2
+    _initialDelay: 0

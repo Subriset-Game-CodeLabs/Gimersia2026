@@ -597,10 +597,11 @@ MonoBehaviour:
   _fireTreeVisual: {fileID: 4106394658576806618}
   _waterTreeVisual: {fileID: 3735218320661517438}
   _lightningTreeVisual: {fileID: 8658230695155814960}
+  _randomizeYRotation90: 1
   _elementPointLight: {fileID: 6940962015093499600}
   _lightHeightOffset: 1.65
-  _elementLightRange: 4.8
-  _nightLightIntensity: 2.6
+  _elementLightRange: 9.6
+  _nightLightIntensity: 1.95
   _dayLightIntensity: 0.25
   _lightFadeDuration: 1.8
   _fireLightColor: {r: 1, g: 0.48, b: 0.16, a: 1}

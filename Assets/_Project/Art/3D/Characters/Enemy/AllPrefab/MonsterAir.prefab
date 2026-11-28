@@ -30,7 +30,7 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 7342492960761817789}
-  m_LocalEulerAnglesHint: {x: -13.491329, y: -7.920531, z: -7.1296387}
+  m_LocalEulerAnglesHint: {x: -12.638067, y: -16.35707, z: 4.882762}
 --- !u!1 &661777698417945943
 GameObject:
   m_ObjectHideFlags: 0
@@ -62,7 +62,7 @@ Transform:
   m_Children:
   - {fileID: 1744134596526616635}
   m_Father: {fileID: 1941238669547563876}
-  m_LocalEulerAnglesHint: {x: 74.15422, y: -10.282209, z: 92.78331}
+  m_LocalEulerAnglesHint: {x: 56.95662, y: -31.950905, z: 65.863396}
 --- !u!1 &794297727353138530
 GameObject:
   m_ObjectHideFlags: 0
@@ -94,7 +94,7 @@ Transform:
   m_Children:
   - {fileID: 3515734819432075172}
   m_Father: {fileID: 7409262071137087284}
-  m_LocalEulerAnglesHint: {x: -26.50325, y: -6.4253182, z: -3.416228}
+  m_LocalEulerAnglesHint: {x: -26.503254, y: -6.4253206, z: -3.4162257}
 --- !u!1 &811420934799068445
 GameObject:
   m_ObjectHideFlags: 0
@@ -129,7 +129,7 @@ Transform:
   - {fileID: 9127008529884744897}
   - {fileID: 7409262071137087284}
   m_Father: {fileID: 8605789151163888456}
-  m_LocalEulerAnglesHint: {x: -17.957132, y: -16.946941, z: 2.9410775}
+  m_LocalEulerAnglesHint: {x: 6.392385, y: -59.803783, z: -14.02155}
 --- !u!1 &1130451541394910990
 GameObject:
   m_ObjectHideFlags: 0
@@ -161,7 +161,7 @@ Transform:
   m_Children:
   - {fileID: 7858689363870228940}
   m_Father: {fileID: 6208186552607943470}
-  m_LocalEulerAnglesHint: {x: 75.37172, y: -25.169405, z: 65.205734}
+  m_LocalEulerAnglesHint: {x: 75.37175, y: -25.169361, z: 65.20578}
 --- !u!1 &1542751910120314274
 GameObject:
   m_ObjectHideFlags: 0
@@ -172,6 +172,7 @@ GameObject:
   m_Component:
   - component: {fileID: 8153028007959137601}
   - component: {fileID: 47479950999982257}
+  - component: {fileID: 4174857454833906787}
   m_Layer: 0
   m_Name: MonsterObject
   m_TagString: Untagged
@@ -218,6 +219,19 @@ Animator:
   m_AllowConstantClipSamplingOptimization: 1
   m_KeepAnimatorStateOnDisable: 0
   m_WriteDefaultValuesOnDisable: 0
+--- !u!114 &4174857454833906787
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1542751910120314274}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d287b4b0df321ac43a57aadf4b3b3591, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EnemyAnimationEvents
+  _controller: {fileID: 4772325014094560857}
 --- !u!1 &1572209340596792895
 GameObject:
   m_ObjectHideFlags: 0
@@ -249,7 +263,7 @@ Transform:
   m_Children:
   - {fileID: 4814925215960911552}
   m_Father: {fileID: 9127008529884744897}
-  m_LocalEulerAnglesHint: {x: -3.6361382, y: -1.2097123, z: 2.7070844}
+  m_LocalEulerAnglesHint: {x: -3.6361384, y: -1.2097107, z: 2.7070854}
 --- !u!1 &1638133745945987251
 GameObject:
   m_ObjectHideFlags: 0
@@ -355,7 +369,7 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 7800656298322701398}
-  m_LocalEulerAnglesHint: {x: -4.8332276, y: 6.1651173, z: 7.7895308}
+  m_LocalEulerAnglesHint: {x: -4.8332376, y: 6.1651096, z: 7.789531}
 --- !u!1 &1876352573449783296
 GameObject:
   m_ObjectHideFlags: 0
@@ -386,7 +400,7 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 4814925215960911552}
-  m_LocalEulerAnglesHint: {x: -5.4826293, y: -3.7781081, z: 7.1079893}
+  m_LocalEulerAnglesHint: {x: -5.4826317, y: -3.778098, z: 7.1079817}
 --- !u!1 &2140963923170309874
 GameObject:
   m_ObjectHideFlags: 0
@@ -502,7 +516,7 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 8413612504286104848}
-  m_LocalEulerAnglesHint: {x: 0.00009662339, y: -27.245607, z: 0.0000079045185}
+  m_LocalEulerAnglesHint: {x: -0.000039578343, y: 12.7511015, z: 0.000004695885}
 --- !u!1 &2534649647899706218
 GameObject:
   m_ObjectHideFlags: 0
@@ -535,7 +549,7 @@ Transform:
   - {fileID: 1330903413375382126}
   - {fileID: 6208186552607943470}
   m_Father: {fileID: 6318908425955619220}
-  m_LocalEulerAnglesHint: {x: 0.000022098631, y: 0.000008824125, z: 32.56502}
+  m_LocalEulerAnglesHint: {x: -21.31082, y: -4.9746437, z: 34.916622}
 --- !u!1 &2742763317371587802
 GameObject:
   m_ObjectHideFlags: 0
@@ -567,7 +581,7 @@ Transform:
   m_Children:
   - {fileID: 113242230020937707}
   m_Father: {fileID: 1932119017680423085}
-  m_LocalEulerAnglesHint: {x: -13.689274, y: 8.131536, z: -1.8373785}
+  m_LocalEulerAnglesHint: {x: -4.463651, y: 3.6535, z: -8.161066}
 --- !u!1 &2890331164386924977
 GameObject:
   m_ObjectHideFlags: 0
@@ -599,7 +613,7 @@ Transform:
   m_Children:
   - {fileID: 6796531451586256823}
   m_Father: {fileID: 8008643318665096945}
-  m_LocalEulerAnglesHint: {x: -12.585015, y: 0.8988425, z: -2.590711}
+  m_LocalEulerAnglesHint: {x: -12.585014, y: 0.8988485, z: -2.5907094}
 --- !u!1 &3087852592205111933
 GameObject:
   m_ObjectHideFlags: 0
@@ -630,7 +644,7 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 113242230020937707}
-  m_LocalEulerAnglesHint: {x: -18.420061, y: 9.871024, z: 0.44315055}
+  m_LocalEulerAnglesHint: {x: -6.427307, y: 4.1080413, z: -5.3421545}
 --- !u!1 &3248532937860058107
 GameObject:
   m_ObjectHideFlags: 0
@@ -662,7 +676,7 @@ Transform:
   m_Children:
   - {fileID: 4602879888406780232}
   m_Father: {fileID: 3886944471697086595}
-  m_LocalEulerAnglesHint: {x: -11.022176, y: -0.00040945722, z: 0.000005071286}
+  m_LocalEulerAnglesHint: {x: -21.081455, y: 4.8330135, z: 3.2071834}
 --- !u!1 &3264129570883508917
 GameObject:
   m_ObjectHideFlags: 0
@@ -807,7 +821,7 @@ Transform:
   - {fileID: 5084607392349938117}
   - {fileID: 5989099050071535129}
   m_Father: {fileID: 3886944471697086595}
-  m_LocalEulerAnglesHint: {x: -14.673055, y: 98.41686, z: -137.06013}
+  m_LocalEulerAnglesHint: {x: -74.1996, y: 150.52258, z: 5.212658}
 --- !u!1 &3292928181360197665
 GameObject:
   m_ObjectHideFlags: 0
@@ -876,7 +890,7 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 6796531451586256823}
-  m_LocalEulerAnglesHint: {x: -6.9344854, y: 0.35845727, z: -0.8273064}
+  m_LocalEulerAnglesHint: {x: -6.9344954, y: 0.35845333, z: -0.82730055}
 --- !u!1 &3473460207804618944
 GameObject:
   m_ObjectHideFlags: 0
@@ -908,7 +922,7 @@ Transform:
   m_Children:
   - {fileID: 2100329017717213510}
   m_Father: {fileID: 6826066982604625796}
-  m_LocalEulerAnglesHint: {x: -18.504137, y: -1.9497348, z: -19.392435}
+  m_LocalEulerAnglesHint: {x: -22.088566, y: -13.980272, z: -12.788422}
 --- !u!1 &3524338286083650250
 GameObject:
   m_ObjectHideFlags: 0
@@ -940,7 +954,7 @@ Transform:
   m_Children:
   - {fileID: 6540481684799237049}
   m_Father: {fileID: 7392783987516888526}
-  m_LocalEulerAnglesHint: {x: 25.99653, y: 0.00001321854, z: -0.00000000226836}
+  m_LocalEulerAnglesHint: {x: 18.359026, y: 3.4878705, z: 7.9879045}
 --- !u!1 &3556388779037168322
 GameObject:
   m_ObjectHideFlags: 0
@@ -1046,7 +1060,7 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 7227528372474344607}
-  m_LocalEulerAnglesHint: {x: -6.9341655, y: -0.38154536, z: 0.8071777}
+  m_LocalEulerAnglesHint: {x: -6.934165, y: -0.38154256, z: 0.8071821}
 --- !u!1 &3711956098772547990
 GameObject:
   m_ObjectHideFlags: 0
@@ -1078,7 +1092,7 @@ Transform:
   m_Children:
   - {fileID: 7227528372474344607}
   m_Father: {fileID: 4289812236314551023}
-  m_LocalEulerAnglesHint: {x: -12.583975, y: -0.9223022, z: 2.5729065}
+  m_LocalEulerAnglesHint: {x: -12.583976, y: -0.9223075, z: 2.5729113}
 --- !u!1 &4174519534865802820
 GameObject:
   m_ObjectHideFlags: 0
@@ -1110,7 +1124,7 @@ Transform:
   m_Children:
   - {fileID: 3886944471697086595}
   m_Father: {fileID: 8153028007959137601}
-  m_LocalEulerAnglesHint: {x: 0.0000031785742, y: 0, z: 0}
+  m_LocalEulerAnglesHint: {x: 0.000002893518, y: 0, z: 0}
 --- !u!1 &4253257707990080859
 GameObject:
   m_ObjectHideFlags: 0
@@ -1143,7 +1157,7 @@ Transform:
   - {fileID: 1941238669547563876}
   - {fileID: 5412454232061796101}
   m_Father: {fileID: 3886944471697086595}
-  m_LocalEulerAnglesHint: {x: -17.243658, y: -99.41077, z: -99.24145}
+  m_LocalEulerAnglesHint: {x: 0.56784916, y: -99.558945, z: -176.73207}
 --- !u!1 &4401752824195106768
 GameObject:
   m_ObjectHideFlags: 0
@@ -1174,7 +1188,7 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 3224628290101632468}
-  m_LocalEulerAnglesHint: {x: 0.000012529774, y: 14.99231, z: 0.00002473973}
+  m_LocalEulerAnglesHint: {x: -0.00001075198, y: 67.54957, z: 0.000010778059}
 --- !u!1 &4441710558825437454
 GameObject:
   m_ObjectHideFlags: 0
@@ -1208,7 +1222,7 @@ Transform:
   - {fileID: 1069472793594359826}
   - {fileID: 7757771789740063824}
   m_Father: {fileID: 4096892204478285038}
-  m_LocalEulerAnglesHint: {x: -0.022852877, y: -0.00010316991, z: -0.33123353}
+  m_LocalEulerAnglesHint: {x: 24.147238, y: 29.45866, z: -30.04244}
 --- !u!1 &4516897853834672128
 GameObject:
   m_ObjectHideFlags: 0
@@ -1240,7 +1254,7 @@ Transform:
   m_Children:
   - {fileID: 7368711375580706876}
   m_Father: {fileID: 1686542279342084759}
-  m_LocalEulerAnglesHint: {x: -17.613335, y: -3.1086688, z: 11.068411}
+  m_LocalEulerAnglesHint: {x: -17.613338, y: -3.108673, z: 11.06842}
 --- !u!1 &4636642211200331054
 GameObject:
   m_ObjectHideFlags: 0
@@ -1272,7 +1286,7 @@ Transform:
   m_Children:
   - {fileID: 6220973175145561036}
   m_Father: {fileID: 5084607392349938117}
-  m_LocalEulerAnglesHint: {x: 82.384766, y: 138.93051, z: 25.688446}
+  m_LocalEulerAnglesHint: {x: 44.489754, y: 22.515614, z: -96.33524}
 --- !u!1 &4650451470981456255
 GameObject:
   m_ObjectHideFlags: 0
@@ -1307,7 +1321,7 @@ Transform:
   - {fileID: 5509523942234500300}
   - {fileID: 4878765020587579139}
   m_Father: {fileID: 3224628290101632468}
-  m_LocalEulerAnglesHint: {x: -17.957136, y: 16.94694, z: -2.9410925}
+  m_LocalEulerAnglesHint: {x: 31.731789, y: 62.05378, z: -5.434906}
 --- !u!1 &4845582871920053637
 GameObject:
   m_ObjectHideFlags: 0
@@ -1338,7 +1352,7 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 1069472793594359826}
-  m_LocalEulerAnglesHint: {x: -0.0000053281838, y: 4.211975, z: 0.0000035563203}
+  m_LocalEulerAnglesHint: {x: -0.0000032893768, y: -13.145075, z: 0.000056775745}
 --- !u!1 &5202850139731137159
 GameObject:
   m_ObjectHideFlags: 0
@@ -1371,7 +1385,7 @@ Transform:
   - {fileID: 7937474504203514732}
   - {fileID: 1686542279342084759}
   m_Father: {fileID: 8413612504286104848}
-  m_LocalEulerAnglesHint: {x: 0.00001190218, y: 0.0000036772105, z: -32.565014}
+  m_LocalEulerAnglesHint: {x: -6.498971, y: 24.321262, z: -39.107834}
 --- !u!1 &5208871303750255129
 GameObject:
   m_ObjectHideFlags: 0
@@ -1403,7 +1417,7 @@ Transform:
   m_Children:
   - {fileID: 3223273523732733041}
   m_Father: {fileID: 1686542279342084759}
-  m_LocalEulerAnglesHint: {x: -9.160715, y: -0.8123886, z: -3.3802807}
+  m_LocalEulerAnglesHint: {x: -9.160708, y: -0.8123937, z: -3.3802779}
 --- !u!1 &5252767187909424472
 GameObject:
   m_ObjectHideFlags: 0
@@ -1435,7 +1449,134 @@ Transform:
   m_Children:
   - {fileID: 6762077210891872683}
   m_Father: {fileID: 7368711375580706876}
-  m_LocalEulerAnglesHint: {x: -6.5489287, y: 2.2872448, z: -4.22088}
+  m_LocalEulerAnglesHint: {x: -6.5489273, y: 2.2872443, z: -4.2208743}
+--- !u!1 &5441430315999494254
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2894523215884119128}
+  - component: {fileID: 4175446286517366630}
+  - component: {fileID: 2126636230380551590}
+  m_Layer: 0
+  m_Name: Point Light
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &2894523215884119128
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5441430315999494254}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 0.1037, y: 1.42274, z: 0.18022}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 3246220843769634126}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!108 &4175446286517366630
+Light:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5441430315999494254}
+  m_Enabled: 1
+  serializedVersion: 13
+  m_Type: 2
+  m_Color: {r: 0.027450982, g: 0.43529415, b: 0.6117647, a: 1}
+  m_Intensity: 2
+  m_Range: 2
+  m_SpotAngle: 30
+  m_InnerSpotAngle: 21.80208
+  m_CookieSize2D: {x: 0.5, y: 0.5}
+  m_Shadows:
+    m_Type: 0
+    m_Resolution: -1
+    m_CustomResolution: -1
+    m_Strength: 1
+    m_Bias: 0.05
+    m_NormalBias: 0.4
+    m_NearPlane: 0.2
+    m_CullingMatrixOverride:
+      e00: 1
+      e01: 0
+      e02: 0
+      e03: 0
+      e10: 0
+      e11: 1
+      e12: 0
+      e13: 0
+      e20: 0
+      e21: 0
+      e22: 1
+      e23: 0
+      e30: 0
+      e31: 0
+      e32: 0
+      e33: 1
+    m_UseCullingMatrixOverride: 0
+  m_Cookie: {fileID: 0}
+  m_DrawHalo: 0
+  m_Flare: {fileID: 0}
+  m_RenderMode: 0
+  m_CullingMask:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_RenderingLayerMask: 1
+  m_Lightmapping: 4
+  m_LightShadowCasterMode: 0
+  m_AreaSize: {x: 1, y: 1}
+  m_BounceIntensity: 1
+  m_ColorTemperature: 6570
+  m_UseColorTemperature: 0
+  m_BoundingSphereOverride: {x: 0, y: 0, z: 0, w: 0}
+  m_UseBoundingSphereOverride: 0
+  m_UseViewFrustumForShadowCasterCull: 1
+  m_ForceVisible: 0
+  m_ShapeRadius: 0.025
+  m_ShadowAngle: 0
+  m_LightUnit: 1
+  m_LuxAtDistance: 1
+  m_EnableSpotReflector: 1
+--- !u!114 &2126636230380551590
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5441430315999494254}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 474bcb49853aa07438625e644c072ee6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.RenderPipelines.Universal.Runtime::UnityEngine.Rendering.Universal.UniversalAdditionalLightData
+  m_UsePipelineSettings: 1
+  m_AdditionalLightsShadowResolutionTier: 2
+  m_CustomShadowLayers: 0
+  m_LightCookieSize: {x: 1, y: 1}
+  m_LightCookieOffset: {x: 0, y: 0}
+  m_SoftShadowQuality: 0
+  m_RenderingLayersMask:
+    serializedVersion: 0
+    m_Bits: 1
+  m_ShadowRenderingLayersMask:
+    serializedVersion: 0
+    m_Bits: 1
+  m_Version: 4
+  m_LightLayerMask: 1
+  m_ShadowLayerMask: 1
+  m_RenderingLayers: 1
+  m_ShadowRenderingLayers: 1
 --- !u!1 &5568825690016423550
 GameObject:
   m_ObjectHideFlags: 0
@@ -1466,7 +1607,7 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 1941238669547563876}
-  m_LocalEulerAnglesHint: {x: -0.000016389171, y: -13.497117, z: 0.000005259826}
+  m_LocalEulerAnglesHint: {x: 0.000021102675, y: -8.237052, z: -0.0000046957525}
 --- !u!1 &5583325234767352674
 GameObject:
   m_ObjectHideFlags: 0
@@ -1498,7 +1639,7 @@ Transform:
   m_Children:
   - {fileID: 7800656298322701398}
   m_Father: {fileID: 1686542279342084759}
-  m_LocalEulerAnglesHint: {x: 75.33009, y: 25.093596, z: -65.3249}
+  m_LocalEulerAnglesHint: {x: 75.33009, y: 25.093584, z: -65.324905}
 --- !u!1 &5642515974923305734
 GameObject:
   m_ObjectHideFlags: 0
@@ -1529,7 +1670,7 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 2506087725431568958}
-  m_LocalEulerAnglesHint: {x: -5.485476, y: 3.7552526, z: -7.1287155}
+  m_LocalEulerAnglesHint: {x: -5.4854736, y: 3.7552567, z: -7.1287155}
 --- !u!1 &5798928921752842763
 GameObject:
   m_ObjectHideFlags: 0
@@ -1561,7 +1702,7 @@ Transform:
   m_Children:
   - {fileID: 7342492960761817789}
   m_Father: {fileID: 4947231441436291744}
-  m_LocalEulerAnglesHint: {x: -8.277768, y: -6.393885, z: -2.6351142}
+  m_LocalEulerAnglesHint: {x: -12.21866, y: -25.42042, z: -8.308733}
 --- !u!1 &6162822950743752648
 GameObject:
   m_ObjectHideFlags: 0
@@ -1594,7 +1735,7 @@ Transform:
   - {fileID: 4695139886030567289}
   - {fileID: 8605789151163888456}
   m_Father: {fileID: 4509848813348134793}
-  m_LocalEulerAnglesHint: {x: -8.7634, y: -26.872684, z: 6.985845}
+  m_LocalEulerAnglesHint: {x: -5.8236504, y: 56.71035, z: -6.878727}
 --- !u!1 &6254995969960146732
 GameObject:
   m_ObjectHideFlags: 0
@@ -1780,7 +1921,7 @@ Transform:
   - {fileID: 3889106520743465188}
   - {fileID: 3224628290101632468}
   m_Father: {fileID: 458320651043807988}
-  m_LocalEulerAnglesHint: {x: -20.884455, y: 42.760303, z: -9.521464}
+  m_LocalEulerAnglesHint: {x: 42.13197, y: 33.703636, z: 33.309128}
 --- !u!1 &6475562109442801471
 GameObject:
   m_ObjectHideFlags: 0
@@ -1812,7 +1953,7 @@ Transform:
   m_Children:
   - {fileID: 4015580870698397823}
   m_Father: {fileID: 677697283645891711}
-  m_LocalEulerAnglesHint: {x: -6.5472546, y: -2.3102655, z: 4.2005854}
+  m_LocalEulerAnglesHint: {x: -6.5472555, y: -2.310254, z: 4.200586}
 --- !u!1 &6633519502466208782
 GameObject:
   m_ObjectHideFlags: 0
@@ -1844,7 +1985,7 @@ Transform:
   m_Children:
   - {fileID: 6318908425955619220}
   m_Father: {fileID: 6540481684799237049}
-  m_LocalEulerAnglesHint: {x: -52.912666, y: -168.5556, z: -122.9938}
+  m_LocalEulerAnglesHint: {x: -46.430706, y: -149.1755, z: -93.23288}
 --- !u!1 &6671935910419561480
 GameObject:
   m_ObjectHideFlags: 0
@@ -1876,7 +2017,7 @@ Transform:
   m_Children:
   - {fileID: 2211075095238138596}
   m_Father: {fileID: 760961897836478476}
-  m_LocalEulerAnglesHint: {x: -26.99935, y: -1.6229469, z: 10.100464}
+  m_LocalEulerAnglesHint: {x: -9.479338, y: 1.1187474, z: 1.7774041}
 --- !u!1 &6709704005855528089
 GameObject:
   m_ObjectHideFlags: 0
@@ -1908,7 +2049,7 @@ Transform:
   m_Children:
   - {fileID: 677697283645891711}
   m_Father: {fileID: 6208186552607943470}
-  m_LocalEulerAnglesHint: {x: -17.617752, y: 3.0850725, z: -11.084191}
+  m_LocalEulerAnglesHint: {x: -17.61775, y: 3.0850725, z: -11.084195}
 --- !u!1 &6886347466595268729
 GameObject:
   m_ObjectHideFlags: 0
@@ -2014,7 +2155,7 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 5084607392349938117}
-  m_LocalEulerAnglesHint: {x: 0.0000109713565, y: 23.2108, z: -0.000015766349}
+  m_LocalEulerAnglesHint: {x: 0.000002160848, y: 28.995283, z: 0.00001195279}
 --- !u!1 &7052337129437349453
 GameObject:
   m_ObjectHideFlags: 0
@@ -2045,7 +2186,7 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 6318908425955619220}
-  m_LocalEulerAnglesHint: {x: 0.000080342405, y: 16.540916, z: -0.0000005959048}
+  m_LocalEulerAnglesHint: {x: 0.0000024590063, y: -67.168076, z: -0.0000012806922}
 --- !u!1 &7164886370616893940
 GameObject:
   m_ObjectHideFlags: 0
@@ -2079,7 +2220,7 @@ Transform:
   - {fileID: 4509848813348134793}
   - {fileID: 458320651043807988}
   m_Father: {fileID: 4602879888406780232}
-  m_LocalEulerAnglesHint: {x: 27.419853, y: -0.00001517122, z: -0.0000060985535}
+  m_LocalEulerAnglesHint: {x: 16.587408, y: 2.3715427, z: 0.75045526}
 --- !u!1 &7561935186144485820
 GameObject:
   m_ObjectHideFlags: 0
@@ -2112,7 +2253,7 @@ Transform:
   - {fileID: 7297919068748104765}
   - {fileID: 8519108402900890848}
   m_Father: {fileID: 1069472793594359826}
-  m_LocalEulerAnglesHint: {x: -0.000020319021, y: 0.000003744525, z: -84.02278}
+  m_LocalEulerAnglesHint: {x: -0.00002315031, y: 0.000021468992, z: -0.30766296}
 --- !u!1 &7563130197999337447
 GameObject:
   m_ObjectHideFlags: 0
@@ -2144,7 +2285,7 @@ Transform:
   m_Children:
   - {fileID: 5332365306848332404}
   m_Father: {fileID: 4878765020587579139}
-  m_LocalEulerAnglesHint: {x: -26.50189, y: 6.399747, z: 3.4047155}
+  m_LocalEulerAnglesHint: {x: -26.501886, y: 6.3997483, z: 3.4047177}
 --- !u!1 &7575176802773812124
 GameObject:
   m_ObjectHideFlags: 0
@@ -2179,6 +2320,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
+  - {fileID: 2894523215884119128}
   - {fileID: 5058775278972122091}
   - {fileID: 1867114100547230380}
   - {fileID: 832731649138738773}
@@ -2203,10 +2345,16 @@ MonoBehaviour:
   _seaSubmergeDepth: 1.35
   _halfBodyAboveWaterOffset: 0.45
   _jumpArcHeight: 0.85
-  _jumpDuration: 0.65
+  _jumpDuration: 1.35
   _shoreJumpTriggerDistance: 1.35
-  _wormMinAmbushPoints: 2
-  _wormMaxAmbushPoints: 4
+  _jumpStateName: Jump
+  _syncJumpAnimationToDuration: 1
+  _useAnimationEvent: 1
+  _delayRangedProjectileToHitFrame: 0
+  _basicAttackHitFrame: 12
+  _specialAttackHitFrame: 42
+  _wormMinDirectionEmergences: 2
+  _wormMaxDirectionEmergences: 5
   _wormEmergenceDuration: 0.7
   _wormSurfacePauseDuration: 1.1
   _wormSubmergeDuration: 0.65
@@ -2300,6 +2448,7 @@ MonoBehaviour:
   _visualRoot: {fileID: 8153028007959137601}
   _whiteFlashDuration: 0.13
   _knockbackDistance: 0.2
+  _weaknessKnockbackMultiplier: 1.6
   _knockbackDuration: 0.16
   _hitVfxHeight: 0.9
   _groundCircleIndicator: {fileID: 832731649138738773}
@@ -2455,7 +2604,7 @@ Transform:
   m_Children:
   - {fileID: 760961897836478476}
   m_Father: {fileID: 6208186552607943470}
-  m_LocalEulerAnglesHint: {x: -11.492871, y: -1.7480253, z: 31.43884}
+  m_LocalEulerAnglesHint: {x: -11.508634, y: -1.7441365, z: 31.449518}
 --- !u!1 &7727807704413105368
 GameObject:
   m_ObjectHideFlags: 0
@@ -2486,7 +2635,7 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 7757771789740063824}
-  m_LocalEulerAnglesHint: {x: -0.0000089814785, y: 16.669672, z: 0.000004695766}
+  m_LocalEulerAnglesHint: {x: -0.000014451682, y: -100.275085, z: -0.000007683775}
 --- !u!1 &7873226292336314867
 GameObject:
   m_ObjectHideFlags: 0
@@ -2517,7 +2666,7 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 7297919068748104765}
-  m_LocalEulerAnglesHint: {x: 19.2165, y: 175.697, z: -0.000017698976}
+  m_LocalEulerAnglesHint: {x: 14.873663, y: 179.12701, z: -2.6458607}
 --- !u!1 &8017068724316418650
 GameObject:
   m_ObjectHideFlags: 0
@@ -2549,7 +2698,7 @@ Transform:
   m_Children:
   - {fileID: 4498644511852882042}
   m_Father: {fileID: 6540481684799237049}
-  m_LocalEulerAnglesHint: {x: 46.50944, y: -179.99998, z: 180}
+  m_LocalEulerAnglesHint: {x: 43.558723, y: 6.230194, z: 0.1430664}
 --- !u!1 &8020857386154310805
 GameObject:
   m_ObjectHideFlags: 0
@@ -2581,7 +2730,7 @@ Transform:
   m_Children:
   - {fileID: 5301460559273226701}
   m_Father: {fileID: 6208186552607943470}
-  m_LocalEulerAnglesHint: {x: -9.159371, y: 0.7892165, z: 3.3610492}
+  m_LocalEulerAnglesHint: {x: -9.159371, y: 0.78922033, z: 3.3610506}
 --- !u!1 &8082396528049204279
 GameObject:
   m_ObjectHideFlags: 0
@@ -2614,7 +2763,7 @@ Transform:
   - {fileID: 3080800861119881563}
   - {fileID: 7871314954193213391}
   m_Father: {fileID: 7757771789740063824}
-  m_LocalEulerAnglesHint: {x: 0.000008880015, y: 0.00001541695, z: 0.31482118}
+  m_LocalEulerAnglesHint: {x: 0.000021676537, y: 0.000010161212, z: 112.04914}
 --- !u!1 &8299465172322625351
 GameObject:
   m_ObjectHideFlags: 0
@@ -2645,7 +2794,7 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 3877776605730206119}
-  m_LocalEulerAnglesHint: {x: -2.2592926, y: 179.99998, z: -180}
+  m_LocalEulerAnglesHint: {x: -6.599109, y: -128.46791, z: -171.75003}
 --- !u!1 &8310586744904312261
 GameObject:
   m_ObjectHideFlags: 0
@@ -2676,7 +2825,7 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 3080800861119881563}
-  m_LocalEulerAnglesHint: {x: -2.3883638, y: 179.60278, z: -1.1221163}
+  m_LocalEulerAnglesHint: {x: 19.216421, y: -179.99997, z: 0.000010418491}
 --- !u!1 &8355030834909085568
 GameObject:
   m_ObjectHideFlags: 0
@@ -2707,7 +2856,7 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 8605789151163888456}
-  m_LocalEulerAnglesHint: {x: 0.000006589852, y: -14.9922905, z: -0.0000042447546}
+  m_LocalEulerAnglesHint: {x: -0.0000016331369, y: -59.059635, z: -0.000021556178}
 --- !u!1 &8464671922431714003
 GameObject:
   m_ObjectHideFlags: 0
@@ -2739,7 +2888,7 @@ Transform:
   m_Children:
   - {fileID: 2506087725431568958}
   m_Father: {fileID: 5509523942234500300}
-  m_LocalEulerAnglesHint: {x: -3.63723, y: 1.186775, z: -2.7285476}
+  m_LocalEulerAnglesHint: {x: -3.6372309, y: 1.1867757, z: -2.728546}
 --- !u!1 &8715993173462001826
 GameObject:
   m_ObjectHideFlags: 0
@@ -2771,7 +2920,7 @@ Transform:
   m_Children:
   - {fileID: 4447926104353044766}
   m_Father: {fileID: 3223273523732733041}
-  m_LocalEulerAnglesHint: {x: -2.335536, y: -1.0449933, z: 3.4390159}
+  m_LocalEulerAnglesHint: {x: -2.3355365, y: -1.0449967, z: 3.4390147}
 --- !u!1 &8776674111951143804
 GameObject:
   m_ObjectHideFlags: 0
@@ -2802,7 +2951,7 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 7858689363870228940}
-  m_LocalEulerAnglesHint: {x: -4.8363404, y: -6.1879077, z: -7.8105187}
+  m_LocalEulerAnglesHint: {x: -4.836339, y: -6.1879134, z: -7.8105164}
 --- !u!1 &9058541301205599096
 GameObject:
   m_ObjectHideFlags: 0
@@ -2834,7 +2983,7 @@ Transform:
   m_Children:
   - {fileID: 27859996356587803}
   m_Father: {fileID: 5301460559273226701}
-  m_LocalEulerAnglesHint: {x: -2.3369212, y: 1.022101, z: -3.461007}
+  m_LocalEulerAnglesHint: {x: -2.3369138, y: 1.0220915, z: -3.4610066}
 --- !u!1 &9074922004418943322
 GameObject:
   m_ObjectHideFlags: 0
@@ -2866,7 +3015,7 @@ Transform:
   m_Children:
   - {fileID: 8413612504286104848}
   m_Father: {fileID: 6540481684799237049}
-  m_LocalEulerAnglesHint: {x: -53.1444, y: -168.94933, z: 102.59174}
+  m_LocalEulerAnglesHint: {x: -66.26242, y: 152.19107, z: 113.78214}
 --- !u!1 &9160288957052544448
 GameObject:
   m_ObjectHideFlags: 0
@@ -2898,4 +3047,4 @@ Transform:
   m_Children:
   - {fileID: 6826066982604625796}
   m_Father: {fileID: 1686542279342084759}
-  m_LocalEulerAnglesHint: {x: -11.504842, y: 1.7280744, z: -31.457785}
+  m_LocalEulerAnglesHint: {x: -11.508629, y: 1.744149, z: -31.44954}

@@ -155,7 +155,7 @@ GameObject:
   - component: {fileID: 1245364605471703462}
   - component: {fileID: 2226724487553266134}
   m_Layer: 0
-  m_Name: Block bottom left
+  m_Name: Block bottom left (clean)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0

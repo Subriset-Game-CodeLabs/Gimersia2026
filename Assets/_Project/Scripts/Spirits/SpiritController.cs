@@ -688,7 +688,7 @@ public class SpiritController : MonoBehaviour
 
             if (emergeDist > emergeRange)
             {
-                if (TryAutoChainEnemyInRange())
+                if (!_enemy.IsWormAtLastPoint && TryAutoChainEnemyInRange())
                 {
                     return;
                 }
@@ -706,8 +706,16 @@ public class SpiritController : MonoBehaviour
         float distance = toEnemy.magnitude;
         float effectiveRange = GetEffectiveAttackRange(_enemy);
 
-        if (_enemy.IsWormAtLastPoint && distance > effectiveRange)
+        // Jika Worm sudah berada di LastPoint: langsung tembak jika sudah masuk Attack Range,
+        // atau berlari ke tepi pantai terdekat lalu menembak tanpa batasan Attack Range.
+        if (_enemy.IsWormAtLastPoint)
         {
+            if (distance <= effectiveRange)
+            {
+                ExecuteRangedAttackAtCurrentPosition(toEnemy, distance);
+                return;
+            }
+
             if (!_hasReachedShoreWaitSpot)
             {
                 UnregisterAttacker();
@@ -716,10 +724,11 @@ public class SpiritController : MonoBehaviour
                     return;
             }
 
-            UnregisterAttacker(); // A shore position is not itself permission to fire out of range.
+            ExecuteRangedAttackAtCurrentPosition(toEnemy, distance);
             return;
         }
 
+        // Saat Worm masih di SpawnPoint / DirectionPoint (atau musuh lain), gunakan Attack Range
         if (distance <= effectiveRange)
         {
             ExecuteRangedAttackAtCurrentPosition(toEnemy, distance);

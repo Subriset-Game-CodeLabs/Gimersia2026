@@ -288,8 +288,8 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1028854278446505969}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 1.321, z: 0.404}
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 0, y: 1.2920002, z: 1.6740001}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -1359,7 +1359,7 @@ MonoBehaviour:
   _pointLight: {fileID: 4413106129322089268}
   _heightOffset: 0.85
   _lightRange: 2.6
-  _nightIntensity: 1.05
+  _nightIntensity: 0.7875
   _dayIntensity: 0.12
   _selectedBoostMultiplier: 1.3
   _fadeDuration: 1.8

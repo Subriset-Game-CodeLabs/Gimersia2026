@@ -18,10 +18,10 @@ MonoBehaviour:
   _element: 3
   _weakToAllElements: 0
   _maxHp: 50
-  _moveSpeed: 0.5
+  _moveSpeed: 5
   _islandMoveSpeedMultiplier: 0.65
   _damage: 10
-  _attackInterval: 1.4
+  _attackInterval: 5
   _attackRange: 8
   _specialAttackChance: 0.25
   _specialAttackDamageMultiplier: 1.5
