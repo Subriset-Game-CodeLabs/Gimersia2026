@@ -13,6 +13,12 @@ public class BlockView : MonoBehaviour
     [SerializeField] private GameObject[] _dirtyStageGroups = new GameObject[3];
     [SerializeField] private Renderer[] _groundRenderers;
 
+    [Header("Spirit Spawn Point (Isi Hanya pada Grid Block Tempat Spawn Spirit)")]
+    [Tooltip("Assign child GameObject di dalam prefab grid block ini sebagai titik spawn ketiga Spirit. Biarkan kosong pada prefab grid block lainnya.")]
+    [SerializeField] private Transform _spiritSpawnAnchor;
+    [Tooltip("Opsional: Jika ingin setiap Spirit muncul di titik spesifiknya masing-masing, assign 3 child GameObject di sini. Jika kosong, otomatis memakai Spirit Spawn Anchor + Spawn Offsets di SpiritSpawner.")]
+    [SerializeField] private Transform[] _spiritSpawnPoints;
+
     [Header("Hover & Click Polish")]
     [Tooltip("Opsional: Jika dikosongkan, otomatis mengangkat seluruh Ground Renderers dan Dirty Visuals secara bersamaan.")]
     [SerializeField] private Transform _visualRoot;
@@ -35,6 +41,47 @@ public class BlockView : MonoBehaviour
     public Vector3 CleaningPoint => _cleaningPoint != null ? _cleaningPoint.position : transform.position;
     public IReadOnlyList<IslandTile> Tiles => _tiles;
     public Renderer TileRenderer => _tileRenderer;
+
+    public bool HasSpiritSpawnPoint
+    {
+        get
+        {
+            if (_spiritSpawnAnchor != null) return true;
+            if (_spiritSpawnPoints != null)
+            {
+                for (int i = 0; i < _spiritSpawnPoints.Length; i++)
+                {
+                    if (_spiritSpawnPoints[i] != null) return true;
+                }
+            }
+            return false;
+        }
+    }
+
+    public bool TryGetSpiritSpawnPose(int spiritIndex, Vector3 fallbackOffset, out Vector3 position, out Quaternion rotation)
+    {
+        if (_spiritSpawnPoints != null &&
+            spiritIndex >= 0 &&
+            spiritIndex < _spiritSpawnPoints.Length &&
+            _spiritSpawnPoints[spiritIndex] != null)
+        {
+            Transform point = _spiritSpawnPoints[spiritIndex];
+            position = point.position;
+            rotation = point.rotation;
+            return true;
+        }
+
+        if (_spiritSpawnAnchor != null)
+        {
+            position = _spiritSpawnAnchor.position + fallbackOffset;
+            rotation = _spiritSpawnAnchor.rotation;
+            return true;
+        }
+
+        position = transform.position + fallbackOffset;
+        rotation = Quaternion.identity;
+        return false;
+    }
 
     private GridBlockData _data;
     private MaterialPropertyBlock _propBlock;

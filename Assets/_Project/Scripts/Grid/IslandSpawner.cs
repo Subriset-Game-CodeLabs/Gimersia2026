@@ -10,6 +10,7 @@ public class IslandSpawner : MonoBehaviour
     private readonly Dictionary<Collider, IslandTile> _tilesByCollider = new Dictionary<Collider, IslandTile>();
     private readonly List<BlockView> _views = new List<BlockView>();
     public IslandData Data { get; private set; }
+    public BlockView SpiritSpawnBlock { get; private set; }
 
     [Tooltip("Prefab cadangan jika TreeDefinition pada suatu tile belum diisi Prefab-nya.")]
     [SerializeField] private TreeNode _treePrefab;
@@ -38,6 +39,8 @@ public class IslandSpawner : MonoBehaviour
 
     private void SpawnBlocks()
     {
+        SpiritSpawnBlock = null;
+
         foreach (var blockDef in _definition.Blocks)
         {
             if (blockDef.ViewPrefab == null)
@@ -54,6 +57,11 @@ public class IslandSpawner : MonoBehaviour
             view.Initialize(block);
             _views.Add(view);
 
+            if (view.HasSpiritSpawnPoint)
+            {
+                SpiritSpawnBlock = view;
+            }
+
             // Initialize grid interactable
             view.GetComponent<GridInteractable>()?.Initialize(block, _teamworkSettings);
 
@@ -65,6 +73,18 @@ public class IslandSpawner : MonoBehaviour
 
             SpawnTrees(view, block);
         }
+    }
+
+    public bool TryGetSpiritSpawnPose(int spiritIndex, Vector3 fallbackOffset, out Vector3 position, out Quaternion rotation)
+    {
+        if (SpiritSpawnBlock != null)
+        {
+            return SpiritSpawnBlock.TryGetSpiritSpawnPose(spiritIndex, fallbackOffset, out position, out rotation);
+        }
+
+        position = Vector3.zero;
+        rotation = Quaternion.identity;
+        return false;
     }
 
     public IslandTile GetTileFromCollider(Collider collider)
