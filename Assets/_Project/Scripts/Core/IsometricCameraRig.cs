@@ -1,6 +1,5 @@
 using UnityEngine;
 
-
 [RequireComponent(typeof(Camera))]
 public class IsometricCameraRig : MonoBehaviour
 {
@@ -10,6 +9,10 @@ public class IsometricCameraRig : MonoBehaviour
     [SerializeField] private float _padding = 4f; // extra world units around the island
 
     private Camera _camera;
+    private bool _hasFramed;
+
+    public Vector3 FramedPosition { get; private set; }
+    public float FramedOrthoSize { get; private set; }
 
     private void Awake()
     {
@@ -18,7 +21,13 @@ public class IsometricCameraRig : MonoBehaviour
     }
 
     // Start, not Awake: the island spawns in IslandSpawner.Awake, so its blocks exist by now.
-    private void Start() => Frame();
+    private void Start() => EnsureFramed();
+
+    public void EnsureFramed()
+    {
+        if (_hasFramed) return;
+        Frame();
+    }
 
     /// <summary>Positions and sizes the camera. Play mode only, since blocks spawn at runtime.</summary>
     [ContextMenu("Frame Island")]
@@ -36,9 +45,12 @@ public class IsometricCameraRig : MonoBehaviour
 
         // Back the camera away from the island center along its view direction.
         transform.rotation = rotation;
-        transform.position = bounds.center - rotation * Vector3.forward * _distance;
+        FramedPosition = bounds.center - rotation * Vector3.forward * _distance;
+        FramedOrthoSize = CalculateOrthoSize(bounds, rotation);
 
-        _camera.orthographicSize = CalculateOrthoSize(bounds, rotation);
+        transform.position = FramedPosition;
+        _camera.orthographicSize = FramedOrthoSize;
+        _hasFramed = true;
     }
 
     private float CalculateOrthoSize(Bounds bounds, Quaternion rotation)

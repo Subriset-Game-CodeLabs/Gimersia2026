@@ -80,6 +80,10 @@ public class AudioLibrary : ScriptableObject
     public SoundCue enemyDeath = new SoundCue { volume = 0.85f, pitchRange = new Vector2(0.92f, 1.06f), cooldown = 0.10f };
 
     [Header("8. SFX - Intro Sequence & Kemunculan Objek")]
+    [Tooltip("Suara embusan angin/awan saat 6 objek cloud menyingkir dari depan kamera.")]
+    public SoundCue introCloudParting = new SoundCue { volume = 0.85f, pitchRange = new Vector2(0.97f, 1.03f) };
+    [Tooltip("Suara transisi halus saat kamera melakukan zoom-in menuju permukaan laut.")]
+    public SoundCue introCameraZoomIn = new SoundCue { volume = 0.75f, pitchRange = new Vector2(0.98f, 1.02f) };
     [Tooltip("Suara gelombang tiap baris tile pulau naik dari bawah air laut.")]
     public SoundCue introTileRise = new SoundCue { volume = 0.55f, pitchRange = new Vector2(0.92f, 1.12f), cooldown = 0.055f };
     [Tooltip("Suara tiap lapisan dirty stage jatuh bertahap ke atas grid block.")]

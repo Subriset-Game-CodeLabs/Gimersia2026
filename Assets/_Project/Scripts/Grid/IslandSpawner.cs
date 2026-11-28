@@ -32,6 +32,9 @@ public class IslandSpawner : MonoBehaviour
     [Tooltip("Opsional: Otomatis mencari SpiritSpawner di scene jika dikosongkan.")]
     [SerializeField] private SpiritSpawner _spiritSpawner;
 
+    [Tooltip("Opsional: Otomatis mencari IntroCloudCameraDirector di scene jika dikosongkan.")]
+    [SerializeField] private IntroCloudCameraDirector _openingDirector;
+
     private readonly Dictionary<Collider, BlockView> _viewsByCollider = new Dictionary<Collider, BlockView>();
     private readonly Dictionary<Collider, IslandTile> _tilesByCollider = new Dictionary<Collider, IslandTile>();
     private readonly List<BlockView> _views = new List<BlockView>();
@@ -80,6 +83,11 @@ public class IslandSpawner : MonoBehaviour
 
         Data = new IslandData(_definition);
         SpawnBlocks();
+
+        if (_playIntroSequence)
+        {
+            PrepareTilesForIntro();
+        }
     }
 
     private void Start()
@@ -139,6 +147,20 @@ public class IslandSpawner : MonoBehaviour
 
     private IEnumerator RunIslandIntroSequenceRoutine()
     {
+        if (_openingDirector == null)
+        {
+#if UNITY_2022_2_OR_NEWER
+            _openingDirector = FindFirstObjectByType<IntroCloudCameraDirector>();
+#else
+            _openingDirector = FindObjectOfType<IntroCloudCameraDirector>();
+#endif
+        }
+
+        if (_openingDirector != null)
+        {
+            while (!_openingDirector.IsOpeningFinished)
+                yield return null;
+        }
         // Tahap 1: Gelombang kemunculan seluruh 144 tile pulau dari sudut puncak atas belah ketupat
         yield return StartCoroutine(PlayTilesRisingWaveRoutine());
         IsIntroTilesRising = false;
@@ -190,9 +212,11 @@ public class IslandSpawner : MonoBehaviour
         }
     }
 
-    private IEnumerator PlayTilesRisingWaveRoutine()
+    private readonly List<TileIntroEntry> _preparedTileEntries = new List<TileIntroEntry>(160);
+
+    private void PrepareTilesForIntro()
     {
-        var entries = new List<TileIntroEntry>(160);
+        _preparedTileEntries.Clear();
         GetScreenDiagonalAxes(out Vector3 topDirXZ, out Vector3 leftDirXZ);
 
         for (int b = 0; b < _views.Count; b++)
@@ -214,7 +238,7 @@ public class IslandSpawner : MonoBehaviour
                 tileTransform.localPosition = targetLocalPos + Vector3.down * _tileStartDepth;
                 tileTransform.localScale = targetLocalScale * _tileStartScale;
 
-                entries.Add(new TileIntroEntry
+                _preparedTileEntries.Add(new TileIntroEntry
                 {
                     tile = tile,
                     transform = tileTransform,
@@ -226,27 +250,35 @@ public class IslandSpawner : MonoBehaviour
             }
         }
 
-        if (entries.Count == 0)
+        if (_preparedTileEntries.Count > 0)
+        {
+            _preparedTileEntries.Sort((a, b) =>
+            {
+                int topCmp = b.screenTopScore.CompareTo(a.screenTopScore);
+                if (topCmp != 0) return topCmp;
+                return b.screenLeftTieBreaker.CompareTo(a.screenLeftTieBreaker);
+            });
+        }
+    }
+    private IEnumerator PlayTilesRisingWaveRoutine()
+    {
+        if (_preparedTileEntries.Count == 0)
+            PrepareTilesForIntro();
+
+        if (_preparedTileEntries.Count == 0)
             yield break;
 
-        entries.Sort((a, b) =>
-        {
-            int topCmp = b.screenTopScore.CompareTo(a.screenTopScore);
-            if (topCmp != 0) return topCmp;
-            return b.screenLeftTieBreaker.CompareTo(a.screenLeftTieBreaker);
-        });
-
-        float topMostScore = entries[0].screenTopScore;
+        float topMostScore = _preparedTileEntries[0].screenTopScore;
         float rowBandSize = 0.65f;
         int activeRisingTiles = 0;
         int currentBand = 0;
 
-        if (AudioManager.Instance != null && entries[0].transform != null)
-            AudioManager.Instance.PlayIntroTileRise(entries[0].transform.position);
+        if (AudioManager.Instance != null && _preparedTileEntries[0].transform != null)
+            AudioManager.Instance.PlayIntroTileRise(_preparedTileEntries[0].transform.position);
 
-        for (int i = 0; i < entries.Count; i++)
+        for (int i = 0; i < _preparedTileEntries.Count; i++)
         {
-            TileIntroEntry entry = entries[i];
+            TileIntroEntry entry = _preparedTileEntries[i];
             int bandIndex = Mathf.Max(0, Mathf.FloorToInt((topMostScore - entry.screenTopScore) / rowBandSize));
 
             if (bandIndex > currentBand)

@@ -362,6 +362,9 @@ public class AudioManager : MonoBehaviour
     public void PlayGroundDetailPop(Vector3 worldPos) => PlaySfxAt(_library != null ? _library.groundDetailPop : null, worldPos);
     public void PlayTreeRevealPop(Vector3 worldPos) => PlaySfxAt(_library != null ? _library.treeRevealPop : null, worldPos);
 
+    public void PlayIntroCloudParting() => PlaySfx(_library != null ? _library.introCloudParting : null);
+    public void PlayIntroCameraZoomIn() => PlaySfx(_library != null ? _library.introCameraZoomIn : null);
+
     public void PlaySpiritSpawn(ElementType element, Vector3 worldPos)
     {
         if (_library == null) return;
