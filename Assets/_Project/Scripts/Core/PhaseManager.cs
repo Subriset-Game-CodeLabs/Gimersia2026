@@ -19,7 +19,8 @@ public class PhaseManager : MonoBehaviour
     public GameplayInputGate InputGate { get; } = new GameplayInputGate();
     public bool GameplayInputAllowed => GameplayPhaseAllowsInput && !InputGate.IsBlocked(Time.frameCount);
     // Item UI checks the phase without rejecting the input lock it owns itself.
-    public bool GameplayPhaseAllowsInput => (CurrentPhase == PhaseType.Day || CurrentPhase == PhaseType.Night)
+    public bool GameplayPhaseAllowsInput => !IslandSpawner.IsIntroInProgress
+        && (CurrentPhase == PhaseType.Day || CurrentPhase == PhaseType.Night)
         && Time.frameCount > _inputBlockedFrame && (_results == null || _results.Result == RunResult.Playing);
 
     // The int is the day or night number (1 to TotalDays).
@@ -64,8 +65,9 @@ public class PhaseManager : MonoBehaviour
 
     private void Update()
     {
-        // Begin on the first Update, not in Start, so every subscriber has
-        // already subscribed in its own Start and sees day 1.
+        // Tahan permulaan Day 1 hingga seluruh rangkaian intro pulau & Spirit selesai
+        if (IslandSpawner.IsIntroInProgress) return;
+
         if (!_started)
         {
             _started = true;
@@ -91,7 +93,6 @@ public class PhaseManager : MonoBehaviour
     {
         if (CurrentPhase != PhaseType.Night) return;
         if (_results == null || _results.Result != RunResult.Playing) return;
-        // An empty forest must lose, even if wave completion arrives before the tree-death listener.
         if (TreeRegistry.Instance != null && TreeRegistry.Instance.AliveCount == 0)
         {
             Finish();
@@ -106,7 +107,7 @@ public class PhaseManager : MonoBehaviour
     public bool CompleteReward(NightRewardController owner)
     {
         if (!CanCompleteReward(owner)) return false;
-        _inputBlockedFrame = Time.frameCount; // Do not let the selecting click reach the world this frame.
+        _inputBlockedFrame = Time.frameCount;
         if (_rewardPaused) Time.timeScale = _preRewardTimeScale;
         _rewardPaused = false;
         BeginDay(CurrentDay + 1);
@@ -159,8 +160,6 @@ public class PhaseManager : MonoBehaviour
 
     private void BeginNight()
     {
-        // Day one may start empty, but night requires a grown survivor.
-        // Resolve before publishing night so no listener can start a wave after defeat.
         if (TreeRegistry.Instance != null && TreeRegistry.Instance.AliveCount == 0)
         {
             Finish();
@@ -182,7 +181,7 @@ public class PhaseManager : MonoBehaviour
         if (_started && CurrentPhase == PhaseType.Finished) return;
         _started = true;
         CurrentPhase = PhaseType.Finished;
-        _rewardPaused = false; // Result owns the pause; cancellation must never restore time scale.
+        _rewardPaused = false;
         TimeRemaining = 0f;
         OnRunFinished?.Invoke();
     }

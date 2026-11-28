@@ -3650,6 +3650,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6adcd43475c1e2440bf2cd7766cfe6af, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SpiritSpawner
+  _islandSpawner: {fileID: 1948477040}
   _spiritPrefabs:
   - {fileID: 6108080466372183369, guid: 38c16f710bd50524bbd9bd0a9b011882, type: 3}
   - {fileID: 6108080466372183369, guid: 8e2bdd344808c2c49b3b5e15bd967474, type: 3}
@@ -3658,6 +3659,16 @@ MonoBehaviour:
   - {x: -2, y: 0, z: 0}
   - {x: 0, y: 0, z: 0}
   - {x: 2, y: 0, z: 0}
+  _snapToNavMesh: 1
+  _spiritPopDuration: 0.38
+  _spiritSpawnStagger: 0.14
+  _spiritDropHeight: 0.55
+  _spiritPopOvershoot: 1.16
+  _spiritSpawnVfxPrefabs:
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  _defaultSpiritSpawnVfxPrefab: {fileID: 0}
 --- !u!4 &659813558
 Transform:
   m_ObjectHideFlags: 0
@@ -3933,7 +3944,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!4 &731981823
 Transform:
   m_ObjectHideFlags: 0
@@ -8887,6 +8898,15 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::IslandSpawner
   _definition: {fileID: 11400000, guid: 67f2efbfb457d3441942f8a092007cbe, type: 2}
   _blocksParent: {fileID: 1261826051}
+  _playIntroSequence: 1
+  _tileStartDepth: 2.4
+  _tileStartScale: 0.15
+  _tileRiseDuration: 0.42
+  _tileWaveRowDelay: 0.045
+  _dirtyDropHeight: 1.6
+  _dirtyStageDropDuration: 0.28
+  _dirtyStageStagger: 0.13
+  _spiritSpawner: {fileID: 659813557}
   _treePrefab: {fileID: 3697809676261520579, guid: 0dbefac6a036c9a449f64563500a496d, type: 3}
   _teamworkSettings: {fileID: 11400000, guid: 262761ec0639e8a47a0b3954b51ad648, type: 2}
 --- !u!4 &1948477041

@@ -351,7 +351,40 @@ public class AudioManager : MonoBehaviour
     public void PlayTileHover(Vector3 worldPos) => PlaySfxAt(_library != null ? _library.tileHover : null, worldPos);
     public void PlayTileCommandClick(Vector3 worldPos) => PlaySfxAt(_library != null ? _library.tileCommandClick : null, worldPos);
     public void PlayBlockCleaningTick(Vector3 worldPos) => PlaySfxAt(_library != null ? _library.blockCleaningTick : null, worldPos);
+    public void PlayDirtyStageCleared(Vector3 worldPos) => PlaySfxAt(_library != null ? _library.dirtyStageCleared : null, worldPos);
     public void PlayBlockCleaned(Vector3 worldPos) => PlaySfxAt(_library != null ? _library.blockCleaned : null, worldPos);
+
+    // =========================================================================
+    // HELPER INTRO SEQUENCE & OBJECT REVEAL SFX
+    // =========================================================================
+    public void PlayIntroTileRise(Vector3 worldPos) => PlaySfxAt(_library != null ? _library.introTileRise : null, worldPos);
+    public void PlayIntroDirtyStageDrop(Vector3 worldPos) => PlaySfxAt(_library != null ? _library.introDirtyStageDrop : null, worldPos);
+    public void PlayGroundDetailPop(Vector3 worldPos) => PlaySfxAt(_library != null ? _library.groundDetailPop : null, worldPos);
+    public void PlayTreeRevealPop(Vector3 worldPos) => PlaySfxAt(_library != null ? _library.treeRevealPop : null, worldPos);
+
+    public void PlaySpiritSpawn(ElementType element, Vector3 worldPos)
+    {
+        if (_library == null) return;
+
+        SoundCue elementCue = null;
+        switch (element)
+        {
+            case ElementType.Fire:
+                elementCue = _library.spiritSpawnFire;
+                break;
+            case ElementType.Water:
+                elementCue = _library.spiritSpawnWater;
+                break;
+            case ElementType.Lightning:
+                elementCue = _library.spiritSpawnLightning;
+                break;
+        }
+
+        if (elementCue != null && TryPlaySfxAt(elementCue, worldPos))
+            return;
+
+        PlaySfxAt(_library.spiritSpawn, worldPos);
+    }
 
     // =========================================================================
     // HELPER TREE SFX

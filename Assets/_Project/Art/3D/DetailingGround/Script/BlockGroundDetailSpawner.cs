@@ -21,6 +21,26 @@ public class BlockGroundDetailSpawner : MonoBehaviour
         public bool isRock;
     }
 
+    private struct PropVisualEntry
+    {
+        public Transform transform;
+        public Vector3 targetScale;
+    }
+
+    // Shared static spatial cache across the whole island (built once per level)
+    private static readonly List<BlockGroundDetailSpawner> s_allSpawners = new List<BlockGroundDetailSpawner>();
+    private static readonly Dictionary<Vector2Int, List<TopTriangle>> s_spatialGrid = new Dictionary<Vector2Int, List<TopTriangle>>();
+    private static readonly List<Vector2> s_sharedTreePointsXZ = new List<Vector2>();
+    private static bool s_sharedCacheBuilt;
+    private const float SpatialCellSize = 1.0f;
+
+    public static void ResetSharedCache()
+    {
+        s_spatialGrid.Clear();
+        s_sharedTreePointsXZ.Clear();
+        s_sharedCacheBuilt = false;
+    }
+
     [Header("3D Prefab Assets")]
     [Tooltip("Masukkan variasi prefab rumput.")]
     [SerializeField] private GameObject[] _grassPrefabs;
@@ -34,6 +54,13 @@ public class BlockGroundDetailSpawner : MonoBehaviour
     [SerializeField] private Transform _blockTileRoot;
     [SerializeField] private Transform _cleaningPoint;
     [SerializeField] private GameObject _dirtyVisualsRoot;
+
+    [Header("Spawn Pop-Up Polish")]
+    [Tooltip("Durasi membesar per objek rumput/bunga/batu saat muncul.")]
+    [SerializeField, Min(0.08f)] private float _propPopDuration = 0.28f;
+    [Tooltip("Jeda bertahap antar kemunculan prop agar terlihat tumbuh bergelombang.")]
+    [SerializeField, Min(0f)] private float _propPopStagger = 0.015f;
+    [SerializeField, Min(1f)] private float _propPopOvershoot = 1.16f;
 
     [Header("Kepadatan & Pola Rumpun (Natural Clustering)")]
     [Tooltip("Jumlah rumpun di area terbuka per blok.")]
@@ -69,18 +96,26 @@ public class BlockGroundDetailSpawner : MonoBehaviour
     [SerializeField, Range(0f, 15f)] private float _maxTiltAngle = 4.0f;
     [SerializeField] private float _surfaceYOffset = 0.0f;
 
-    [Header("Pengaturan Spawn")]
+    [Header("Pengaturan Spawn & Performa")]
     [SerializeField] private bool _spawnOnStart = true;
     [SerializeField] private bool _hideWhenDirty = true;
+    [Tooltip("Menunda Instantiate rumput/bunga/batu pada blok kotor sampai blok tersebut selesai dibersihkan agar intro mulus 60 FPS.")]
+    [SerializeField] private bool _deferGenerationUntilClean = true;
 
     private readonly List<TopTriangle> _topTriangles = new List<TopTriangle>();
     private readonly List<TopTriangle> _islandWalkableTriangles = new List<TopTriangle>();
     private readonly List<SpawnedPropInfo> _spawnedProps = new List<SpawnedPropInfo>();
+    private readonly List<PropVisualEntry> _propVisualEntries = new List<PropVisualEntry>();
     private readonly List<Vector2> _nearbyTreePointsXZ = new List<Vector2>();
     private readonly Collider[] _overlapBuffer = new Collider[16];
 
+    private BlockView _blockView;
     private float _totalSurfaceArea;
     private bool _lastDirtyState;
+    private bool _hasGenerated;
+    private bool _isGenerating;
+    private bool _waitingCleanToGenerate;
+    private Coroutine _popAnimationCoroutine;
 
     private MeshFilter[] _externalSurfaceFilters;
     private readonly List<Vector2> _externalTreePointsXZ = new List<Vector2>();
@@ -89,43 +124,172 @@ public class BlockGroundDetailSpawner : MonoBehaviour
 
     private void Awake()
     {
+        _blockView = GetComponent<BlockView>();
         ResolveReferences();
+    }
+
+    private void OnEnable()
+    {
+        if (!s_allSpawners.Contains(this))
+            s_allSpawners.Add(this);
+    }
+
+    private void OnDisable()
+    {
+        s_allSpawners.Remove(this);
     }
 
     private IEnumerator Start()
     {
-        SyncDirtyVisibility(force: true);
+        if (_detailingContainer != null)
+            _detailingContainer.gameObject.SetActive(false);
 
-        // Tunggu 1 frame agar seluruh pohon, gundukan tanah, dan blok pulau selesai di-spawn
+        // Tunggu hingga seluruh tile pulau selesai naik dari laut ke posisi akhirnya
+        while (IslandSpawner.IsIntroTilesRising)
+            yield return null;
+
         yield return null;
 
-        if (_spawnOnStart)
+        if (!_spawnOnStart)
+            yield break;
+
+        if (_deferGenerationUntilClean && IsCurrentlyDirty())
         {
-            GenerateDetailing();
+            _waitingCleanToGenerate = true;
+            yield break;
         }
 
-        SyncDirtyVisibility(force: true);
+        StartCoroutine(GenerateDetailingRoutine(playPopUpAfter: true));
     }
 
     private void Update()
     {
-        if (_hideWhenDirty && _dirtyVisualsRoot != null)
+        if (_waitingCleanToGenerate)
+        {
+            if (!IsCurrentlyDirty())
+            {
+                _waitingCleanToGenerate = false;
+                StartCoroutine(GenerateDetailingRoutine(playPopUpAfter: true));
+            }
+            return;
+        }
+
+        if (!_hasGenerated || _isGenerating) return;
+
+        if (_hideWhenDirty)
         {
             SyncDirtyVisibility(force: false);
         }
     }
 
+    private bool IsCurrentlyDirty()
+    {
+        if (_blockView != null && _blockView.Data != null)
+            return _blockView.Data.State != GridState.Clean;
+
+        if (_dirtyVisualsRoot != null)
+            return _dirtyVisualsRoot.activeSelf;
+
+        return false;
+    }
+
     private void SyncDirtyVisibility(bool force)
     {
-        if (!_hideWhenDirty || _detailingContainer == null || _dirtyVisualsRoot == null)
-            return;
+        if (_detailingContainer == null) return;
 
-        bool isDirty = _dirtyVisualsRoot.activeSelf;
+        bool isDirty = _hideWhenDirty && IsCurrentlyDirty();
         if (force || isDirty != _lastDirtyState)
         {
             _lastDirtyState = isDirty;
             _detailingContainer.gameObject.SetActive(!isDirty);
+
+            if (!isDirty && Application.isPlaying)
+            {
+                PlayPropsPopUpAnimation();
+            }
         }
+    }
+
+    private void PlayPropsPopUpAnimation()
+    {
+        if (_propVisualEntries.Count == 0) return;
+
+        if (_popAnimationCoroutine != null)
+            StopCoroutine(_popAnimationCoroutine);
+
+        _popAnimationCoroutine = StartCoroutine(AnimatePropsPopUpRoutine());
+    }
+
+    private IEnumerator AnimatePropsPopUpRoutine()
+    {
+        int count = _propVisualEntries.Count;
+        var indices = new List<int>(count);
+        for (int i = 0; i < count; i++)
+        {
+            PropVisualEntry entry = _propVisualEntries[i];
+            if (entry.transform != null)
+            {
+                entry.transform.localScale = Vector3.zero;
+                indices.Add(i);
+            }
+        }
+
+        // Acak urutan tumbuh agar rumpun terlihat mekar secara alami
+        for (int i = indices.Count - 1; i > 0; i--)
+        {
+            int swap = Random.Range(0, i + 1);
+            int tmp = indices[i];
+            indices[i] = indices[swap];
+            indices[swap] = tmp;
+        }
+
+        float dur = Mathf.Max(0.08f, _propPopDuration);
+        float stagger = Mathf.Clamp(_propPopStagger, 0f, 0.04f);
+        int activeAnimations = 0;
+
+        for (int idx = 0; idx < indices.Count; idx++)
+        {
+            PropVisualEntry entry = _propVisualEntries[indices[idx]];
+            if (entry.transform == null) continue;
+
+            if (AudioManager.Instance != null)
+                AudioManager.Instance.PlayGroundDetailPop(entry.transform.position);
+
+            activeAnimations++;
+            StartCoroutine(AnimateSinglePropPopRoutine(entry.transform, entry.targetScale, dur, () => activeAnimations--));
+
+            if (stagger > 0f && idx < indices.Count - 1)
+                yield return new WaitForSeconds(stagger);
+        }
+
+        while (activeAnimations > 0)
+            yield return null;
+
+        _popAnimationCoroutine = null;
+    }
+
+    private IEnumerator AnimateSinglePropPopRoutine(Transform propTransform, Vector3 targetScale, float duration, System.Action onComplete)
+    {
+        float elapsed = 0f;
+        while (elapsed < duration)
+        {
+            if (propTransform == null) break;
+
+            elapsed += Time.deltaTime;
+            float u = Mathf.Clamp01(elapsed / duration);
+
+            float scaleMult = u < 0.65f
+                ? Mathf.Lerp(0.02f, _propPopOvershoot, Mathf.Sin((u / 0.65f) * Mathf.PI * 0.5f))
+                : Mathf.Lerp(_propPopOvershoot, 1f, (u - 0.65f) / 0.35f);
+
+            propTransform.localScale = targetScale * scaleMult;
+            yield return null;
+        }
+
+        if (propTransform != null)
+            propTransform.localScale = targetScale;
+
+        onComplete?.Invoke();
     }
 
     private void ResolveReferences()
@@ -161,6 +325,76 @@ public class BlockGroundDetailSpawner : MonoBehaviour
         }
     }
 
+    private static void EnsureSharedIslandCache()
+    {
+        if (s_sharedCacheBuilt) return;
+        s_sharedCacheBuilt = true;
+
+        s_spatialGrid.Clear();
+        s_sharedTreePointsXZ.Clear();
+
+        var allTris = new List<TopTriangle>(512);
+        float dummyArea = 0f;
+
+        for (int i = 0; i < s_allSpawners.Count; i++)
+        {
+            BlockGroundDetailSpawner spawner = s_allSpawners[i];
+            if (spawner == null) continue;
+
+            spawner.ResolveReferences();
+            spawner.ExtractTopTrianglesFromFilters(spawner.GetSurfaceMeshFilters(), allTris, ref dummyArea);
+
+            if (spawner._cleaningPoint != null)
+            {
+                Vector3 p = spawner._cleaningPoint.position;
+                Vector2 pt = new Vector2(p.x, p.z);
+                if (!s_sharedTreePointsXZ.Contains(pt))
+                    s_sharedTreePointsXZ.Add(pt);
+            }
+        }
+
+        if (TreeRegistry.Instance is MonoBehaviour registryBehaviour && registryBehaviour != null)
+        {
+            Transform regRoot = registryBehaviour.transform;
+            for (int i = 0; i < regRoot.childCount; i++)
+            {
+                Transform child = regRoot.GetChild(i);
+                if (child == null) continue;
+                Vector2 pt = new Vector2(child.position.x, child.position.z);
+                if (!s_sharedTreePointsXZ.Contains(pt))
+                    s_sharedTreePointsXZ.Add(pt);
+            }
+        }
+
+        for (int i = 0; i < allTris.Count; i++)
+        {
+            TopTriangle tri = allTris[i];
+            float minX = Mathf.Min(tri.a.x, Mathf.Min(tri.b.x, tri.c.x));
+            float maxX = Mathf.Max(tri.a.x, Mathf.Max(tri.b.x, tri.c.x));
+            float minZ = Mathf.Min(tri.a.z, Mathf.Min(tri.b.z, tri.c.z));
+            float maxZ = Mathf.Max(tri.a.z, Mathf.Max(tri.b.z, tri.c.z));
+
+            int cellMinX = Mathf.FloorToInt(minX / SpatialCellSize);
+            int cellMaxX = Mathf.FloorToInt(maxX / SpatialCellSize);
+            int cellMinZ = Mathf.FloorToInt(minZ / SpatialCellSize);
+            int cellMaxZ = Mathf.FloorToInt(maxZ / SpatialCellSize);
+
+            for (int cx = cellMinX; cx <= cellMaxX; cx++)
+            {
+                for (int cz = cellMinZ; cz <= cellMaxZ; cz++)
+                {
+                    var key = new Vector2Int(cx, cz);
+                    if (!s_spatialGrid.TryGetValue(key, out var bucket))
+                    {
+                        bucket = new List<TopTriangle>(8);
+                        s_spatialGrid[key] = bucket;
+                    }
+                    bucket.Add(tri);
+                }
+            }
+        }
+    }
+
     private void CollectNearbyTreeClearZones()
     {
         _nearbyTreePointsXZ.Clear();
@@ -175,6 +409,18 @@ public class BlockGroundDetailSpawner : MonoBehaviour
                 _nearbyTreePointsXZ.Add(pt);
         }
 
+        if (Application.isPlaying)
+        {
+            EnsureSharedIslandCache();
+            for (int i = 0; i < s_sharedTreePointsXZ.Count; i++)
+            {
+                Vector2 pt = s_sharedTreePointsXZ[i];
+                if (!_nearbyTreePointsXZ.Contains(pt))
+                    _nearbyTreePointsXZ.Add(pt);
+            }
+            return;
+        }
+
         if (transform.parent != null)
         {
             BlockGroundDetailSpawner[] siblingSpawners = transform.parent.GetComponentsInChildren<BlockGroundDetailSpawner>(true);
@@ -185,17 +431,6 @@ public class BlockGroundDetailSpawner : MonoBehaviour
                     continue;
 
                 AddClearPoint(other._cleaningPoint.position);
-            }
-        }
-
-        if (TreeRegistry.Instance is MonoBehaviour registryBehaviour && registryBehaviour != null)
-        {
-            Transform regRoot = registryBehaviour.transform;
-            for (int i = 0; i < regRoot.childCount; i++)
-            {
-                Transform child = regRoot.GetChild(i);
-                if (child != null && child.gameObject.activeInHierarchy)
-                    AddClearPoint(child.position);
             }
         }
     }
@@ -215,6 +450,12 @@ public class BlockGroundDetailSpawner : MonoBehaviour
 
         MeshFilter[] meshFilters = GetSurfaceMeshFilters();
         ExtractTopTrianglesFromFilters(meshFilters, _topTriangles, ref _totalSurfaceArea);
+
+        if (Application.isPlaying)
+        {
+            EnsureSharedIslandCache();
+            return;
+        }
 
         _islandWalkableTriangles.AddRange(_topTriangles);
         if (transform.parent != null)
@@ -385,89 +626,177 @@ public class BlockGroundDetailSpawner : MonoBehaviour
     [ContextMenu("Generate Detailing Preview")]
     public void GenerateDetailing()
     {
-        ResolveReferences();
-        ClearDetailing();
-        CollectTopSurfaceTriangles();
-        CollectNearbyTreeClearZones();
+        if (Application.isPlaying)
+        {
+            StartCoroutine(GenerateDetailingRoutine(playPopUpAfter: true));
+            return;
+        }
 
+        PrepareGenerationData();
         if (!HasAnyValidPrefab() || _topTriangles.Count == 0)
             return;
 
         _detailingContainer.gameObject.SetActive(true);
-        _spawnedProps.Clear();
+        SpawnRocksStep();
+        SpawnNearTreeClustersStep();
+        SpawnOpenClustersStep(0, GetTargetClusterCount());
+        _hasGenerated = true;
+    }
 
+    private void PrepareGenerationData()
+    {
+        ResolveReferences();
+        ClearDetailing();
+        CollectTopSurfaceTriangles();
+        CollectNearbyTreeClearZones();
+        _spawnedProps.Clear();
+        _propVisualEntries.Clear();
+    }
+
+    private int GetTargetClusterCount()
+    {
         float areaScale = Mathf.Max(1f, _totalSurfaceArea / 24f);
         int minClusters = Mathf.Max(1, Mathf.RoundToInt(Mathf.Min(_clustersPerBlock.x, _clustersPerBlock.y) * areaScale));
         int maxClusters = Mathf.Max(minClusters, Mathf.RoundToInt(Mathf.Max(_clustersPerBlock.x, _clustersPerBlock.y) * areaScale));
-        int clusterCount = Random.Range(minClusters, maxClusters + 1);
+        return Random.Range(minClusters, maxClusters + 1);
+    }
 
+    private IEnumerator GenerateDetailingRoutine(bool playPopUpAfter)
+    {
+        if (_isGenerating) yield break;
+        _isGenerating = true;
+
+        float frameBudgetStart = Time.realtimeSinceStartup;
+        const float maxFrameSliceSeconds = 0.0025f;
+
+        PrepareGenerationData();
+
+        if (!HasAnyValidPrefab() || _topTriangles.Count == 0)
+        {
+            _isGenerating = false;
+            yield break;
+        }
+
+        // Tetap sembunyikan sampai seluruh prop selesai dibuat agar tidak terlihat muncul mentah sebelum pop-up
+        _detailingContainer.gameObject.SetActive(false);
+
+        if (Time.realtimeSinceStartup - frameBudgetStart > maxFrameSliceSeconds)
+        {
+            yield return null;
+            frameBudgetStart = Time.realtimeSinceStartup;
+        }
+
+        SpawnRocksStep();
+
+        if (Time.realtimeSinceStartup - frameBudgetStart > maxFrameSliceSeconds)
+        {
+            yield return null;
+            frameBudgetStart = Time.realtimeSinceStartup;
+        }
+
+        SpawnNearTreeClustersStep();
+
+        if (Time.realtimeSinceStartup - frameBudgetStart > maxFrameSliceSeconds)
+        {
+            yield return null;
+            frameBudgetStart = Time.realtimeSinceStartup;
+        }
+
+        int totalClusters = GetTargetClusterCount();
+        for (int c = 0; c < totalClusters; c++)
+        {
+            SpawnOpenClustersStep(c, c + 1);
+
+            if (Time.realtimeSinceStartup - frameBudgetStart > maxFrameSliceSeconds)
+            {
+                yield return null;
+                frameBudgetStart = Time.realtimeSinceStartup;
+            }
+        }
+
+        _hasGenerated = true;
+        _isGenerating = false;
+
+        bool isDirty = _hideWhenDirty && IsCurrentlyDirty();
+        _lastDirtyState = isDirty;
+        _detailingContainer.gameObject.SetActive(!isDirty);
+
+        if (!isDirty && playPopUpAfter)
+        {
+            PlayPropsPopUpAnimation();
+        }
+    }
+
+    private void SpawnRocksStep()
+    {
+        float areaScale = Mathf.Max(1f, _totalSurfaceArea / 24f);
         int maxRocksForPartition = _maxRocksPerBlock > 0
             ? Mathf.Max(_maxRocksPerBlock, Mathf.RoundToInt(_maxRocksPerBlock * areaScale))
             : 0;
 
         float rockEdgeMargin = Mathf.Max(_edgeSafetyMargin, _flowerAndRockEdgeMargin) + _rockBodyRadius * 0.5f;
 
-        // 1. Tempatkan batu hanya di area dalam pulau (jauh dari tepi pulau)
-        if (_rockPrefabs != null && _rockPrefabs.Length > 0 && _rockWeight > 0f && maxRocksForPartition > 0)
+        if (_rockPrefabs == null || _rockPrefabs.Length == 0 || _rockWeight <= 0f || maxRocksForPartition <= 0)
+            return;
+
+        for (int r = 0; r < maxRocksForPartition; r++)
         {
-            for (int r = 0; r < maxRocksForPartition; r++)
+            if (!TryPickSpacedTopPoint(rockEdgeMargin, _rockBodyRadius * 0.65f, out Vector3 rockPos))
+                continue;
+
+            if (IsTooCloseToAnyIslandProp(rockPos, _rockBodyRadius, isGrass: false, isFlower: false, isRock: true))
+                continue;
+
+            GameObject rockPrefab = GetRandomFromArray(_rockPrefabs);
+            if (rockPrefab == null) continue;
+
+            SpawnPropInstance(rockPrefab, rockPos, isRock: true, scaleMultiplier: 1f);
+            _spawnedProps.Add(new SpawnedPropInfo
             {
-                if (!TryPickSpacedTopPoint(rockEdgeMargin, _rockBodyRadius * 0.65f, out Vector3 rockPos))
-                    continue;
+                worldPos = rockPos,
+                radius = _rockBodyRadius,
+                isGrass = false,
+                isFlower = false,
+                isRock = true
+            });
 
-                if (IsTooCloseToAnyIslandProp(rockPos, _rockBodyRadius, isGrass: false, isFlower: false, isRock: true))
-                    continue;
-
-                GameObject rockPrefab = GetRandomFromArray(_rockPrefabs);
-                if (rockPrefab == null) continue;
-
-                SpawnPropInstance(rockPrefab, rockPos, isRock: true, scaleMultiplier: 1f);
-                _spawnedProps.Add(new SpawnedPropInfo
+            if (_grassPrefabs != null && _grassPrefabs.Length > 0)
+            {
+                int accentCount = Random.Range(2, 4);
+                float baseAngle = Random.Range(0f, Mathf.PI * 2f);
+                for (int a = 0; a < accentCount; a++)
                 {
-                    worldPos = rockPos,
-                    radius = _rockBodyRadius,
-                    isGrass = false,
-                    isFlower = false,
-                    isRock = true
-                });
+                    float ang = baseAngle + a * 2.1f + Random.Range(-0.35f, 0.35f);
+                    float dist = _rockBodyRadius * Random.Range(0.85f, 1.2f);
+                    Vector3 grassPos = rockPos + new Vector3(Mathf.Cos(ang) * dist, 0f, Mathf.Sin(ang) * dist);
 
-                // Tambahkan 2-3 rumput kecil di kaki batu agar menyatu dengan tanah
-                if (_grassPrefabs != null && _grassPrefabs.Length > 0)
-                {
-                    int accentCount = Random.Range(2, 4);
-                    float baseAngle = Random.Range(0f, Mathf.PI * 2f);
-                    for (int a = 0; a < accentCount; a++)
+                    if (!TryValidatePropSurface(grassPos, _edgeSafetyMargin, out float gSurfaceY))
+                        continue;
+
+                    grassPos.y = gSurfaceY + _surfaceYOffset;
+                    if (IsBlockedByTreeOrObstacle(grassPos, 0.16f))
+                        continue;
+
+                    if (IsTooCloseToAnyIslandProp(grassPos, 0.18f, isGrass: true, isFlower: false, isRock: false))
+                        continue;
+
+                    GameObject accentGrass = GetRandomFromArray(_grassPrefabs);
+                    SpawnPropInstance(accentGrass, grassPos, isRock: false, scaleMultiplier: Random.Range(0.72f, 0.92f));
+                    _spawnedProps.Add(new SpawnedPropInfo
                     {
-                        float ang = baseAngle + a * 2.1f + Random.Range(-0.35f, 0.35f);
-                        float dist = _rockBodyRadius * Random.Range(0.85f, 1.2f);
-                        Vector3 grassPos = rockPos + new Vector3(Mathf.Cos(ang) * dist, 0f, Mathf.Sin(ang) * dist);
-
-                        if (!TryValidatePropSurface(grassPos, _edgeSafetyMargin, out float gSurfaceY))
-                            continue;
-
-                        grassPos.y = gSurfaceY + _surfaceYOffset;
-                        if (IsBlockedByTreeOrObstacle(grassPos, 0.16f))
-                            continue;
-
-                        if (IsTooCloseToAnyIslandProp(grassPos, 0.18f, isGrass: true, isFlower: false, isRock: false))
-                            continue;
-
-                        GameObject accentGrass = GetRandomFromArray(_grassPrefabs);
-                        SpawnPropInstance(accentGrass, grassPos, isRock: false, scaleMultiplier: Random.Range(0.72f, 0.92f));
-                        _spawnedProps.Add(new SpawnedPropInfo
-                        {
-                            worldPos = grassPos,
-                            radius = 0.18f,
-                            isGrass = true,
-                            isFlower = false,
-                            isRock = false
-                        });
-                    }
+                        worldPos = grassPos,
+                        radius = 0.18f,
+                        isGrass = true,
+                        isFlower = false,
+                        isRock = false
+                    });
                 }
             }
         }
+    }
 
-        // 2. Tempatkan rumpun di ring luar sekitar pohon/tunas
+    private void SpawnNearTreeClustersStep()
+    {
         for (int t = 0; t < _nearbyTreePointsXZ.Count; t++)
         {
             Vector2 treeXZ = _nearbyTreePointsXZ[t];
@@ -498,9 +827,11 @@ public class BlockGroundDetailSpawner : MonoBehaviour
                 SpawnFoliageCluster(nearCenter, count, _clusterRadius * 0.85f);
             }
         }
+    }
 
-        // 3. Tempatkan rumpun di area kosong antar-pohon
-        for (int c = 0; c < clusterCount; c++)
+    private void SpawnOpenClustersStep(int startIndex, int endIndex)
+    {
+        for (int c = startIndex; c < endIndex; c++)
         {
             if (!TryPickSpacedTopPoint(_edgeSafetyMargin, 0.22f, out Vector3 clusterCenterWS))
                 continue;
@@ -512,9 +843,6 @@ public class BlockGroundDetailSpawner : MonoBehaviour
 
             SpawnFoliageCluster(clusterCenterWS, itemsInCluster, _clusterRadius);
         }
-
-        if (Application.isPlaying)
-            SyncDirtyVisibility(force: true);
     }
 
     private void SpawnFoliageCluster(Vector3 clusterCenterWS, int itemsInCluster, float radiusLimit)
@@ -551,7 +879,6 @@ public class BlockGroundDetailSpawner : MonoBehaviour
             if (IsBlockedByTreeOrObstacle(candidateWS, 0.16f))
                 continue;
 
-            // Bunga dilarang muncul di dekat tepi pulau; area pinggir hanya diisi rumput
             bool allowFlowerHere = IsSafeFromOuterEdge(candidateWS, flowerEdgeMargin);
             GameObject prefab = PickFoliagePrefab(isFlowerPatch, itemIdx == 0, allowFlowerHere);
             if (prefab == null)
@@ -592,6 +919,7 @@ public class BlockGroundDetailSpawner : MonoBehaviour
         }
 
         _spawnedProps.Clear();
+        _propVisualEntries.Clear();
     }
 
     private bool TryPickSpacedTopPoint(float requiredEdgeMargin, float obstacleFootprintRadius, out Vector3 safePoint)
@@ -602,7 +930,7 @@ public class BlockGroundDetailSpawner : MonoBehaviour
         bool found = false;
         float bestMinDistSqr = -1f;
 
-        for (int attempt = 0; attempt < 40; attempt++)
+        for (int attempt = 0; attempt < 28; attempt++)
         {
             float targetArea = Random.Range(0f, _totalSurfaceArea);
             TopTriangle tri = FindTriangleByArea(targetArea);
@@ -634,24 +962,14 @@ public class BlockGroundDetailSpawner : MonoBehaviour
     {
         float minSqr = float.PositiveInfinity;
 
-        for (int i = 0; i < _spawnedProps.Count; i++)
+        for (int i = 0; i < s_allSpawners.Count; i++)
         {
-            Vector2 d = new Vector2(_spawnedProps[i].worldPos.x - pos.x, _spawnedProps[i].worldPos.z - pos.z);
-            if (d.sqrMagnitude < minSqr) minSqr = d.sqrMagnitude;
-        }
-
-        if (transform.parent != null)
-        {
-            BlockGroundDetailSpawner[] siblings = transform.parent.GetComponentsInChildren<BlockGroundDetailSpawner>(true);
-            for (int i = 0; i < siblings.Length; i++)
+            BlockGroundDetailSpawner s = s_allSpawners[i];
+            if (s == null) continue;
+            for (int j = 0; j < s._spawnedProps.Count; j++)
             {
-                BlockGroundDetailSpawner s = siblings[i];
-                if (s == null || s == this) continue;
-                for (int j = 0; j < s._spawnedProps.Count; j++)
-                {
-                    Vector2 d = new Vector2(s._spawnedProps[j].worldPos.x - pos.x, s._spawnedProps[j].worldPos.z - pos.z);
-                    if (d.sqrMagnitude < minSqr) minSqr = d.sqrMagnitude;
-                }
+                Vector2 d = new Vector2(s._spawnedProps[j].worldPos.x - pos.x, s._spawnedProps[j].worldPos.z - pos.z);
+                if (d.sqrMagnitude < minSqr) minSqr = d.sqrMagnitude;
             }
         }
 
@@ -683,16 +1001,20 @@ public class BlockGroundDetailSpawner : MonoBehaviour
 
     private bool IsSafeFromOuterEdge(Vector3 pointWS, float requiredEdgeMargin)
     {
-        List<TopTriangle> surfaceList = _islandWalkableTriangles.Count > 0 ? _islandWalkableTriangles : _topTriangles;
+        const int samples = 12;
+        bool useSharedGrid = Application.isPlaying && s_sharedCacheBuilt && s_spatialGrid.Count > 0;
 
-        const int samples = 16;
         for (int i = 0; i < samples; i++)
         {
             float angle = i * (Mathf.PI * 2f / samples);
             float checkX = pointWS.x + Mathf.Cos(angle) * requiredEdgeMargin;
             float checkZ = pointWS.z + Mathf.Sin(angle) * requiredEdgeMargin;
 
-            if (!TryGetSurfaceYFromList(surfaceList, checkX, checkZ, out _))
+            bool hasGround = useSharedGrid
+                ? TryGetSurfaceYFromSharedGrid(checkX, checkZ, out _)
+                : TryGetSurfaceYFromList(_islandWalkableTriangles.Count > 0 ? _islandWalkableTriangles : _topTriangles, checkX, checkZ, out _);
+
+            if (!hasGround)
                 return false;
         }
 
@@ -708,6 +1030,26 @@ public class BlockGroundDetailSpawner : MonoBehaviour
         }
 
         return true;
+    }
+
+    private static bool TryGetSurfaceYFromSharedGrid(float x, float z, out float y)
+    {
+        var key = new Vector2Int(Mathf.FloorToInt(x / SpatialCellSize), Mathf.FloorToInt(z / SpatialCellSize));
+        if (s_spatialGrid.TryGetValue(key, out var bucket))
+        {
+            for (int i = 0; i < bucket.Count; i++)
+            {
+                TopTriangle tri = bucket[i];
+                if (IsPointInTriangleXZ(x, z, tri.a, tri.b, tri.c))
+                {
+                    y = (tri.a.y + tri.b.y + tri.c.y) / 3f;
+                    return true;
+                }
+            }
+        }
+
+        y = 0f;
+        return false;
     }
 
     private static bool TryGetSurfaceYFromList(List<TopTriangle> triangles, float x, float z, out float y)
@@ -730,7 +1072,7 @@ public class BlockGroundDetailSpawner : MonoBehaviour
     {
         float d1 = (px - b.x) * (a.z - b.z) - (a.x - b.x) * (pz - b.z);
         float d2 = (px - c.x) * (b.z - c.z) - (b.x - c.x) * (pz - c.z);
-        float d3 = (px - a.x) * (c.z - a.z) - (c.x - a.x) * (pz - a.z);
+        float d3 = (px - a.x) * (c.z - a.z) - (c.x - a.x) * (pz - c.z);
 
         bool hasNeg = (d1 < 0f) || (d2 < 0f) || (d3 < 0f);
         bool hasPos = (d1 > 0f) || (d2 > 0f) || (d3 > 0f);
@@ -778,16 +1120,12 @@ public class BlockGroundDetailSpawner : MonoBehaviour
         if (IsTooCloseToList(_spawnedProps, worldPos, candidateRadius, isGrass, isFlower, isRock))
             return true;
 
-        if (transform.parent != null)
+        for (int i = 0; i < s_allSpawners.Count; i++)
         {
-            BlockGroundDetailSpawner[] siblings = transform.parent.GetComponentsInChildren<BlockGroundDetailSpawner>(true);
-            for (int i = 0; i < siblings.Length; i++)
-            {
-                BlockGroundDetailSpawner sibling = siblings[i];
-                if (sibling == null || sibling == this) continue;
-                if (IsTooCloseToList(sibling._spawnedProps, worldPos, candidateRadius, isGrass, isFlower, isRock))
-                    return true;
-            }
+            BlockGroundDetailSpawner sibling = s_allSpawners[i];
+            if (sibling == null || sibling == this) continue;
+            if (IsTooCloseToList(sibling._spawnedProps, worldPos, candidateRadius, isGrass, isFlower, isRock))
+                return true;
         }
 
         return false;
@@ -897,7 +1235,14 @@ public class BlockGroundDetailSpawner : MonoBehaviour
             Mathf.Min(activeScaleRange.x, activeScaleRange.y),
             Mathf.Max(activeScaleRange.x, activeScaleRange.y)
         );
-        instance.transform.localScale = prefab.transform.localScale * (baseScale * scaleMultiplier);
+        Vector3 finalScale = prefab.transform.localScale * (baseScale * scaleMultiplier);
+        instance.transform.localScale = finalScale;
+
+        _propVisualEntries.Add(new PropVisualEntry
+        {
+            transform = instance.transform,
+            targetScale = finalScale
+        });
 
         Collider[] cols = instance.GetComponentsInChildren<Collider>(true);
         for (int i = 0; i < cols.Length; i++)

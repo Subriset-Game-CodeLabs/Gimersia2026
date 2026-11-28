@@ -32,6 +32,7 @@ public class IslandTile : MonoBehaviour
     private BlockView _block;
     private bool _selectable;
     private bool _highlighted;
+    private bool _isIntroAnimating;
     private MaterialPropertyBlock _properties;
     private Color _baseColor = Color.white;
     private Color _baseRimColor = Color.clear;
@@ -89,7 +90,6 @@ public class IslandTile : MonoBehaviour
         }
         else
         {
-            // Mengangkat root tile secara langsung dan menahan ClickTarget child agar raycast tidak berkedip
             _liftTarget = transform;
             _compensateChildCollider = _clickCollider != null
                 && _clickCollider.transform != transform
@@ -106,6 +106,39 @@ public class IslandTile : MonoBehaviour
             Debug.LogError("Tree tiles need Tree Point and an Interaction Point outside the tree obstacle.", this);
 
         enabled = false;
+    }
+
+    public void SetIntroAnimating(bool active)
+    {
+        _isIntroAnimating = active;
+        if (active)
+        {
+            _highlighted = false;
+            _clickDipTimer = 0f;
+            _currentLiftY = 0f;
+            enabled = false;
+        }
+        else
+        {
+            SetIntroRimFlash(0f);
+        }
+    }
+
+    public void SetIntroRimFlash(float intensity)
+    {
+        if (_highlightRenderer == null || _properties == null) return;
+
+        float clamped = Mathf.Clamp01(intensity);
+        if (clamped <= 0.001f)
+        {
+            _highlightRenderer.SetPropertyBlock(null);
+            return;
+        }
+
+        Color flashRim = Color.Lerp(_baseRimColor, new Color(0.85f, 1.35f, 1.15f, 1f), clamped);
+        _highlightRenderer.GetPropertyBlock(_properties);
+        _properties.SetColor(RimColorId, flashRim);
+        _highlightRenderer.SetPropertyBlock(_properties);
     }
 
     public void SetTree(TreeNode tree) => Tree = tree;
@@ -129,6 +162,7 @@ public class IslandTile : MonoBehaviour
 
     public void SetHighlighted(bool highlighted)
     {
+        if (_isIntroAnimating) return;
         if (_highlighted == highlighted) return;
         _highlighted = highlighted;
         enabled = true;
@@ -136,7 +170,7 @@ public class IslandTile : MonoBehaviour
 
     public void TriggerClickFeedback(IReadOnlyList<SpiritView> dispatchedSpirits)
     {
-        if (!IsSelectable) return;
+        if (_isIntroAnimating || !IsSelectable) return;
 
         AudioManager.Instance.PlayTileCommandClick(MovementPoint);
 
@@ -180,6 +214,8 @@ public class IslandTile : MonoBehaviour
 
     private void Update()
     {
+        if (_isIntroAnimating) return;
+
         bool hasDestination = HasActiveDestinationOrders();
         float targetY = _highlighted ? _hoverLiftHeight : 0f;
 

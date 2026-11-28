@@ -21,6 +21,13 @@ public class GridBlockData
         RemainingDirtyStages = State == GridState.Clean ? 0 : TotalDirtyStages;
     }
 
+    public void ForceStartClean()
+    {
+        State = GridState.Clean;
+        CleanProgress = 1f;
+        RemainingDirtyStages = 0;
+    }
+
     public void SetCleanProgress(float normalizedProgress)
     {
         if (State == GridState.Clean) return;

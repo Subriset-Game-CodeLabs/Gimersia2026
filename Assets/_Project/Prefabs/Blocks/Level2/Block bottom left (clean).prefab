@@ -205,8 +205,13 @@ MonoBehaviour:
   - {fileID: 7444234262351963334}
   - {fileID: 6170325535711182457}
   - {fileID: 6749530486100857866}
+  _startClean: 1
   _spiritSpawnAnchor: {fileID: 859591135469998866}
   _spiritSpawnPoints: []
+  _dirtyStageClearPopScale: 1.18
+  _dirtyStageClearDuration: 0.28
+  _dirtyStageClearSpinAngle: 14
+  _dirtyStageClearVfxPrefab: {fileID: 0}
   _visualRoot: {fileID: 0}
   _hoverLiftHeight: 0.2
   _hoverSmoothSpeed: 16
@@ -256,6 +261,9 @@ MonoBehaviour:
   _blockTileRoot: {fileID: 7663240584702524302}
   _cleaningPoint: {fileID: 6903983694123310136}
   _dirtyVisualsRoot: {fileID: 0}
+  _propPopDuration: 0.28
+  _propPopStagger: 0.015
+  _propPopOvershoot: 1.16
   _clustersPerBlock: {x: 3, y: 5}
   _itemsPerCluster: {x: 3, y: 5}
   _clusterRadius: 0.55

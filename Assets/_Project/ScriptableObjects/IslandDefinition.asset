@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::IslandDefinition
   _blocks:
   - _id: Center
-    _startState: 0
+    _startState: 1
     _viewPrefab: {fileID: 4250336686463696184, guid: 7987f2935c0a92048a7b7eb0e47356bd, type: 3}
   - _id: North
     _startState: 0
