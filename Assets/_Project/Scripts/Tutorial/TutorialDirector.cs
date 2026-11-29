@@ -29,11 +29,49 @@ public class TutorialDirector : MonoBehaviour
     }
 
     [Serializable]
+    public class TutorialBoardPage
+    {
+        [Tooltip("Opsional: Sprite gambar yang ditampilkan pada komponen Image board untuk halaman ini.")]
+        public Sprite pageSprite;
+        [Tooltip("Opsional: Child GameObject khusus untuk halaman ini (aktif hanya saat halaman ini tampil).")]
+        public GameObject pageObject;
+        [Tooltip("Opsional: Label tombol khusus di halaman ini. Kosongkan untuk memakai label default.")]
+        public string customButtonLabel;
+    }
+
+    [Serializable]
+    public class TutorialImageBoardConfig
+    {
+        [Tooltip("Centang untuk memunculkan UI Image Board besar pada fase ini.")]
+        public bool enabled = false;
+        [Tooltip("Opsional: Override GameObject Image Board khusus untuk step ini. Kosongkan jika memakai Default Image Board di TutorialDirector.")]
+        public GameObject customBoardObject;
+        [Tooltip("Opsional: Override komponen Image target tempat Sprite halaman dipasang.")]
+        public Image customDisplayImage;
+        [Tooltip("Opsional: Override tombol Next Page pada board khusus ini.")]
+        public Button customNextButton;
+        [Tooltip("Opsional: Override teks TMP pada tombol Next Page board khusus ini.")]
+        public TMP_Text customNextButtonText;
+        [Tooltip("Daftar halaman (page) board. Klik tombol Next berpindah halaman sampai halaman terakhir lalu menutup board.")]
+        public List<TutorialBoardPage> pages = new List<TutorialBoardPage>();
+        [Tooltip("Teks tombol saat masih ada halaman berikutnya.")]
+        public string nextPageButtonLabel = "Next";
+        [Tooltip("Teks tombol saat berada di halaman terakhir untuk menutup board.")]
+        public string finishBoardButtonLabel = "Got It";
+    }
+
+    [Serializable]
     public class TutorialStepSlot
     {
         public TutorialStepId stepId;
         public string stepCode = "1.1";
         public string stepTitle = "Seleksi & Gerak 1 Spirit";
+
+        [Header("Large Image Board (Sebelum & Sesudah Bubble Chat)")]
+        [Tooltip("Image Board besar yang muncul SEBELUM UI Bubble Chat tampil (game otomatis pause selama board tampil).")]
+        public TutorialImageBoardConfig beforeBubbleBoard = new TutorialImageBoardConfig();
+        [Tooltip("Image Board besar yang muncul SETELAH UI Bubble Chat selesai & menghilang (game otomatis pause selama board tampil).")]
+        public TutorialImageBoardConfig afterBubbleBoard = new TutorialImageBoardConfig();
 
         [Header("Bubble Chat Slot & Slide Movement")]
         public bool showBubbleChat = true;
@@ -68,6 +106,18 @@ public class TutorialDirector : MonoBehaviour
     [SerializeField] private MonoBehaviour _dialogueController;
     [SerializeField] private GameObject _worldMarkerIndicator;
     [SerializeField] private RectTransform _hudHighlightRing;
+
+    [Header("Large Image Board UI References")]
+    [Tooltip("GameObject root UI Image Board besar di layar (otomatis ditambahkan CanvasGroup untuk Fade In/Out).")]
+    [SerializeField] private GameObject _defaultImageBoardRoot;
+    [Tooltip("Komponen Image di dalam Image Board yang menampilkan gambar/sprite tiap halaman.")]
+    [SerializeField] private Image _defaultImageBoardDisplayImage;
+    [Tooltip("Tombol Next Page di dalam Image Board untuk berpindah halaman hingga menutup board.")]
+    [SerializeField] private Button _defaultImageBoardNextButton;
+    [Tooltip("Opsional: Komponen TMP_Text pada tombol Next Page di Image Board.")]
+    [SerializeField] private TMP_Text _defaultImageBoardNextButtonText;
+    [Tooltip("Durasi animasi Fade In dan Fade Out (detik) saat Image Board muncul dan menghilang.")]
+    [SerializeField, Min(0.05f)] private float _imageBoardFadeDuration = 0.35f;
 
     [Header("HUD Interactable Locking (Berlaku Sebelum Step 2.2)")]
     [Tooltip("Drag HUD_Canvas ke sini. Mulai dari Step 2.2 ke atas seluruh HUD otomatis bebas diakses.")]
@@ -172,6 +222,7 @@ public class TutorialDirector : MonoBehaviour
     {
         if (_worldMarkerIndicator != null) _worldMarkerIndicator.SetActive(false);
         if (_hudHighlightRing != null) _hudHighlightRing.gameObject.SetActive(false);
+        if (_defaultImageBoardRoot != null) _defaultImageBoardRoot.SetActive(false);
 
         BindPhaseEvents();
         ResolveHudReferences();
@@ -769,6 +820,24 @@ public class TutorialDirector : MonoBehaviour
         onEnter?.Invoke();
 
         TutorialStepSlot slot = GetStepSlot(stepId);
+        if (slot != null)
+        {
+            slot.onStepStarted?.Invoke();
+        }
+
+        // =====================================================================
+        // 1. IMAGE BOARD SEBELUM BUBBLE CHAT (PAUSE GAME + MULTI-PAGE NEXT)
+        // =====================================================================
+        if (slot != null && slot.beforeBubbleBoard != null && slot.beforeBubbleBoard.enabled)
+        {
+            yield return StartCoroutine(ShowImageBoardRoutine(
+                slot.beforeBubbleBoard,
+                keepPausedAfterClose: freezeGameTime));
+        }
+
+        // =====================================================================
+        // 2. UI BUBBLE CHAT
+        // =====================================================================
         Transform markerTarget = (slot != null && slot.worldTargetCueAnchor != null)
             ? slot.worldTargetCueAnchor
             : defaultWorldTarget;
@@ -797,8 +866,6 @@ public class TutorialDirector : MonoBehaviour
 
         if (slot != null)
         {
-            slot.onStepStarted?.Invoke();
-
             if (slot.optionalDialogueData != null && _dialogueController != null)
             {
                 _dialogueController.SendMessage("StartDialogue", slot.optionalDialogueData, SendMessageOptions.DontRequireReceiver);
@@ -808,7 +875,6 @@ public class TutorialDirector : MonoBehaviour
             {
                 BringTutorialBubbleToFront();
 
-                // Pastikan hanya memakai customBubbleChatObject jika benar-benar objek di scene (bukan prefab asset di Project)
                 GameObject sceneCustomBubble = (slot.customBubbleChatObject != null && slot.customBubbleChatObject.scene.IsValid())
                     ? slot.customBubbleChatObject
                     : null;
@@ -827,7 +893,6 @@ public class TutorialDirector : MonoBehaviour
                     onNextButtonClicked: () => _gotItClickedFlag = true
                 );
 
-                // Jika game sedang ter-pause (Time.timeScale == 0) saat layar Roguelite Card, geser bubble memakai unscaled time
                 if (Time.timeScale <= 0.01f)
                 {
                     RectTransform bubbleRect = sceneCustomBubble != null
@@ -886,9 +951,222 @@ public class TutorialDirector : MonoBehaviour
 
         _activeAutoHideRoutine = null;
         _unscaledSlideFallbackRoutine = null;
+
+        // =====================================================================
+        // 3. IMAGE BOARD SETELAH BUBBLE CHAT (PAUSE GAME + MULTI-PAGE NEXT)
+        // =====================================================================
+        if (slot != null && slot.afterBubbleBoard != null && slot.afterBubbleBoard.enabled)
+        {
+            yield return StartCoroutine(ShowImageBoardRoutine(
+                slot.afterBubbleBoard,
+                keepPausedAfterClose: false));
+        }
+
         slot?.onStepCompleted?.Invoke();
         yield return new WaitForSecondsRealtime(0.15f);
     }
+
+    #region Large Image Board (Fade In/Out + Pause + Multi-Page)
+
+    private IEnumerator ShowImageBoardRoutine(TutorialImageBoardConfig config, bool keepPausedAfterClose)
+    {
+        if (config == null || !config.enabled)
+            yield break;
+
+        GameObject boardObj = (config.customBoardObject != null && config.customBoardObject.scene.IsValid())
+            ? config.customBoardObject
+            : _defaultImageBoardRoot;
+
+        if (boardObj == null)
+        {
+            Debug.LogWarning($"[TutorialDirector] Step {CurrentStep}: Image Board diaktifkan, tetapi '_defaultImageBoardRoot' / 'customBoardObject' belum di-assign di Inspector!");
+            yield break;
+        }
+
+        Image displayImage = config.customDisplayImage != null
+            ? config.customDisplayImage
+            : _defaultImageBoardDisplayImage;
+
+        Button nextButton = config.customNextButton != null
+            ? config.customNextButton
+            : (_defaultImageBoardNextButton != null
+                ? _defaultImageBoardNextButton
+                : boardObj.GetComponentInChildren<Button>(true));
+
+        if (nextButton == null)
+        {
+            Debug.LogWarning($"[TutorialDirector] Step {CurrentStep}: Tombol Next Page pada Image Board '{boardObj.name}' tidak ditemukan!");
+            yield break;
+        }
+
+        TMP_Text nextButtonText = config.customNextButtonText != null
+            ? config.customNextButtonText
+            : (_defaultImageBoardNextButtonText != null
+                ? _defaultImageBoardNextButtonText
+                : nextButton.GetComponentInChildren<TMP_Text>(true));
+
+        // Pause game dan kunci input gameplay selama Image Board tampil
+        TutorialControlFlags previousControlFlags = TutorialControlMask.AllowedFlags;
+        bool wasAlreadyPaused = _isTutorialTimePaused;
+        TutorialControlMask.SetAllowedFlags(TutorialControlFlags.None);
+        SetGameplayTimePaused(true);
+
+        boardObj.SetActive(true);
+        BringObjectToFront(boardObj.transform);
+
+        CanvasGroup canvasGroup = boardObj.GetComponent<CanvasGroup>();
+        if (canvasGroup == null)
+            canvasGroup = boardObj.AddComponent<CanvasGroup>();
+
+        int totalPages = (config.pages != null && config.pages.Count > 0) ? config.pages.Count : 1;
+
+        void ApplyBoardPage(int pageIndex)
+        {
+            if (config.pages != null)
+            {
+                for (int i = 0; i < config.pages.Count; i++)
+                {
+                    if (config.pages[i] != null && config.pages[i].pageObject != null)
+                        config.pages[i].pageObject.SetActive(i == pageIndex);
+                }
+            }
+
+            bool isLastPage = pageIndex >= totalPages - 1;
+            string resolvedLabel = isLastPage
+                ? (string.IsNullOrEmpty(config.finishBoardButtonLabel) ? "Got It" : config.finishBoardButtonLabel)
+                : (string.IsNullOrEmpty(config.nextPageButtonLabel) ? "Next" : config.nextPageButtonLabel);
+
+            if (config.pages != null && pageIndex >= 0 && pageIndex < config.pages.Count && config.pages[pageIndex] != null)
+            {
+                TutorialBoardPage page = config.pages[pageIndex];
+                if (displayImage != null && page.pageSprite != null)
+                {
+                    displayImage.sprite = page.pageSprite;
+                    displayImage.enabled = true;
+                }
+
+                if (!string.IsNullOrEmpty(page.customButtonLabel))
+                    resolvedLabel = page.customButtonLabel;
+            }
+
+            if (nextButtonText != null)
+                nextButtonText.text = resolvedLabel;
+        }
+
+        // Siapkan halaman pertama sebelum Fade In dimulai
+        ApplyBoardPage(0);
+
+        // 1. FADE IN
+        canvasGroup.alpha = 0f;
+        canvasGroup.blocksRaycasts = true;
+        canvasGroup.interactable = false;
+        nextButton.interactable = true;
+
+        float fadeDur = Mathf.Max(0.05f, _imageBoardFadeDuration);
+        float elapsed = 0f;
+        while (elapsed < fadeDur)
+        {
+            elapsed += Time.unscaledDeltaTime;
+            canvasGroup.alpha = Mathf.Clamp01(elapsed / fadeDur);
+            yield return null;
+        }
+        canvasGroup.alpha = 1f;
+        canvasGroup.interactable = true;
+
+        // 2. TUNGGU KLIK NEXT PAGE HINGGA HALAMAN TERAKHIR SELESAI
+        bool nextPageClicked = false;
+        UnityAction onNextClicked = () => nextPageClicked = true;
+        nextButton.onClick.AddListener(onNextClicked);
+
+        int currentPageIndex = 0;
+        while (currentPageIndex < totalPages)
+        {
+            nextPageClicked = false;
+            while (!nextPageClicked)
+                yield return null;
+
+            currentPageIndex++;
+            if (currentPageIndex < totalPages)
+            {
+                ApplyBoardPage(currentPageIndex);
+            }
+        }
+
+        nextButton.onClick.RemoveListener(onNextClicked);
+
+        // 3. FADE OUT
+        canvasGroup.interactable = false;
+        elapsed = 0f;
+        while (elapsed < fadeDur)
+        {
+            elapsed += Time.unscaledDeltaTime;
+            canvasGroup.alpha = 1f - Mathf.Clamp01(elapsed / fadeDur);
+            yield return null;
+        }
+        canvasGroup.alpha = 0f;
+        canvasGroup.blocksRaycasts = false;
+
+        // Nonaktifkan semua pageObject dan sembunyikan Image Board
+        if (config.pages != null)
+        {
+            for (int i = 0; i < config.pages.Count; i++)
+            {
+                if (config.pages[i] != null && config.pages[i].pageObject != null)
+                    config.pages[i].pageObject.SetActive(false);
+            }
+        }
+        boardObj.SetActive(false);
+
+        // Kembalikan kontrol & unpause game sebelum lanjut ke Bubble Chat / step berikutnya
+        TutorialControlMask.SetAllowedFlags(previousControlFlags);
+        if (!keepPausedAfterClose && !wasAlreadyPaused)
+        {
+            SetGameplayTimePaused(false);
+        }
+
+        yield return new WaitForSecondsRealtime(0.1f);
+    }
+
+    private void BringObjectToFront(Transform targetTransform)
+    {
+        if (targetTransform == null)
+            return;
+
+        if (_hudCanvas != null && targetTransform.IsChildOf(_hudCanvas.transform))
+        {
+            Transform tutorialRoot = _hudCanvas.transform.Find("Tutorial");
+            if (tutorialRoot != null && targetTransform.IsChildOf(tutorialRoot))
+                tutorialRoot.SetAsLastSibling();
+        }
+
+        targetTransform.SetAsLastSibling();
+
+        int highestSortingOrder = 0;
+#if UNITY_2022_2_OR_NEWER
+        Canvas[] allCanvases = FindObjectsByType<Canvas>(FindObjectsSortMode.None);
+#else
+        Canvas[] allCanvases = FindObjectsOfType<Canvas>();
+#endif
+        for (int i = 0; i < allCanvases.Length; i++)
+        {
+            Canvas c = allCanvases[i];
+            if (c == null || c.transform.IsChildOf(targetTransform)) continue;
+            if (c.sortingOrder > highestSortingOrder)
+                highestSortingOrder = c.sortingOrder;
+        }
+
+        Canvas targetCanvas = targetTransform.GetComponent<Canvas>();
+        if (targetCanvas == null)
+            targetCanvas = targetTransform.gameObject.AddComponent<Canvas>();
+
+        targetCanvas.overrideSorting = true;
+        targetCanvas.sortingOrder = highestSortingOrder + 20;
+
+        if (targetTransform.GetComponent<GraphicRaycaster>() == null)
+            targetTransform.gameObject.AddComponent<GraphicRaycaster>();
+    }
+
+    #endregion
 
     private void BringTutorialBubbleToFront()
     {
@@ -908,7 +1186,6 @@ public class TutorialDirector : MonoBehaviour
 
         _defaultBubbleUI.transform.SetAsLastSibling();
 
-        // Pastikan Canvas tutorial berada di atas semua Canvas lain (misal Canvas terpisah untuk Roguelite Card)
         int highestSortingOrder = 0;
 #if UNITY_2022_2_OR_NEWER
         Canvas[] allCanvases = FindObjectsByType<Canvas>(FindObjectsSortMode.None);
@@ -1458,9 +1735,10 @@ public class TutorialDirector : MonoBehaviour
                 Selectable sel = selectables[i];
                 if (sel == null) continue;
 
-                // 1. Jangan pernah mengunci tombol di dalam Tutorial / BubbleChat
+                // 1. Jangan pernah mengunci tombol di dalam Tutorial / BubbleChat / ImageBoard
                 if ((_defaultBubbleUI != null && sel.transform.IsChildOf(_defaultBubbleUI.transform)) ||
                     sel.GetComponentInParent<TutorialBubbleUI>(true) != null ||
+                    IsInsideImageBoardHierarchy(sel.transform) ||
                     IsInsideTutorialHierarchy(sel.transform))
                 {
                     sel.interactable = true;
@@ -1513,13 +1791,38 @@ public class TutorialDirector : MonoBehaviour
             _healTreeSelectable.interactable = allowTreePanelInteract || TutorialControlMask.CanInteractTree;
     }
 
+    private bool IsInsideImageBoardHierarchy(Transform tr)
+    {
+        if (tr == null) return false;
+
+        if (_defaultImageBoardRoot != null && tr.IsChildOf(_defaultImageBoardRoot.transform))
+            return true;
+
+        for (int i = 0; i < _steps.Count; i++)
+        {
+            TutorialStepSlot s = _steps[i];
+            if (s == null) continue;
+
+            if (s.beforeBubbleBoard != null && s.beforeBubbleBoard.customBoardObject != null &&
+                tr.IsChildOf(s.beforeBubbleBoard.customBoardObject.transform))
+                return true;
+
+            if (s.afterBubbleBoard != null && s.afterBubbleBoard.customBoardObject != null &&
+                tr.IsChildOf(s.afterBubbleBoard.customBoardObject.transform))
+                return true;
+        }
+
+        return false;
+    }
+
     private static bool IsInsideTutorialHierarchy(Transform tr)
     {
         Transform cur = tr;
         while (cur != null)
         {
             if (cur.name.IndexOf("Tutorial", StringComparison.OrdinalIgnoreCase) >= 0 ||
-                cur.name.IndexOf("BubbleChat", StringComparison.OrdinalIgnoreCase) >= 0)
+                cur.name.IndexOf("BubbleChat", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                cur.name.IndexOf("ImageBoard", StringComparison.OrdinalIgnoreCase) >= 0)
             {
                 return true;
             }
