@@ -25,7 +25,7 @@ Transform:
   m_GameObject: {fileID: 747285694005766058}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -23.63, y: 0.5, z: -0.68}
+  m_LocalPosition: {x: -22.77, y: 0.5, z: 0.28}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -166,6 +166,8 @@ Transform:
   - {fileID: 7663240584702524302}
   - {fileID: 6903983694123310136}
   - {fileID: 859591135469998866}
+  - {fileID: 6659989683651967902}
+  - {fileID: 1648119716394872485}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &4250336686463696184
@@ -206,8 +208,11 @@ MonoBehaviour:
   - {fileID: 6170325535711182457}
   - {fileID: 6749530486100857866}
   _startClean: 1
-  _spiritSpawnAnchor: {fileID: 859591135469998866}
-  _spiritSpawnPoints: []
+  _spiritSpawnAnchor: {fileID: 6659989683651967902}
+  _spiritSpawnPoints:
+  - {fileID: 859591135469998866}
+  - {fileID: 6659989683651967902}
+  - {fileID: 1648119716394872485}
   _dirtyStageClearPopScale: 1.18
   _dirtyStageClearDuration: 0.28
   _dirtyStageClearSpinAngle: 14
@@ -217,9 +222,9 @@ MonoBehaviour:
   _hoverSmoothSpeed: 16
   _clickDipDepth: 0.06
   _clickDipDuration: 0.22
-  _corruptedHoverTint: {r: 0.7150327, g: 0.7490196, b: 0.67058825, a: 1}
-  _corruptedHoverRim: {r: 1.3419755, g: 1.4685864, b: 1.176407, a: 0.85}
-  _clickConfirmRim: {r: 1.0124955, g: 1.3999999, b: 0.5057591, a: 1}
+  _corruptedHoverTint: {r: 0.67058825, g: 0.7490196, b: 0.67450684, a: 1}
+  _corruptedHoverRim: {r: 1.1780739, g: 1.4685864, b: 1.176407, a: 0.85}
+  _clickConfirmRim: {r: 0.5057591, g: 1.3999999, b: 0.5317709, a: 1}
 --- !u!114 &1245364605471703462
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -284,6 +289,69 @@ MonoBehaviour:
   _surfaceYOffset: 0
   _spawnOnStart: 1
   _hideWhenDirty: 1
+  _deferGenerationUntilClean: 1
+--- !u!1 &5148024886654696160
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 6659989683651967902}
+  m_Layer: 0
+  m_Name: SpiritPointSpawn (1)
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &6659989683651967902
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5148024886654696160}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -24.58, y: 0.5, z: 0.35}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 7626608388747191610}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &8127748822811425575
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1648119716394872485}
+  m_Layer: 0
+  m_Name: SpiritPointSpawn (2)
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1648119716394872485
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8127748822811425575}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -24.7, y: 0.5, z: -1.48}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 7626608388747191610}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &749084111753298825
 PrefabInstance:
   m_ObjectHideFlags: 0

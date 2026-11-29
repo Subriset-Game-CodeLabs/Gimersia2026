@@ -2119,7 +2119,7 @@ MonoBehaviour:
   _clickCollider: {fileID: 7754221751575242451}
   _highlightRenderer: {fileID: 2894187762594274911}
   _movementPoint: {fileID: 8456487673171346365}
-  _treeDefinition: {fileID: 11400000, guid: 4396584df1a44074eaf18bc612856f0f, type: 2}
+  _treeDefinition: {fileID: 0}
   _treePoint: {fileID: 2574132973553779564}
   _interactionPoint: {fileID: 8992670781373767416}
   _visualTransform: {fileID: 0}
@@ -6418,14 +6418,21 @@ MonoBehaviour:
   - {fileID: 5960859982722651734}
   - {fileID: 659085932013976408}
   - {fileID: 3987141535476175977}
+  _startClean: 0
+  _spiritSpawnAnchor: {fileID: 0}
+  _spiritSpawnPoints: []
+  _dirtyStageClearPopScale: 1.18
+  _dirtyStageClearDuration: 0.28
+  _dirtyStageClearSpinAngle: 14
+  _dirtyStageClearVfxPrefab: {fileID: 0}
   _visualRoot: {fileID: 0}
   _hoverLiftHeight: 0.2
   _hoverSmoothSpeed: 16
   _clickDipDepth: 0.06
   _clickDipDuration: 0.22
-  _corruptedHoverTint: {r: 0.67058825, g: 0.7294118, b: 0.7490196, a: 1}
-  _corruptedHoverRim: {r: 0.88000005, g: 1.0610884, b: 1.1, a: 0.85}
-  _clickConfirmRim: {r: 0.5, g: 1.3, b: 1.4, a: 1}
+  _corruptedHoverTint: {r: 0.67058825, g: 0.7490196, b: 0.6793431, a: 1}
+  _corruptedHoverRim: {r: 0.8811519, g: 1.1, b: 0.8833189, a: 0.85}
+  _clickConfirmRim: {r: 0.5057591, g: 1.3999999, b: 0.59966075, a: 1}
 --- !u!114 &5419687854413730930
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -6467,6 +6474,9 @@ MonoBehaviour:
   _blockTileRoot: {fileID: 4937234428228914676}
   _cleaningPoint: {fileID: 1865456814348077725}
   _dirtyVisualsRoot: {fileID: 684423478906010910}
+  _propPopDuration: 0.28
+  _propPopStagger: 0.015
+  _propPopOvershoot: 1.16
   _clustersPerBlock: {x: 3, y: 5}
   _itemsPerCluster: {x: 3, y: 5}
   _clusterRadius: 0.55
@@ -6487,6 +6497,7 @@ MonoBehaviour:
   _surfaceYOffset: 0
   _spawnOnStart: 1
   _hideWhenDirty: 1
+  _deferGenerationUntilClean: 1
 --- !u!1 &7134128260617211987
 GameObject:
   m_ObjectHideFlags: 0
@@ -7169,7 +7180,7 @@ MonoBehaviour:
   _clickCollider: {fileID: 6678215335806595541}
   _highlightRenderer: {fileID: 7008991171863013607}
   _movementPoint: {fileID: 1457550667315303959}
-  _treeDefinition: {fileID: 11400000, guid: 4d367e1af215e6c40accf553c50059d9, type: 2}
+  _treeDefinition: {fileID: 0}
   _treePoint: {fileID: 1035993827725524944}
   _interactionPoint: {fileID: 4755598371961736533}
   _visualTransform: {fileID: 0}

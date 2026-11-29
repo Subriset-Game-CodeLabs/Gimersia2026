@@ -901,7 +901,7 @@ MonoBehaviour:
   _projectilePower: 10
   _fireInterval: 1.6
   _defenseRange: 7.5
-  _projectileScale: 1
+  _projectileScale: 0.75
   _underAttackMemoryDuration: 3.5
   _enableDowngradeShot: 1
   _neutralDowngradeProjectilePrefab: {fileID: 5453607566418548200, guid: 55b649725a774114db9df67c415a2b1f, type: 3}

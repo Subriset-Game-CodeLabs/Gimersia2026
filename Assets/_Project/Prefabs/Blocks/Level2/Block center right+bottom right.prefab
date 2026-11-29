@@ -1032,14 +1032,21 @@ MonoBehaviour:
   - {fileID: 3488564912430312090}
   - {fileID: 1301476169524963797}
   - {fileID: 1497495512005645069}
+  _startClean: 0
+  _spiritSpawnAnchor: {fileID: 0}
+  _spiritSpawnPoints: []
+  _dirtyStageClearPopScale: 1.18
+  _dirtyStageClearDuration: 0.28
+  _dirtyStageClearSpinAngle: 14
+  _dirtyStageClearVfxPrefab: {fileID: 0}
   _visualRoot: {fileID: 0}
   _hoverLiftHeight: 0.2
   _hoverSmoothSpeed: 16
   _clickDipDepth: 0.06
   _clickDipDuration: 0.22
-  _corruptedHoverTint: {r: 0.67058825, g: 0.7294118, b: 0.7490196, a: 1}
-  _corruptedHoverRim: {r: 0.88000005, g: 1.0610884, b: 1.1, a: 0.85}
-  _clickConfirmRim: {r: 0.5, g: 1.3, b: 1.4, a: 1}
+  _corruptedHoverTint: {r: 0.67058825, g: 0.7490196, b: 0.68629295, a: 1}
+  _corruptedHoverRim: {r: 0.8811519, g: 1.1, b: 0.9092002, a: 0.85}
+  _clickConfirmRim: {r: 0.5057591, g: 1.3999999, b: 0.6353771, a: 1}
 --- !u!114 &1245364605471703462
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1081,6 +1088,9 @@ MonoBehaviour:
   _blockTileRoot: {fileID: 7663240584702524302}
   _cleaningPoint: {fileID: 1915357479419480350}
   _dirtyVisualsRoot: {fileID: 1608743718693293587}
+  _propPopDuration: 0.28
+  _propPopStagger: 0.015
+  _propPopOvershoot: 1.16
   _clustersPerBlock: {x: 3, y: 5}
   _itemsPerCluster: {x: 3, y: 5}
   _clusterRadius: 0.55
@@ -1101,6 +1111,7 @@ MonoBehaviour:
   _surfaceYOffset: 0
   _spawnOnStart: 1
   _hideWhenDirty: 1
+  _deferGenerationUntilClean: 1
 --- !u!1 &2576080240504907765
 GameObject:
   m_ObjectHideFlags: 0
@@ -2599,7 +2610,7 @@ Transform:
   m_GameObject: {fileID: 5401142405646699034}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -24.34, y: 0, z: -16.13}
+  m_LocalPosition: {x: -24.2, y: 0, z: -5.42}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -5977,7 +5988,7 @@ PrefabInstance:
     - target: {fileID: 7680622048205840110, guid: 60d65e4eed2ca444d9a5224665294248, type: 3}
       propertyPath: _treeDefinition
       value: 
-      objectReference: {fileID: 11400000, guid: 4d367e1af215e6c40accf553c50059d9, type: 2}
+      objectReference: {fileID: 11400000, guid: a5cd2038ef28c18439c198dace0cfba1, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -8475,7 +8486,7 @@ PrefabInstance:
     - target: {fileID: 7680622048205840110, guid: 60d65e4eed2ca444d9a5224665294248, type: 3}
       propertyPath: _treeDefinition
       value: 
-      objectReference: {fileID: 11400000, guid: 4396584df1a44074eaf18bc612856f0f, type: 2}
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -9348,7 +9359,7 @@ PrefabInstance:
     - target: {fileID: 7680622048205840110, guid: 60d65e4eed2ca444d9a5224665294248, type: 3}
       propertyPath: _treeDefinition
       value: 
-      objectReference: {fileID: 11400000, guid: 4d367e1af215e6c40accf553c50059d9, type: 2}
+      objectReference: {fileID: 11400000, guid: a5cd2038ef28c18439c198dace0cfba1, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -10997,7 +11008,7 @@ PrefabInstance:
     - target: {fileID: 7680622048205840110, guid: 60d65e4eed2ca444d9a5224665294248, type: 3}
       propertyPath: _treeDefinition
       value: 
-      objectReference: {fileID: 11400000, guid: 4396584df1a44074eaf18bc612856f0f, type: 2}
+      objectReference: {fileID: 11400000, guid: 85132565fe2a14d4998055fb538fd001, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []

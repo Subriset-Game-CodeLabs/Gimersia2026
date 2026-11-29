@@ -12,7 +12,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0c8fe5c5687be0941a8585bba2461352, type: 3}
   m_Name: SpiritCombatSettings
   m_EditorClassIdentifier: Assembly-CSharp::SpiritCombatSettings
-  _damage: 10
+  _damage: 13
   _attackRange: 8
   _attackInterval: 1
+  _baseAttackSpeedMultiplier: 1.5
   _teamworkSettings: {fileID: 11400000, guid: 262761ec0639e8a47a0b3954b51ad648, type: 2}
+  _seaEnemyTargetableRadiusFromIsland: 6
+  _shoreStandOffDistance: 0.35
+  _offIslandOutOfRangeChaseDelay: 2.5
