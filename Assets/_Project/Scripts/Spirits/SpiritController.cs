@@ -297,7 +297,9 @@ public class SpiritController : MonoBehaviour
 
     public void MoveTo(Vector3 worldPoint)
     {
+    
         if (PhaseManager.Instance != null && !PhaseManager.Instance.GameplayInputAllowed) return;
+        if (!TutorialControlMask.IsMovePointAllowed(worldPoint)) return;
         CommandId++;
         if (_animator != null) _animator.NotifyPlayerInteraction();
         Stop();
@@ -307,6 +309,7 @@ public class SpiritController : MonoBehaviour
     public void Interact(IInteractable target)
     {
         if (PhaseManager.Instance != null && !PhaseManager.Instance.GameplayInputAllowed) return;
+        if (!TutorialControlMask.CanInteractWithTarget(target)) return;
         if (!IsLiveTarget(target) || !target.CanInteract) return;
 
         CommandId++;

@@ -978,6 +978,7 @@ GameObject:
   - component: {fileID: 553391735288853261}
   - component: {fileID: 8060527167475046648}
   - component: {fileID: 6932007483476830212}
+  - component: {fileID: 1226703483369592345}
   m_Layer: 0
   m_Name: Block top right
   m_TagString: Untagged
@@ -1001,6 +1002,7 @@ Transform:
   - {fileID: 3790469993795524287}
   - {fileID: 5237499899330392130}
   - {fileID: 2149892469356362826}
+  - {fileID: 8084983186773341382}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &553391735288853261
@@ -1057,6 +1059,13 @@ MonoBehaviour:
   - {fileID: 4162364046325182316}
   - {fileID: 3092992375489083718}
   - {fileID: 4422936827730622334}
+  _startClean: 0
+  _spiritSpawnAnchor: {fileID: 0}
+  _spiritSpawnPoints: []
+  _dirtyStageClearPopScale: 1.18
+  _dirtyStageClearDuration: 0.28
+  _dirtyStageClearSpinAngle: 14
+  _dirtyStageClearVfxPrefab: {fileID: 0}
   _visualRoot: {fileID: 0}
   _hoverLiftHeight: 0.2
   _hoverSmoothSpeed: 16
@@ -1106,6 +1115,9 @@ MonoBehaviour:
   _blockTileRoot: {fileID: 5237499899330392130}
   _cleaningPoint: {fileID: 2149892469356362826}
   _dirtyVisualsRoot: {fileID: 4205511467234102862}
+  _propPopDuration: 0.28
+  _propPopStagger: 0.015
+  _propPopOvershoot: 1.16
   _clustersPerBlock: {x: 3, y: 5}
   _itemsPerCluster: {x: 3, y: 5}
   _clusterRadius: 0.55
@@ -1126,6 +1138,24 @@ MonoBehaviour:
   _surfaceYOffset: 0
   _spawnOnStart: 1
   _hideWhenDirty: 1
+  _deferGenerationUntilClean: 1
+--- !u!114 &1226703483369592345
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 647128640523424925}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ff26cbd7589c6414ca4a25b298e675e2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TutorialBlockTargetMarker
+  _role: 1
+  _targetTreeTile: {fileID: 189305000675932581}
+  _targetTreePoint: {fileID: 1164225243903312490}
+  _fallbackTreeIndex: 0
+  _customMarkerAnchor: {fileID: 8084983186773341382}
 --- !u!1 &660225065637289955
 GameObject:
   m_ObjectHideFlags: 0
@@ -13204,6 +13234,37 @@ MeshCollider:
   m_Convex: 1
   m_CookingOptions: 30
   m_Mesh: {fileID: -9053904615530360385, guid: 502718f6ed1499245847d34028e893ba, type: 3}
+--- !u!1 &7189219426518104751
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 8084983186773341382}
+  m_Layer: 0
+  m_Name: point
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &8084983186773341382
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7189219426518104751}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -7.35, y: 1.96, z: -12.99}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1162667244275495856}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &7192637006150624565
 GameObject:
   m_ObjectHideFlags: 0
