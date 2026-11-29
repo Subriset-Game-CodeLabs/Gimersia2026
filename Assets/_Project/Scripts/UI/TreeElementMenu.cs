@@ -297,13 +297,19 @@ public class TreeElementMenu : MonoBehaviour
     {
         if (PhaseManager.Instance != null && !PhaseManager.Instance.GameplayInputAllowed)
         {
+            Debug.LogWarning("[HealButton] Dibatalkan: GameplayInputAllowed = false.");
             CloseInternal(false);
             return;
         }
-        if (_tree == null) return;
+        if (_tree == null)
+        {
+            Debug.LogWarning("[HealButton] Dibatalkan: _tree bernilai null.");
+            return;
+        }
 
         if (_selection == null || _selection.Selected.Count == 0)
         {
+            Debug.LogWarning("[HealButton] Dibatalkan: Tidak ada Spirit yang terseleksi saat tombol diklik (ter-deselect oleh klik UI?).");
             _feedback = "Select a spirit to heal this tree";
             AudioManager.Instance.PlayUiActionBlocked();
             Refresh();
@@ -311,14 +317,25 @@ public class TreeElementMenu : MonoBehaviour
         }
 
         TreeHealInteractable work = _tree.GetComponent<TreeHealInteractable>();
-        if (work == null || !work.CanInteract)
+        if (work == null)
         {
+            Debug.LogError($"[HealButton] Prefab pohon '{_tree.name}' tidak memiliki komponen TreeHealInteractable!", _tree);
+            _feedback = "Tree cannot be healed";
+            AudioManager.Instance.PlayUiActionBlocked();
+            Refresh();
+            return;
+        }
+
+        if (!work.CanInteract)
+        {
+            Debug.LogWarning($"[HealButton] TreeHealInteractable.CanInteract = false pada '{_tree.name}' (cek TeamworkSettings atau HP pohon).", _tree);
             _feedback = "Tree does not need healing";
             AudioManager.Instance.PlayUiActionBlocked();
             Refresh();
             return;
         }
 
+        Debug.Log($"[HealButton] Mengirim {_selection.Selected.Count} Spirit untuk menyembuhkan '{_tree.name}'.", _tree);
         AudioManager.Instance.PlayUiClick();
         _commander.InteractSelected(work);
         CloseInternal(false);
@@ -334,6 +351,7 @@ public class TreeElementMenu : MonoBehaviour
             Refresh();
     }
 
+    
     private void SetPreviewElement(ElementType element, bool animate)
     {
         _previewElement = element;

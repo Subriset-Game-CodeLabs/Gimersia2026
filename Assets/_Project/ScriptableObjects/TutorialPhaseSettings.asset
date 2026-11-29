@@ -13,4 +13,4 @@ MonoBehaviour:
   m_Name: TutorialPhaseSettings
   m_EditorClassIdentifier: Assembly-CSharp::PhaseSettings
   _dayDuration: 450
-  _totalDays: 4
+  _totalDays: 2

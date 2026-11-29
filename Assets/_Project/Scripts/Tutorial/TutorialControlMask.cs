@@ -13,14 +13,19 @@ public enum TutorialControlFlags
     CanInteractTree         = 1 << 5,
     CanSelectElement        = 1 << 6,
     CanAttackEnemy          = 1 << 7,
-    CanOpenBackpack         = 1 << 8,
-    CanUseItem              = 1 << 9,
-    CanSelectRogueliteCard  = 1 << 10,
-    CanAdvancePhaseTimer    = 1 << 11,
+    CanOpenElementGuide     = 1 << 8,
+    CanOpenBackpack         = 1 << 9,
+    CanUseItem              = 1 << 10,
+    CanSelectRogueliteCard  = 1 << 11,
+    CanAdvancePhaseTimer    = 1 << 12,
 
     AllDay1Controls = CanSelectSingleSpirit | CanMultiSelectSpirit | CanMoveSpirit
                     | CanCancelSpiritAction | CanCleanGrid | CanInteractTree
                     | CanSelectElement | CanAdvancePhaseTimer,
+
+    AllNight1Controls = CanSelectSingleSpirit | CanMultiSelectSpirit | CanMoveSpirit
+                      | CanCancelSpiritAction | CanInteractTree | CanAttackEnemy
+                      | CanOpenElementGuide,
 
     AllControls = ~0
 }
@@ -30,14 +35,7 @@ public static class TutorialControlMask
     public static bool IsTutorialActive { get; private set; }
     public static TutorialControlFlags AllowedFlags { get; private set; } = TutorialControlFlags.AllControls;
 
-    /// <summary>
-    /// Jika tidak null, Spirit hanya diizinkan bergerak/mengklik tile di dalam BlockView ini.
-    /// </summary>
     public static BlockView AllowedMovementBlock { get; private set; }
-
-    /// <summary>
-    /// Jika tidak null, hanya TreeNode ini yang diizinkan diinteraksi (Step 1.3b, 1.4, dan 1.5).
-    /// </summary>
     public static TreeNode AllowedTreeTarget { get; private set; }
 
     public static void Activate(TutorialControlFlags initialFlags = TutorialControlFlags.None)
@@ -85,6 +83,7 @@ public static class TutorialControlMask
     public static bool CanInteractTree         => IsAllowed(TutorialControlFlags.CanInteractTree);
     public static bool CanSelectElement        => IsAllowed(TutorialControlFlags.CanSelectElement);
     public static bool CanAttackEnemy          => IsAllowed(TutorialControlFlags.CanAttackEnemy);
+    public static bool CanOpenElementGuide     => IsAllowed(TutorialControlFlags.CanOpenElementGuide);
     public static bool CanOpenBackpack         => IsAllowed(TutorialControlFlags.CanOpenBackpack);
     public static bool CanUseItem              => IsAllowed(TutorialControlFlags.CanUseItem);
     public static bool CanSelectRogueliteCard  => IsAllowed(TutorialControlFlags.CanSelectRogueliteCard);

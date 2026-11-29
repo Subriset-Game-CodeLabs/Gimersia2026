@@ -109,7 +109,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: 25}
+  m_AnchoredPosition: {x: 0, y: 38}
   m_SizeDelta: {x: 100, y: 100}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &4919318835507019439
@@ -241,7 +241,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: -45}
+  m_AnchoredPosition: {x: 0, y: 14.000015}
   m_SizeDelta: {x: 100, y: 100}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &3424822561321153289
@@ -756,6 +756,8 @@ MonoBehaviour:
   _waterTreeVisual: {fileID: 5103863208124662621}
   _lightningTreeVisual: {fileID: 6181183081077535587}
   _randomizeYRotation90: 1
+  _revealPopDuration: 0.36
+  _revealPopOvershoot: 1.15
   _elementPointLight: {fileID: 2972619829517827379}
   _lightHeightOffset: 1.65
   _elementLightRange: 9.6

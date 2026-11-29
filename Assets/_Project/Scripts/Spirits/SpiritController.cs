@@ -343,7 +343,7 @@ public class SpiritController : MonoBehaviour
                 return;
             }
 
-            float fallbackRadius = Mathf.Max(_destinationSampleRadius, interactRadius + 0.6f);
+            float fallbackRadius = Mathf.Max(_destinationSampleRadius, interactRadius + 2.0f);
             if (TryBeginPath(treeCenter, false, fallbackRadius))
             {
                 SetState(SpiritState.Moving);

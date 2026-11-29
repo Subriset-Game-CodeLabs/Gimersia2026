@@ -32,6 +32,13 @@ public class TutorialBubbleUI : MonoBehaviour
     private Vector2 _activeHiddenPos;
     private Action _onNextClicked;
 
+    private void Update()
+    {
+        if (_nextButton != null && _nextButton.gameObject.activeInHierarchy && !_nextButton.interactable)
+        {
+            _nextButton.interactable = true;
+        }
+    }
     private void Awake()
     {
         if (_nextButton != null)

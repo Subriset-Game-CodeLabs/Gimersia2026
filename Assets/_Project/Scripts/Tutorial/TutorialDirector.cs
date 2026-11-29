@@ -19,7 +19,13 @@ public class TutorialDirector : MonoBehaviour
         Step_1_4_GrowTreeToCompleteAndCancelTip,
         Step_1_5_ChooseTreeElement,
         Step_1_6_Day1FreePreparation,
-        Wave1_Night1_Pending
+        Step_2_1_ElementalWeaknessAndAttack,
+        Step_2_2_ElementTreeDefenseAndHealing,
+        Step_2_3_SurvivalWinLoseCondition,
+        Step_2_4_RogueliteBlessingCard,
+        Step_5_1_FreePlayMode,
+        Step_5_2_VictoryCondition,
+        TutorialCompleted
     }
 
     [Serializable]
@@ -31,7 +37,7 @@ public class TutorialDirector : MonoBehaviour
 
         [Header("Bubble Chat Slot & Slide Movement")]
         public bool showBubbleChat = true;
-        [Tooltip("Opsional: Drag GameObject Bubble Chat khusus untuk step ini. Kosongkan jika memakai Default Bubble UI.")]
+        [Tooltip("Opsional: Drag GameObject Bubble Chat dari Hierarchy untuk step ini. Kosongkan (None) jika memakai Default Bubble UI.")]
         public GameObject customBubbleChatObject;
         [Tooltip("Posisi awal Bubble Chat di luar sebelah kiri layar (Anchored Position).")]
         public Vector2 slideFromPosition = new Vector2(-1430f, -330f);
@@ -63,31 +69,66 @@ public class TutorialDirector : MonoBehaviour
     [SerializeField] private GameObject _worldMarkerIndicator;
     [SerializeField] private RectTransform _hudHighlightRing;
 
-    [Header("HUD Interactable Locking (Pause Menu Tetap Aktif)")]
-    [Tooltip("Drag HUD_Canvas ke sini. Semua Button/Selectable di dalamnya otomatis di-disable kecuali yang ada di daftar Always Interactable.")]
+    [Header("HUD Interactable Locking (Berlaku Sebelum Step 2.2)")]
+    [Tooltip("Drag HUD_Canvas ke sini. Mulai dari Step 2.2 ke atas seluruh HUD otomatis bebas diakses.")]
     [SerializeField] private Canvas _hudCanvas;
-    [Tooltip("Masukkan Button Pause Menu (atau root PauseUI) dan objek UI yang harus SELALU bisa diklik selama tutorial.")]
+    [Tooltip("Masukkan Button Pause Menu (atau root PauseUI) dan objek UI yang harus SELALU bisa diklik selama Step 1.1 - 2.1.")]
     [SerializeField] private List<GameObject> _alwaysInteractableHudObjects = new List<GameObject>();
     [Tooltip("Opsional: Referensi langsung tombol Start Night Wave Early agar otomatis terbuka di Step 1.6.")]
     [SerializeField] private Selectable _startNightEarlySelectable;
-    [Tooltip("Opsional: Referensi langsung tombol BAG HUD / Backpack agar otomatis terbuka di Wave 2 (Step 3.1).")]
+    [Tooltip("Opsional: Referensi langsung tombol BAG HUD / Backpack.")]
     [SerializeField] private Selectable _bagHudSelectable;
-    [Tooltip("Opsional: Referensi langsung tombol ElementWeaknessGuide agar otomatis terbuka di Wave 1 Malam 1 (Step 2.1).")]
+    [Tooltip("Opsional: Referensi langsung tombol ElementWeaknessGuide agar otomatis terbuka di Step 2.1.")]
     [SerializeField] private Selectable _elementWeaknessSelectable;
+    [Tooltip("Opsional: Root UI TreeElementPanel (Elemen Pohon Panel).")]
+    [SerializeField] private GameObject _treeElementPanelRoot;
+    [Tooltip("Opsional: Referensi langsung tombol Heal Tree di dalam TreeElementPanel.")]
+    [SerializeField] private Selectable _healTreeSelectable;
+    [Tooltip("Root UI Roguelite Blessing Card (NightRewardHUD). Otomatis dicari jika kosong.")]
+    [SerializeField] private GameObject _nightRewardHudRoot;
 
-    [Header("Target References (Auto-Detected / Filled by Prefab Marker)")]
+    [Header("Target References (Day 1 - Auto-Detected / Filled by Prefab Marker)")]
     [SerializeField] private BlockView _spiritSpawnBlockTarget;
     [SerializeField] private BlockView _firstDirtyBlockTarget;
     [SerializeField] private TreeNode _firstTreeTarget;
     [SerializeField] private BlockView _reservedDay2CleanBlock;
 
-    [Header("Tutorial Steps Configuration (1.1 - 1.6)")]
+    [Header("Wave 1 - Night 1 & Finale Settings (Step 2.1 - 5.2)")]
+    [Tooltip("Mulai dari Step 2.2 ke atas: lama detik Bubble Chat muncul sebelum otomatis menghilang kembali.")]
+    [SerializeField, Min(0.5f)] private float _autoHideBubbleDuration = 5.0f;
+
+    [Tooltip("Step 2.1: Detik tunda SETELAH musuh pertama kali spawn sebelum game di-pause sejenak & bubble chat 2.1 muncul.")]
+    [SerializeField, Min(0f)] private float _step2_1DelayAfterFirstEnemySpawn = 4.0f;
+
+    [Tooltip("Step 2.2: Prefab musuh khusus yang akan spawn di dekat pohon elemen.")]
+    [SerializeField] private GameObject _step2_2EnemyPrefab;
+    [Tooltip("Step 2.2: Asset EnemyDefinition (misal SkeletonDefinition) agar EnemyController aktif dan menyerang pohon.")]
+    [SerializeField] private EnemyDefinition _step2_2EnemyDefinition;
+    [Tooltip("Step 2.2: Transform posisi spawn musuh di scene game (dekat pohon yang bisa diserang).")]
+    [SerializeField] private Transform _step2_2EnemySpawnPoint;
+    [Tooltip("Step 2.2: Opsional - Pohon elemen target yang diserang (biarkan None agar otomatis memakai pohon elemen pertama).")]
+    [SerializeField] private TreeNode _step2_2TargetTreeOverride;
+    [Tooltip("Step 2.2: Detik tunda setelah Step 2.1 selesai sebelum musuh 2.2 di-spawn.")]
+    [SerializeField, Min(0f)] private float _step2_2DelayBeforeEnemySpawn = 1.0f;
+    [Tooltip("Step 2.2: Detik jeda setelah musuh mati & HP pohon turun menjadi 50% sebelum berlanjut ke Step 2.3.")]
+    [SerializeField, Min(0.5f)] private float _step2_2PostKillHoldSeconds = 2.5f;
+
+    [Tooltip("Step 2.3: Detik tunda setelah Step 2.2 selesai sebelum tutorial 2.3 muncul.")]
+    [SerializeField, Min(0f)] private float _step2_3DelayAfterStep2_2 = 1.5f;
+
+    [Tooltip("Step 5.2: Detik jeda setelah Bubble Step 5.1 menghilang sebelum Bubble Step 5.2 muncul.")]
+    [SerializeField, Min(0f)] private float _step5_2DelayAfterStep5_1 = 1.5f;
+
+    [Header("Tutorial Steps Configuration (1.1 - 5.2)")]
     [SerializeField] private List<TutorialStepSlot> _steps = new List<TutorialStepSlot>();
 
     public TutorialStepId CurrentStep { get; private set; } = TutorialStepId.IntroGate_0_0;
 
     private readonly Dictionary<Selectable, bool> _originalHudInteractableStates = new Dictionary<Selectable, bool>();
     private readonly Dictionary<Collider, bool> _lockedOtherTreeColliders = new Dictionary<Collider, bool>();
+    private readonly Dictionary<Selectable, bool> _lockedRogueliteSelectables = new Dictionary<Selectable, bool>();
+
+    private PhaseManager _boundPhaseManager;
     private int _selectedSpiritCount;
     private bool _singleSpiritSelectedFlag;
     private bool _singleSpiritMovedFlag;
@@ -95,8 +136,16 @@ public class TutorialDirector : MonoBehaviour
     private SpiritController _trackedSpirit;
     private bool _gotItClickedFlag;
     private bool _day1FinishedFlag;
+    private bool _night1RewardStartedFlag;
+    private bool _day2StartedFlag;
+    private bool _step2_2ScriptedEnemyKilledFlag;
+    private bool _step2_2PostKillHoldFinishedFlag;
+    private bool _isTutorialTimePaused;
+    private BlockView _step2_2TargetBlock;
 
     private Coroutine _tutorialFlowRoutine;
+    private Coroutine _activeAutoHideRoutine;
+    private Coroutine _unscaledSlideFallbackRoutine;
 
     private void Awake()
     {
@@ -109,7 +158,11 @@ public class TutorialDirector : MonoBehaviour
 
         if (_steps == null || _steps.Count == 0)
         {
-            PopulateDefaultSteps_1_1_To_1_6();
+            PopulateDefaultSteps_1_1_To_5_2();
+        }
+        else
+        {
+            EnsureNight1AndFinaleStepsExist();
         }
 
         TutorialControlMask.Activate(TutorialControlFlags.None);
@@ -120,19 +173,68 @@ public class TutorialDirector : MonoBehaviour
         if (_worldMarkerIndicator != null) _worldMarkerIndicator.SetActive(false);
         if (_hudHighlightRing != null) _hudHighlightRing.gameObject.SetActive(false);
 
+        BindPhaseEvents();
+        ResolveHudReferences();
         ApplyHudLockState();
-        _tutorialFlowRoutine = StartCoroutine(RunTutorialWave1Day1Routine());
+        _tutorialFlowRoutine = StartCoroutine(RunFullWave1TutorialRoutine());
     }
 
     private void OnDestroy()
     {
+        UnbindPhaseEvents();
+
         if (Instance == this)
         {
+            SetGameplayTimePaused(false);
+            RestoreRogueliteCardInteractables();
             RestoreOtherTreeColliders();
             RestoreAllHudInteractables();
             TutorialControlMask.Deactivate();
             Instance = null;
         }
+    }
+
+    private void BindPhaseEvents()
+    {
+        PhaseManager current = PhaseManager.Instance;
+        if (current == null || _boundPhaseManager == current)
+            return;
+
+        UnbindPhaseEvents();
+        _boundPhaseManager = current;
+        _boundPhaseManager.OnRewardStart += HandlePhaseRewardStart;
+        _boundPhaseManager.OnDayStart += HandlePhaseDayStart;
+    }
+
+    private void UnbindPhaseEvents()
+    {
+        if (_boundPhaseManager == null)
+            return;
+
+        _boundPhaseManager.OnRewardStart -= HandlePhaseRewardStart;
+        _boundPhaseManager.OnDayStart -= HandlePhaseDayStart;
+        _boundPhaseManager = null;
+    }
+
+    private void HandlePhaseRewardStart(int nightIndex)
+    {
+        if (nightIndex <= 1 || CurrentStep >= TutorialStepId.Step_2_1_ElementalWeaknessAndAttack)
+        {
+            _night1RewardStartedFlag = true;
+        }
+    }
+
+    private void HandlePhaseDayStart(int dayIndex)
+    {
+        if (dayIndex >= 2)
+        {
+            _day2StartedFlag = true;
+        }
+    }
+
+    private static bool IsStepUnrestricted(TutorialStepId step)
+    {
+        return step >= TutorialStepId.Step_2_2_ElementTreeDefenseAndHealing;
     }
 
     #region Public Notification & Prefab Marker Hooks
@@ -183,6 +285,25 @@ public class TutorialDirector : MonoBehaviour
             if (blockView != null)
                 _reservedDay2CleanBlock = blockView;
         }
+        else if (role == TutorialBlockTargetMarker.TutorialBlockRole.Step2_2_HealTreeTarget)
+        {
+            if (blockView != null)
+                _step2_2TargetBlock = blockView;
+
+            TreeNode resolvedTree = treeNode != null
+                ? treeNode
+                : (blockView != null ? blockView.GetComponentInChildren<TreeNode>(true) : null);
+
+            if (resolvedTree != null)
+                _step2_2TargetTreeOverride = resolvedTree;
+
+            if (customAnchor != null)
+            {
+                TutorialStepSlot slot22 = GetStepSlot(TutorialStepId.Step_2_2_ElementTreeDefenseAndHealing);
+                if (slot22 != null && slot22.worldTargetCueAnchor == null)
+                    slot22.worldTargetCueAnchor = customAnchor;
+            }
+        }
     }
 
     public void NotifySpiritsSelected(int count)
@@ -205,7 +326,7 @@ public class TutorialDirector : MonoBehaviour
 
     #endregion
 
-    private IEnumerator RunTutorialWave1Day1Routine()
+    private IEnumerator RunFullWave1TutorialRoutine()
     {
         // =====================================================================
         // STEP 0.0: INTRO GATE
@@ -221,6 +342,7 @@ public class TutorialDirector : MonoBehaviour
         while (SpiritController.RegisteredSpirits.Count == 0)
             yield return null;
 
+        BindPhaseEvents();
         ResolveSceneTutorialTargets();
         yield return new WaitForSeconds(0.35f);
 
@@ -232,7 +354,8 @@ public class TutorialDirector : MonoBehaviour
             TutorialControlFlags.CanSelectSingleSpirit | TutorialControlFlags.CanMoveSpirit,
             allowedMoveBlock: _spiritSpawnBlockTarget,
             allowedTreeTarget: null,
-            pauseTimer: true,
+            pausePhaseTimer: true,
+            freezeGameTime: false,
             defaultWorldTarget: _spiritSpawnBlockTarget != null ? _spiritSpawnBlockTarget.transform : null,
             onEnter: () =>
             {
@@ -273,7 +396,8 @@ public class TutorialDirector : MonoBehaviour
             TutorialControlFlags.CanSelectSingleSpirit | TutorialControlFlags.CanMultiSelectSpirit | TutorialControlFlags.CanMoveSpirit,
             allowedMoveBlock: _spiritSpawnBlockTarget,
             allowedTreeTarget: null,
-            pauseTimer: true,
+            pausePhaseTimer: true,
+            freezeGameTime: false,
             onEnter: () =>
             {
                 _selectedSpiritCount = 0;
@@ -304,7 +428,8 @@ public class TutorialDirector : MonoBehaviour
                 | TutorialControlFlags.CanMoveSpirit | TutorialControlFlags.CanCleanGrid,
             allowedMoveBlock: null,
             allowedTreeTarget: null,
-            pauseTimer: true,
+            pausePhaseTimer: true,
+            freezeGameTime: false,
             defaultWorldTarget: _firstDirtyBlockTarget != null ? _firstDirtyBlockTarget.transform : null,
             onEnter: () =>
             {
@@ -315,7 +440,6 @@ public class TutorialDirector : MonoBehaviour
                 return _firstDirtyBlockTarget == null || _firstDirtyBlockTarget.IsCleanBlock;
             }));
 
-        // Tunggu 1 frame agar BlockTreeRevealer memunculkan tunas pohon pada blok yang baru bersih
         yield return null;
         ResolveFirstTreeOnCleanedBlock();
 
@@ -328,7 +452,8 @@ public class TutorialDirector : MonoBehaviour
                 | TutorialControlFlags.CanMoveSpirit | TutorialControlFlags.CanCleanGrid | TutorialControlFlags.CanInteractTree,
             allowedMoveBlock: null,
             allowedTreeTarget: _firstTreeTarget,
-            pauseTimer: true,
+            pausePhaseTimer: true,
+            freezeGameTime: false,
             defaultWorldTarget: _firstTreeTarget != null ? _firstTreeTarget.transform : null,
             waitCondition: () =>
             {
@@ -346,7 +471,8 @@ public class TutorialDirector : MonoBehaviour
                 | TutorialControlFlags.CanInteractTree | TutorialControlFlags.CanCancelSpiritAction,
             allowedMoveBlock: null,
             allowedTreeTarget: _firstTreeTarget,
-            pauseTimer: true,
+            pausePhaseTimer: true,
+            freezeGameTime: false,
             defaultWorldTarget: _firstTreeTarget != null ? _firstTreeTarget.transform : null,
             waitCondition: () =>
             {
@@ -362,7 +488,8 @@ public class TutorialDirector : MonoBehaviour
             TutorialControlFlags.CanInteractTree | TutorialControlFlags.CanSelectElement,
             allowedMoveBlock: null,
             allowedTreeTarget: _firstTreeTarget,
-            pauseTimer: true,
+            pausePhaseTimer: true,
+            freezeGameTime: false,
             defaultWorldTarget: _firstTreeTarget != null ? _firstTreeTarget.transform : null,
             waitCondition: () =>
             {
@@ -371,14 +498,15 @@ public class TutorialDirector : MonoBehaviour
             }));
 
         // =====================================================================
-        // STEP 1.6: PERSIAPAN SISA WAKTU SIANG 1 (SEMUA POHON & BLOK TERBUKA)
+        // STEP 1.6: PERSIAPAN SISA WAKTU SIANG 1
         // =====================================================================
         yield return StartCoroutine(ExecuteStep(
             TutorialStepId.Step_1_6_Day1FreePreparation,
             TutorialControlFlags.AllDay1Controls,
             allowedMoveBlock: null,
             allowedTreeTarget: null,
-            pauseTimer: false,
+            pausePhaseTimer: false,
+            freezeGameTime: false,
             onEnter: () =>
             {
                 _day1FinishedFlag = false;
@@ -388,8 +516,214 @@ public class TutorialDirector : MonoBehaviour
                 return _day1FinishedFlag || IsNightPhaseActive();
             }));
 
-        CurrentStep = TutorialStepId.Wave1_Night1_Pending;
-        Debug.Log("[TutorialDirector] Wave 1 - Siang 1 (Step 1.1 - 1.6) selesai! Siap lanjut ke Step 2.1 - 2.4.");
+        // =====================================================================
+        // WAVE 1 - NIGHT 1 TRANSITION: TUNGGU MALAM & MUSUH PERTAMA SPAWN
+        // =====================================================================
+        BindPhaseEvents();
+        _night1RewardStartedFlag = false;
+        _day2StartedFlag = false;
+
+        TutorialControlMask.SetAllowedFlags(TutorialControlFlags.AllNight1Controls);
+        TutorialControlMask.SetAllowedMovementBlock(null);
+        TutorialControlMask.SetAllowedTreeTarget(null);
+        ApplyExclusiveTreeLock(null);
+        SetPhaseTimerPaused(false);
+        ApplyHudLockState();
+
+        while (!IsNightPhaseActive())
+            yield return null;
+
+        // Tunggu sampai musuh pertama kali spawn di scene
+        Transform firstEnemyTransform = null;
+        while (firstEnemyTransform == null)
+        {
+            firstEnemyTransform = FindAnyActiveEnemyTransform();
+            yield return null;
+        }
+
+        // Tunggu detik tunda yang diatur di Inspector sebelum bubble chat 2.1 muncul
+        if (_step2_1DelayAfterFirstEnemySpawn > 0f)
+        {
+            yield return new WaitForSeconds(_step2_1DelayAfterFirstEnemySpawn);
+        }
+
+        // =====================================================================
+        // STEP 2.1: ELEMENTAL WEAKNESS & MENYERANG MUSUH (PAUSE SEJENAK)
+        // =====================================================================
+        RectTransform elementGuideRect = _elementWeaknessSelectable != null
+            ? _elementWeaknessSelectable.GetComponent<RectTransform>()
+            : null;
+
+        yield return StartCoroutine(ExecuteStep(
+            TutorialStepId.Step_2_1_ElementalWeaknessAndAttack,
+            TutorialControlFlags.AllNight1Controls,
+            allowedMoveBlock: null,
+            allowedTreeTarget: null,
+            pausePhaseTimer: false,
+            freezeGameTime: true,
+            defaultWorldTarget: firstEnemyTransform != null ? firstEnemyTransform : FindAnyActiveEnemyTransform(),
+            defaultHudTarget: elementGuideRect,
+            waitCondition: () =>
+            {
+                return Input.GetMouseButtonDown(0);
+            }));
+
+        // =====================================================================
+        // MULAI STEP 2.2 KE ATAS: BUKA SEMUA INTERAKSI & UI HUD (TANPA BLOCK)
+        // =====================================================================
+        UnlockAllInteractionsAndHud();
+
+        // =====================================================================
+        // STEP 2.2: PERTAHANAN POHON ELEMEN & TREE HEALING
+        // =====================================================================
+        if (_step2_2DelayBeforeEnemySpawn > 0f)
+            yield return new WaitForSeconds(_step2_2DelayBeforeEnemySpawn);
+
+        TreeNode attackedElementTree = ResolveStep2_2TargetTree();
+        GameObject spawnedScriptedEnemy = SpawnStep2_2Enemy(attackedElementTree);
+
+        // Beri jeda 1 frame setelah enemy spawn sebelum bubble 2.2 muncul
+        yield return null;
+
+        yield return StartCoroutine(ExecuteStep(
+            TutorialStepId.Step_2_2_ElementTreeDefenseAndHealing,
+            TutorialControlFlags.AllControls,
+            allowedMoveBlock: null,
+            allowedTreeTarget: null,
+            pausePhaseTimer: false,
+            freezeGameTime: false,
+            unrestrictedMode: true,
+            autoHideBubbleSeconds: _autoHideBubbleDuration,
+            defaultWorldTarget: attackedElementTree != null
+                ? attackedElementTree.transform
+                : (spawnedScriptedEnemy != null ? spawnedScriptedEnemy.transform : null),
+            waitCondition: () =>
+            {
+                if (IsRogueliteRewardActive() || !IsNightPhaseActive())
+                    return true;
+
+                if (!_step2_2ScriptedEnemyKilledFlag && spawnedScriptedEnemy != null)
+                    return false;
+
+                if (attackedElementTree == null || attackedElementTree.Data == null || !attackedElementTree.Data.IsAlive)
+                    return true;
+
+                return _step2_2PostKillHoldFinishedFlag || GetTreeHealthRatio(attackedElementTree) >= 0.95f;
+            }));
+
+        // =====================================================================
+        // STEP 2.3: SYARAT BERTAHAN HIDUP (WIN/LOSE CONDITION - BEBAS BERTARUNG)
+        // =====================================================================
+        if (_step2_3DelayAfterStep2_2 > 0f && !IsRogueliteRewardActive() && IsNightPhaseActive())
+            yield return new WaitForSeconds(_step2_3DelayAfterStep2_2);
+
+        if (!IsRogueliteRewardActive() && IsNightPhaseActive())
+        {
+            yield return StartCoroutine(ExecuteStep(
+                TutorialStepId.Step_2_3_SurvivalWinLoseCondition,
+                TutorialControlFlags.AllControls,
+                allowedMoveBlock: null,
+                allowedTreeTarget: null,
+                pausePhaseTimer: false,
+                freezeGameTime: false,
+                unrestrictedMode: true,
+                autoHideBubbleSeconds: _autoHideBubbleDuration,
+                waitCondition: () =>
+                {
+                    return IsRogueliteRewardActive() || !IsNightPhaseActive();
+                }));
+        }
+
+        // Tunggu sampai Wave Night 1 selesai dan kondisi sedang memilih Roguelite Card
+        while (!IsRogueliteRewardActive() && !_day2StartedFlag && !IsDayPhaseActive())
+            yield return null;
+
+        // =====================================================================
+        // STEP 2.4: PEMILIHAN ROGUELITE BLESSING CARD (SAAT MEMILIH KARTU)
+        // =====================================================================
+        yield return StartCoroutine(ExecuteStep(
+            TutorialStepId.Step_2_4_RogueliteBlessingCard,
+            TutorialControlFlags.AllControls,
+            allowedMoveBlock: null,
+            allowedTreeTarget: null,
+            pausePhaseTimer: false,
+            freezeGameTime: false,
+            unrestrictedMode: true,
+            autoHideBubbleSeconds: _autoHideBubbleDuration,
+            waitCondition: () =>
+            {
+                return _day2StartedFlag || IsDayPhaseActive();
+            }));
+
+        // Pastikan scene game sudah memasuki Wave Siang 2
+        while (!_day2StartedFlag && !IsDayPhaseActive())
+            yield return null;
+
+        // =====================================================================
+        // STEP 5.1: PELEPASAN PEMAIN (FREE PLAY MODE)
+        // =====================================================================
+        yield return StartCoroutine(ExecuteStep(
+            TutorialStepId.Step_5_1_FreePlayMode,
+            TutorialControlFlags.AllControls,
+            allowedMoveBlock: null,
+            allowedTreeTarget: null,
+            pausePhaseTimer: false,
+            freezeGameTime: false,
+            unrestrictedMode: true,
+            autoHideBubbleSeconds: _autoHideBubbleDuration,
+            waitCondition: null));
+
+        // =====================================================================
+        // STEP 5.2: VICTORY CONDITION (LEVEL TUTORIAL SELESAI)
+        // =====================================================================
+        if (_step5_2DelayAfterStep5_1 > 0f)
+            yield return new WaitForSecondsRealtime(_step5_2DelayAfterStep5_1);
+
+        yield return StartCoroutine(ExecuteStep(
+            TutorialStepId.Step_5_2_VictoryCondition,
+            TutorialControlFlags.AllControls,
+            allowedMoveBlock: null,
+            allowedTreeTarget: null,
+            pausePhaseTimer: false,
+            freezeGameTime: false,
+            unrestrictedMode: true,
+            autoHideBubbleSeconds: _autoHideBubbleDuration,
+            waitCondition: null));
+
+        CurrentStep = TutorialStepId.TutorialCompleted;
+        UnlockAllInteractionsAndHud();
+        TutorialControlMask.Deactivate();
+        Debug.Log("[TutorialDirector] Seluruh rangkaian tutorial (hingga Step 5.2) selesai! Mode bebas aktif penuh.");
+    }
+
+    private bool IsRogueliteRewardActive()
+    {
+        if (_night1RewardStartedFlag)
+            return true;
+
+        if (PhaseManager.Instance != null)
+        {
+            string phaseName = PhaseManager.Instance.CurrentPhase.ToString();
+            if (phaseName.IndexOf("Reward", StringComparison.OrdinalIgnoreCase) >= 0)
+            {
+                _night1RewardStartedFlag = true;
+                return true;
+            }
+        }
+
+        return IsNightRewardPopupVisible();
+    }
+
+    private void UnlockAllInteractionsAndHud()
+    {
+        TutorialControlMask.SetAllowedFlags(TutorialControlFlags.AllControls);
+        TutorialControlMask.SetAllowedMovementBlock(null);
+        TutorialControlMask.SetAllowedTreeTarget(null);
+        ApplyExclusiveTreeLock(null);
+        RestoreRogueliteCardInteractables();
+        RestoreAllHudInteractables();
+        SetPhaseTimerPaused(false);
+        SetGameplayTimePaused(false);
     }
 
     private IEnumerator ExecuteStep(
@@ -397,20 +731,41 @@ public class TutorialDirector : MonoBehaviour
         TutorialControlFlags allowedFlags,
         BlockView allowedMoveBlock,
         TreeNode allowedTreeTarget,
-        bool pauseTimer,
+        bool pausePhaseTimer,
+        bool freezeGameTime,
         Func<bool> waitCondition,
         Action onEnter = null,
-        Transform defaultWorldTarget = null)
+        Transform defaultWorldTarget = null,
+        RectTransform defaultHudTarget = null,
+        bool forceShowGotItButton = false,
+        bool lockRogueliteCards = false,
+        bool unrestrictedMode = false,
+        float autoHideBubbleSeconds = 0f)
     {
         CurrentStep = stepId;
-        TutorialControlMask.SetAllowedFlags(allowedFlags);
-        TutorialControlMask.SetAllowedMovementBlock(allowedMoveBlock);
-        TutorialControlMask.SetAllowedTreeTarget(allowedTreeTarget);
-        ApplyExclusiveTreeLock(allowedTreeTarget);
-        SetPhaseTimerPaused(pauseTimer);
-        ApplyHudLockState();
-        _gotItClickedFlag = false;
 
+        if (unrestrictedMode || IsStepUnrestricted(stepId))
+        {
+            UnlockAllInteractionsAndHud();
+        }
+        else
+        {
+            TutorialControlMask.SetAllowedFlags(allowedFlags);
+            TutorialControlMask.SetAllowedMovementBlock(allowedMoveBlock);
+            TutorialControlMask.SetAllowedTreeTarget(allowedTreeTarget);
+            ApplyExclusiveTreeLock(allowedTreeTarget);
+            SetPhaseTimerPaused(pausePhaseTimer);
+            ApplyHudLockState();
+
+            if (lockRogueliteCards)
+                LockRogueliteCardInteractables();
+            else
+                RestoreRogueliteCardInteractables();
+
+            SetGameplayTimePaused(freezeGameTime);
+        }
+
+        _gotItClickedFlag = false;
         onEnter?.Invoke();
 
         TutorialStepSlot slot = GetStepSlot(stepId);
@@ -418,7 +773,27 @@ public class TutorialDirector : MonoBehaviour
             ? slot.worldTargetCueAnchor
             : defaultWorldTarget;
 
-        UpdateVisualCues(markerTarget, slot != null ? slot.hudHighlightTarget : null);
+        RectTransform hudTarget = (slot != null && slot.hudHighlightTarget != null)
+            ? slot.hudHighlightTarget
+            : defaultHudTarget;
+
+        UpdateVisualCues(markerTarget, hudTarget);
+
+        bool useAutoHide = autoHideBubbleSeconds > 0f;
+        bool useGotItButton = !useAutoHide && (forceShowGotItButton || (slot != null && slot.showGotItButton));
+        bool bubbleCycleCompleted = !(slot != null && slot.showBubbleChat && _defaultBubbleUI != null);
+
+        if (_activeAutoHideRoutine != null)
+        {
+            StopCoroutine(_activeAutoHideRoutine);
+            _activeAutoHideRoutine = null;
+        }
+
+        if (_unscaledSlideFallbackRoutine != null)
+        {
+            StopCoroutine(_unscaledSlideFallbackRoutine);
+            _unscaledSlideFallbackRoutine = null;
+        }
 
         if (slot != null)
         {
@@ -431,23 +806,64 @@ public class TutorialDirector : MonoBehaviour
 
             if (slot.showBubbleChat && _defaultBubbleUI != null)
             {
+                BringTutorialBubbleToFront();
+
+                // Pastikan hanya memakai customBubbleChatObject jika benar-benar objek di scene (bukan prefab asset di Project)
+                GameObject sceneCustomBubble = (slot.customBubbleChatObject != null && slot.customBubbleChatObject.scene.IsValid())
+                    ? slot.customBubbleChatObject
+                    : null;
+
                 _defaultBubbleUI.ShowBubble(
                     stepCode: slot.stepCode,
                     title: slot.stepTitle,
                     message: slot.bubbleMessage,
                     featureIcon: slot.featureIcon,
-                    showNextButton: slot.showGotItButton,
-                    nextButtonLabel: slot.gotItButtonLabel,
+                    showNextButton: useGotItButton,
+                    nextButtonLabel: string.IsNullOrEmpty(slot.gotItButtonLabel) ? "Next" : slot.gotItButtonLabel,
                     fromPosition: slot.slideFromPosition,
                     toPosition: slot.slideToPosition,
-                    customBubbleSlotObject: slot.customBubbleChatObject,
+                    customBubbleSlotObject: sceneCustomBubble,
                     customMessageText: slot.customMessageText,
                     onNextButtonClicked: () => _gotItClickedFlag = true
                 );
+
+                // Jika game sedang ter-pause (Time.timeScale == 0) saat layar Roguelite Card, geser bubble memakai unscaled time
+                if (Time.timeScale <= 0.01f)
+                {
+                    RectTransform bubbleRect = sceneCustomBubble != null
+                        ? sceneCustomBubble.GetComponent<RectTransform>()
+                        : _defaultBubbleUI.GetComponent<RectTransform>();
+
+                    if (bubbleRect != null)
+                    {
+                        _unscaledSlideFallbackRoutine = StartCoroutine(
+                            UnscaledSlideBubbleRoutine(bubbleRect, slot.slideFromPosition, slot.slideToPosition, 0.35f));
+                    }
+                }
+
+                if (useAutoHide)
+                {
+                    _activeAutoHideRoutine = StartCoroutine(AutoHideBubbleAfterDelayRoutine(
+                        autoHideBubbleSeconds,
+                        () => bubbleCycleCompleted = true));
+                }
             }
         }
 
-        if (slot != null && slot.showGotItButton)
+        if (useAutoHide)
+        {
+            if (waitCondition != null)
+            {
+                while (!bubbleCycleCompleted || !waitCondition())
+                    yield return null;
+            }
+            else
+            {
+                while (!bubbleCycleCompleted)
+                    yield return null;
+            }
+        }
+        else if (useGotItButton)
         {
             while (!_gotItClickedFlag)
                 yield return null;
@@ -458,18 +874,526 @@ public class TutorialDirector : MonoBehaviour
                 yield return null;
         }
 
+        if (freezeGameTime)
+            SetGameplayTimePaused(false);
+
+        UpdateVisualCues(null, null);
+
+        if (_defaultBubbleUI != null && !bubbleCycleCompleted)
+        {
+            yield return StartCoroutine(_defaultBubbleUI.HideCurrentBubbleRoutine());
+        }
+
+        _activeAutoHideRoutine = null;
+        _unscaledSlideFallbackRoutine = null;
+        slot?.onStepCompleted?.Invoke();
+        yield return new WaitForSecondsRealtime(0.15f);
+    }
+
+    private void BringTutorialBubbleToFront()
+    {
+        if (_defaultBubbleUI == null)
+            return;
+
+        Transform tutorialRoot = _defaultBubbleUI.transform;
+        if (_hudCanvas != null)
+        {
+            Transform found = _hudCanvas.transform.Find("Tutorial");
+            if (found != null)
+            {
+                tutorialRoot = found;
+                tutorialRoot.SetAsLastSibling();
+            }
+        }
+
+        _defaultBubbleUI.transform.SetAsLastSibling();
+
+        // Pastikan Canvas tutorial berada di atas semua Canvas lain (misal Canvas terpisah untuk Roguelite Card)
+        int highestSortingOrder = 0;
+#if UNITY_2022_2_OR_NEWER
+        Canvas[] allCanvases = FindObjectsByType<Canvas>(FindObjectsSortMode.None);
+#else
+        Canvas[] allCanvases = FindObjectsOfType<Canvas>();
+#endif
+        for (int i = 0; i < allCanvases.Length; i++)
+        {
+            Canvas c = allCanvases[i];
+            if (c == null || c.transform.IsChildOf(tutorialRoot)) continue;
+            if (c.sortingOrder > highestSortingOrder)
+                highestSortingOrder = c.sortingOrder;
+        }
+
+        Canvas tutorialCanvas = tutorialRoot.GetComponent<Canvas>();
+        if (tutorialCanvas == null)
+            tutorialCanvas = tutorialRoot.gameObject.AddComponent<Canvas>();
+
+        tutorialCanvas.overrideSorting = true;
+        tutorialCanvas.sortingOrder = highestSortingOrder + 10;
+
+        if (tutorialRoot.GetComponent<GraphicRaycaster>() == null)
+            tutorialRoot.gameObject.AddComponent<GraphicRaycaster>();
+    }
+
+    private static IEnumerator UnscaledSlideBubbleRoutine(RectTransform rect, Vector2 fromPos, Vector2 toPos, float duration)
+    {
+        if (rect == null) yield break;
+
+        rect.anchoredPosition = fromPos;
+        float elapsed = 0f;
+        float dur = Mathf.Max(0.05f, duration);
+
+        while (elapsed < dur)
+        {
+            elapsed += Time.unscaledDeltaTime;
+            float t = Mathf.Clamp01(elapsed / dur);
+            float eased = 1f - Mathf.Pow(1f - t, 3f);
+            rect.anchoredPosition = Vector2.LerpUnclamped(fromPos, toPos, eased);
+            yield return null;
+        }
+
+        rect.anchoredPosition = toPos;
+    }
+
+    private IEnumerator AutoHideBubbleAfterDelayRoutine(float delaySeconds, Action onHidden)
+    {
+        if (delaySeconds > 0f)
+            yield return new WaitForSecondsRealtime(delaySeconds);
+
         UpdateVisualCues(null, null);
 
         if (_defaultBubbleUI != null)
         {
             yield return StartCoroutine(_defaultBubbleUI.HideCurrentBubbleRoutine());
+
+            if (Time.timeScale <= 0.01f)
+            {
+                RectTransform rect = _defaultBubbleUI.GetComponent<RectTransform>();
+                if (rect != null)
+                    rect.anchoredPosition = new Vector2(-1430f, rect.anchoredPosition.y);
+            }
         }
 
-        slot?.onStepCompleted?.Invoke();
-        yield return new WaitForSeconds(0.15f);
+        onHidden?.Invoke();
     }
 
+    #region Step 2.2 Scripted Enemy & 50% Tree HP Logic
+
+    private TreeNode ResolveStep2_2TargetTree()
+    {
+        if (_step2_2TargetTreeOverride != null &&
+            _step2_2TargetTreeOverride.Data != null &&
+            _step2_2TargetTreeOverride.Data.IsAlive)
+        {
+            return _step2_2TargetTreeOverride;
+        }
+
+        if (_step2_2TargetBlock != null)
+        {
+            TreeNode blockTree = _step2_2TargetBlock.GetComponentInChildren<TreeNode>(true);
+            if (blockTree != null && blockTree.Data != null && blockTree.Data.IsAlive)
+            {
+                _step2_2TargetTreeOverride = blockTree;
+                return blockTree;
+            }
+        }
+
+        if (_firstTreeTarget != null && _firstTreeTarget.Data != null && _firstTreeTarget.Data.IsAlive)
+            return _firstTreeTarget;
+
+#if UNITY_2022_2_OR_NEWER
+        TreeNode[] nodes = FindObjectsByType<TreeNode>(FindObjectsSortMode.None);
+#else
+        TreeNode[] nodes = FindObjectsOfType<TreeNode>();
+#endif
+        Vector3 refPos = _step2_2EnemySpawnPoint != null ? _step2_2EnemySpawnPoint.position : Vector3.zero;
+        TreeNode bestTree = null;
+        float bestDist = float.MaxValue;
+
+        for (int i = 0; i < nodes.Length; i++)
+        {
+            TreeNode node = nodes[i];
+            if (node == null || !node.IsTargetable) continue;
+
+            float d = Vector3.Distance(refPos, node.transform.position);
+            if (d < bestDist)
+            {
+                bestDist = d;
+                bestTree = node;
+            }
+        }
+
+        return bestTree;
+    }
+
+    private GameObject SpawnStep2_2Enemy(TreeNode targetTree)
+    {
+        _step2_2ScriptedEnemyKilledFlag = false;
+        _step2_2PostKillHoldFinishedFlag = false;
+
+        if (_step2_2EnemyPrefab == null)
+        {
+            Debug.LogWarning("[TutorialDirector] Step 2.2: _step2_2EnemyPrefab belum di-assign di Inspector! Melewati spawn musuh khusus.");
+            _step2_2ScriptedEnemyKilledFlag = true;
+            _step2_2PostKillHoldFinishedFlag = true;
+            return null;
+        }
+
+        Vector3 spawnPos = _step2_2EnemySpawnPoint != null
+            ? _step2_2EnemySpawnPoint.position
+            : (targetTree != null ? targetTree.transform.position + new Vector3(1.4f, 0f, 1.4f) : Vector3.zero);
+
+        Quaternion spawnRot = _step2_2EnemySpawnPoint != null
+            ? _step2_2EnemySpawnPoint.rotation
+            : Quaternion.identity;
+
+        GameObject enemyInstance = Instantiate(_step2_2EnemyPrefab, spawnPos, spawnRot);
+
+        GameObject enemiesContainer = GameObject.Find("Enemies");
+        if (enemiesContainer != null)
+            enemyInstance.transform.SetParent(enemiesContainer.transform, true);
+
+        EnemyController enemyCtrl = enemyInstance.GetComponent<EnemyController>();
+        EnemyDefinition resolvedDef = ResolveStep2_2EnemyDefinition();
+
+        if (enemyCtrl != null)
+        {
+            if (resolvedDef != null)
+            {
+                enemyCtrl.Initialize(resolvedDef);
+
+                if (targetTree != null)
+                {
+                    MethodInfo setTargetMethod = typeof(EnemyController).GetMethod(
+                        "SetTargetTree",
+                        BindingFlags.NonPublic | BindingFlags.Instance);
+                    setTargetMethod?.Invoke(enemyCtrl, new object[] { targetTree });
+                }
+            }
+            else
+            {
+                Debug.LogError("[TutorialDirector] Step 2.2: EnemyDefinition untuk Skeleton tidak ditemukan! Assign 'Step 2_2 Enemy Definition' di Inspector TutorialDirector.");
+            }
+        }
+
+        TutorialScriptedTreeAttacker tracker = enemyInstance.GetComponent<TutorialScriptedTreeAttacker>();
+        if (tracker == null)
+            tracker = enemyInstance.AddComponent<TutorialScriptedTreeAttacker>();
+
+        tracker.Setup(targetTree, HandleStep2_2ScriptedEnemyKilled);
+        return enemyInstance;
+    }
+
+    private EnemyDefinition ResolveStep2_2EnemyDefinition()
+    {
+        if (_step2_2EnemyDefinition != null)
+            return _step2_2EnemyDefinition;
+
+        string prefabName = _step2_2EnemyPrefab != null ? _step2_2EnemyPrefab.name : string.Empty;
+        for (int i = 0; i < EnemyController.ActiveEnemies.Count; i++)
+        {
+            EnemyController active = EnemyController.ActiveEnemies[i];
+            if (active != null && active.Definition != null)
+            {
+                if (!string.IsNullOrEmpty(prefabName) &&
+                    active.Definition.name.IndexOf(prefabName, StringComparison.OrdinalIgnoreCase) >= 0)
+                {
+                    return active.Definition;
+                }
+            }
+        }
+
+        if (EnemyController.ActiveEnemies.Count > 0 && EnemyController.ActiveEnemies[0] != null &&
+            EnemyController.ActiveEnemies[0].Definition != null)
+        {
+            return EnemyController.ActiveEnemies[0].Definition;
+        }
+
+#if UNITY_2022_2_OR_NEWER
+        EnemySpawner spawner = FindFirstObjectByType<EnemySpawner>();
+#else
+        EnemySpawner spawner = FindObjectOfType<EnemySpawner>();
+#endif
+        if (spawner != null)
+        {
+            const BindingFlags flags = BindingFlags.NonPublic | BindingFlags.Public | BindingFlags.Instance;
+            FieldInfo wavesField = typeof(EnemySpawner).GetField("_waves", flags);
+            if (wavesField != null && wavesField.GetValue(spawner) is System.Collections.IList waves && waves.Count > 0)
+            {
+                object wave0 = waves[0];
+                if (wave0 != null)
+                {
+                    PropertyInfo groupsProp = wave0.GetType().GetProperty("Groups", flags);
+                    if (groupsProp != null && groupsProp.GetValue(wave0) is System.Collections.IList groups && groups.Count > 0)
+                    {
+                        object group0 = groups[0];
+                        if (group0 != null)
+                        {
+                            PropertyInfo defProp = group0.GetType().GetProperty("EnemyDefinition", flags);
+                            if (defProp != null && defProp.GetValue(group0) is EnemyDefinition def)
+                                return def;
+                        }
+                    }
+                }
+            }
+        }
+
+        return null;
+    }
+
+    private void HandleStep2_2ScriptedEnemyKilled(TreeNode attackedTree)
+    {
+        if (_step2_2ScriptedEnemyKilledFlag)
+            return;
+
+        _step2_2ScriptedEnemyKilledFlag = true;
+
+        if (attackedTree != null)
+        {
+            SetTreeHealthToHalf(attackedTree);
+        }
+
+        StartCoroutine(HoldAfterStep2_2KillRoutine());
+    }
+
+    private IEnumerator HoldAfterStep2_2KillRoutine()
+    {
+        if (_step2_2PostKillHoldSeconds > 0f)
+            yield return new WaitForSeconds(_step2_2PostKillHoldSeconds);
+
+        _step2_2PostKillHoldFinishedFlag = true;
+    }
+
+    private static float GetTreeHealthRatio(TreeNode tree)
+    {
+        if (tree == null || tree.Data == null) return 1f;
+
+        const BindingFlags flags = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance;
+        object data = tree.Data;
+        Type dataType = data.GetType();
+
+        float maxHp = -1f;
+        string[] maxNames = { "MaxHp", "MaxHealth", "_maxHp", "_maxHealth", "BaseMaxHp" };
+        for (int i = 0; i < maxNames.Length; i++)
+        {
+            PropertyInfo p = dataType.GetProperty(maxNames[i], flags);
+            if (p != null && p.CanRead && (p.PropertyType == typeof(float) || p.PropertyType == typeof(int)))
+            {
+                maxHp = Convert.ToSingle(p.GetValue(data));
+                break;
+            }
+
+            FieldInfo f = dataType.GetField(maxNames[i], flags);
+            if (f != null && (f.FieldType == typeof(float) || f.FieldType == typeof(int)))
+            {
+                maxHp = Convert.ToSingle(f.GetValue(data));
+                break;
+            }
+        }
+
+        float currentHp = -1f;
+        string[] curNames = { "Hp", "CurrentHp", "CurrentHealth", "Health", "_hp", "_currentHp", "_currentHealth", "_health" };
+        for (int i = 0; i < curNames.Length; i++)
+        {
+            PropertyInfo p = dataType.GetProperty(curNames[i], flags);
+            if (p != null && p.CanRead && (p.PropertyType == typeof(float) || p.PropertyType == typeof(int)))
+            {
+                currentHp = Convert.ToSingle(p.GetValue(data));
+                break;
+            }
+
+            FieldInfo f = dataType.GetField(curNames[i], flags);
+            if (f != null && (f.FieldType == typeof(float) || f.FieldType == typeof(int)))
+            {
+                currentHp = Convert.ToSingle(f.GetValue(data));
+                break;
+            }
+        }
+
+        if (maxHp <= 0f) return 1f;
+        return Mathf.Clamp01(currentHp / maxHp);
+    }
+
+    private static void SetTreeHealthToHalf(TreeNode tree)
+    {
+        if (tree == null || tree.Data == null) return;
+
+        const BindingFlags flags = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance;
+        object data = tree.Data;
+        Type dataType = data.GetType();
+
+        float maxHp = -1f;
+        string[] maxNames = { "MaxHp", "MaxHealth", "_maxHp", "_maxHealth", "BaseMaxHp" };
+        for (int i = 0; i < maxNames.Length; i++)
+        {
+            PropertyInfo p = dataType.GetProperty(maxNames[i], flags);
+            if (p != null && p.CanRead && (p.PropertyType == typeof(float) || p.PropertyType == typeof(int)))
+            {
+                maxHp = Convert.ToSingle(p.GetValue(data));
+                break;
+            }
+
+            FieldInfo f = dataType.GetField(maxNames[i], flags);
+            if (f != null && (f.FieldType == typeof(float) || f.FieldType == typeof(int)))
+            {
+                maxHp = Convert.ToSingle(f.GetValue(data));
+                break;
+            }
+        }
+
+        float currentHp = -1f;
+        string[] curNames = { "Hp", "CurrentHp", "CurrentHealth", "Health", "_hp", "_currentHp", "_currentHealth", "_health" };
+        for (int i = 0; i < curNames.Length; i++)
+        {
+            PropertyInfo p = dataType.GetProperty(curNames[i], flags);
+            if (p != null && p.CanRead && (p.PropertyType == typeof(float) || p.PropertyType == typeof(int)))
+            {
+                currentHp = Convert.ToSingle(p.GetValue(data));
+                break;
+            }
+
+            FieldInfo f = dataType.GetField(curNames[i], flags);
+            if (f != null && (f.FieldType == typeof(float) || f.FieldType == typeof(int)))
+            {
+                currentHp = Convert.ToSingle(f.GetValue(data));
+                break;
+            }
+        }
+
+        if (maxHp <= 0f && currentHp > 0f)
+            maxHp = currentHp;
+
+        if (maxHp > 0f)
+        {
+            float targetHalfHp = maxHp * 0.5f;
+
+            if (currentHp > targetHalfHp + 0.01f)
+            {
+                MethodInfo takeDamageMethod = dataType.GetMethod("TakeDamage", flags, null, new[] { typeof(float), typeof(EnemyController) }, null);
+                if (takeDamageMethod != null)
+                {
+                    takeDamageMethod.Invoke(data, new object[] { currentHp - targetHalfHp, null });
+                    return;
+                }
+            }
+
+            for (int i = 0; i < curNames.Length; i++)
+            {
+                PropertyInfo p = dataType.GetProperty(curNames[i], flags);
+                if (p != null && p.CanWrite && (p.PropertyType == typeof(float) || p.PropertyType == typeof(int)))
+                {
+                    p.SetValue(data, p.PropertyType == typeof(int) ? Mathf.RoundToInt(targetHalfHp) : (object)targetHalfHp);
+                    break;
+                }
+
+                FieldInfo f = dataType.GetField(curNames[i], flags);
+                if (f != null && (f.FieldType == typeof(float) || f.FieldType == typeof(int)))
+                {
+                    f.SetValue(data, f.FieldType == typeof(int) ? Mathf.RoundToInt(targetHalfHp) : (object)targetHalfHp);
+                    break;
+                }
+            }
+        }
+
+        tree.SendMessage("Refresh", SendMessageOptions.DontRequireReceiver);
+    }
+
+    #endregion
+
+    #region Roguelite Blessing Card Locking
+
+    private bool IsNightRewardPopupVisible()
+    {
+        ResolveHudReferences();
+        if (_nightRewardHudRoot == null)
+            return false;
+
+        if (!_nightRewardHudRoot.activeInHierarchy)
+            return false;
+
+        Button[] buttons = _nightRewardHudRoot.GetComponentsInChildren<Button>(false);
+        return buttons != null && buttons.Length > 0;
+    }
+
+    private void LockRogueliteCardInteractables()
+    {
+        ResolveHudReferences();
+        if (_nightRewardHudRoot == null) return;
+
+        Selectable[] selectables = _nightRewardHudRoot.GetComponentsInChildren<Selectable>(true);
+        for (int i = 0; i < selectables.Length; i++)
+        {
+            Selectable sel = selectables[i];
+            if (sel == null) continue;
+
+            if (!_lockedRogueliteSelectables.ContainsKey(sel))
+                _lockedRogueliteSelectables[sel] = sel.interactable;
+
+            sel.interactable = false;
+        }
+    }
+
+    private void RestoreRogueliteCardInteractables()
+    {
+        foreach (var kvp in _lockedRogueliteSelectables)
+        {
+            if (kvp.Key != null)
+                kvp.Key.interactable = kvp.Value;
+        }
+        _lockedRogueliteSelectables.Clear();
+    }
+
+    #endregion
+
     #region Exclusive Tree & HUD Locking
+
+    private void ResolveHudReferences()
+    {
+        if (_hudCanvas == null)
+        {
+            GameObject hudObj = GameObject.Find("HUD_Canvas");
+            if (hudObj != null)
+                _hudCanvas = hudObj.GetComponent<Canvas>();
+        }
+
+        if (_hudCanvas != null)
+        {
+            if (_elementWeaknessSelectable == null)
+            {
+                Transform guideTr = _hudCanvas.transform.Find("ElementWeaknessGuide");
+                if (guideTr != null)
+                    _elementWeaknessSelectable = guideTr.GetComponentInChildren<Selectable>(true);
+            }
+
+            if (_bagHudSelectable == null)
+            {
+                Transform bagTr = _hudCanvas.transform.Find("BagUIRoot");
+                if (bagTr != null)
+                    _bagHudSelectable = bagTr.GetComponentInChildren<Selectable>(true);
+            }
+
+            if (_treeElementPanelRoot == null)
+            {
+                Transform treePanelTr = _hudCanvas.transform.Find("TreeElementPanel");
+                if (treePanelTr != null)
+                    _treeElementPanelRoot = treePanelTr.gameObject;
+            }
+
+            if (_nightRewardHudRoot == null)
+            {
+                Transform[] allHudChildren = _hudCanvas.GetComponentsInChildren<Transform>(true);
+                for (int i = 0; i < allHudChildren.Length; i++)
+                {
+                    string objName = allHudChildren[i].name;
+                    if (objName.IndexOf("NightReward", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                        objName.IndexOf("Blessing", StringComparison.OrdinalIgnoreCase) >= 0)
+                    {
+                        _nightRewardHudRoot = allHudChildren[i].gameObject;
+                        break;
+                    }
+                }
+            }
+        }
+    }
 
     private void ApplyExclusiveTreeLock(TreeNode exclusiveTree)
     {
@@ -515,12 +1439,16 @@ public class TutorialDirector : MonoBehaviour
 
     private void ApplyHudLockState()
     {
-        if (_hudCanvas == null)
+        ResolveHudReferences();
+
+        if (IsStepUnrestricted(CurrentStep))
         {
-            GameObject hudObj = GameObject.Find("HUD_Canvas");
-            if (hudObj != null)
-                _hudCanvas = hudObj.GetComponent<Canvas>();
+            RestoreRogueliteCardInteractables();
+            RestoreAllHudInteractables();
+            return;
         }
+
+        bool allowTreePanelInteract = TutorialControlMask.CanSelectElement;
 
         if (_hudCanvas != null)
         {
@@ -530,20 +1458,40 @@ public class TutorialDirector : MonoBehaviour
                 Selectable sel = selectables[i];
                 if (sel == null) continue;
 
-                if (sel.GetComponentInParent<TreeElementMenu>(true) != null)
+                // 1. Jangan pernah mengunci tombol di dalam Tutorial / BubbleChat
+                if ((_defaultBubbleUI != null && sel.transform.IsChildOf(_defaultBubbleUI.transform)) ||
+                    sel.GetComponentInParent<TutorialBubbleUI>(true) != null ||
+                    IsInsideTutorialHierarchy(sel.transform))
                 {
-                    sel.interactable = TutorialControlMask.CanSelectElement;
+                    sel.interactable = true;
                     continue;
                 }
 
-                if (_defaultBubbleUI != null && sel.transform.IsChildOf(_defaultBubbleUI.transform))
-                    continue;
-
+                // 2. Tombol Pause & daftar Always Interactable mendapat prioritas tertinggi
                 if (IsAlwaysInteractableHudObject(sel.gameObject))
                 {
                     sel.interactable = true;
                     continue;
                 }
+
+                // 3. Tombol Heal Tree khusus
+                if (_healTreeSelectable != null && sel == _healTreeSelectable)
+                {
+                    sel.interactable = allowTreePanelInteract || TutorialControlMask.CanInteractTree;
+                    continue;
+                }
+
+                // 4. Keseluruhan TreeElementPanel (Elemen Pohon Panel)
+                if ((_treeElementPanelRoot != null && sel.transform.IsChildOf(_treeElementPanelRoot.transform)) ||
+                    sel.GetComponentInParent<TreeElementMenu>(true) != null)
+                {
+                    sel.interactable = allowTreePanelInteract;
+                    continue;
+                }
+
+                // 5. Jangan sentuh kartu Roguelite saat tidak sedang dikunci
+                if (_nightRewardHudRoot != null && sel.transform.IsChildOf(_nightRewardHudRoot.transform))
+                    continue;
 
                 if (!_originalHudInteractableStates.ContainsKey(sel))
                     _originalHudInteractableStates[sel] = sel.interactable;
@@ -559,7 +1507,25 @@ public class TutorialDirector : MonoBehaviour
             _bagHudSelectable.interactable = TutorialControlMask.CanOpenBackpack;
 
         if (_elementWeaknessSelectable != null)
-            _elementWeaknessSelectable.interactable = TutorialControlMask.CanAttackEnemy || TutorialControlMask.CanSelectElement;
+            _elementWeaknessSelectable.interactable = TutorialControlMask.CanOpenElementGuide;
+
+        if (_healTreeSelectable != null)
+            _healTreeSelectable.interactable = allowTreePanelInteract || TutorialControlMask.CanInteractTree;
+    }
+
+    private static bool IsInsideTutorialHierarchy(Transform tr)
+    {
+        Transform cur = tr;
+        while (cur != null)
+        {
+            if (cur.name.IndexOf("Tutorial", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                cur.name.IndexOf("BubbleChat", StringComparison.OrdinalIgnoreCase) >= 0)
+            {
+                return true;
+            }
+            cur = cur.parent;
+        }
+        return false;
     }
 
     private bool IsAlwaysInteractableHudObject(GameObject targetObj)
@@ -724,6 +1690,40 @@ public class TutorialDirector : MonoBehaviour
         }
     }
 
+    private static Transform FindAnyActiveEnemyTransform()
+    {
+        GameObject enemiesRoot = GameObject.Find("Enemies");
+        if (enemiesRoot != null)
+        {
+            for (int i = 0; i < enemiesRoot.transform.childCount; i++)
+            {
+                Transform child = enemiesRoot.transform.GetChild(i);
+                if (child != null && child.gameObject.activeInHierarchy)
+                    return child;
+            }
+        }
+
+#if UNITY_2022_2_OR_NEWER
+        MonoBehaviour[] allBehaviours = FindObjectsByType<MonoBehaviour>(FindObjectsSortMode.None);
+#else
+        MonoBehaviour[] allBehaviours = FindObjectsOfType<MonoBehaviour>();
+#endif
+        for (int i = 0; i < allBehaviours.Length; i++)
+        {
+            MonoBehaviour mb = allBehaviours[i];
+            if (mb == null || !mb.gameObject.activeInHierarchy) continue;
+            string typeName = mb.GetType().Name;
+            if (typeName.IndexOf("Enemy", StringComparison.OrdinalIgnoreCase) >= 0 &&
+                typeName.IndexOf("Spawner", StringComparison.OrdinalIgnoreCase) < 0 &&
+                typeName.IndexOf("SpawnPoint", StringComparison.OrdinalIgnoreCase) < 0)
+            {
+                return mb.transform;
+            }
+        }
+
+        return null;
+    }
+
     private static int GetTreeGrowthStage(TreeNode tree)
     {
         if (tree == null || tree.Data == null) return 0;
@@ -755,21 +1755,128 @@ public class TutorialDirector : MonoBehaviour
         PhaseManager.Instance.SendMessage("SetTutorialTimerPaused", paused, SendMessageOptions.DontRequireReceiver);
     }
 
+    private void SetGameplayTimePaused(bool paused)
+    {
+        if (paused)
+        {
+            _isTutorialTimePaused = true;
+            Time.timeScale = 0.0001f;
+        }
+        else if (_isTutorialTimePaused)
+        {
+            _isTutorialTimePaused = false;
+            Time.timeScale = 1f;
+        }
+    }
+
+    private static bool IsDayPhaseActive()
+    {
+        if (PhaseManager.Instance == null) return false;
+        return PhaseManager.Instance.CurrentPhase == PhaseType.Day;
+    }
+
     private static bool IsNightPhaseActive()
     {
         if (PhaseManager.Instance == null) return false;
-        Type t = PhaseManager.Instance.GetType();
-        PropertyInfo nightProp = t.GetProperty("IsNight") ?? t.GetProperty("IsNightPhase");
-        if (nightProp != null && nightProp.PropertyType == typeof(bool))
-            return (bool)nightProp.GetValue(PhaseManager.Instance);
-
-        return false;
+        return PhaseManager.Instance.CurrentPhase == PhaseType.Night;
     }
 
     #endregion
 
-    [ContextMenu("Populate Default Steps (1.1 - 1.6)")]
-    public void PopulateDefaultSteps_1_1_To_1_6()
+    [ContextMenu("Append Night 1 & Finale Steps (2.1 - 5.2)")]
+    public void EnsureNight1AndFinaleStepsExist()
+    {
+        if (_steps == null)
+            _steps = new List<TutorialStepSlot>();
+
+        if (GetStepSlot(TutorialStepId.Step_2_1_ElementalWeaknessAndAttack) == null)
+        {
+            _steps.Add(new TutorialStepSlot
+            {
+                stepId = TutorialStepId.Step_2_1_ElementalWeaknessAndAttack,
+                stepCode = "2.1",
+                stepTitle = "Elemental Weakness & Menyerang Musuh",
+                slideFromPosition = new Vector2(-1430f, -330f),
+                slideToPosition = new Vector2(-521f, -330f),
+                showGotItButton = true,
+                gotItButtonLabel = "Got It",
+                bubbleMessage = "Night has fallen and enemies are invading! Match your Spirits' Elements against enemy weaknesses for bonus damage (check the Elemental Guide on the HUD), then Left-Click an enemy to attack!"
+            });
+        }
+
+        if (GetStepSlot(TutorialStepId.Step_2_2_ElementTreeDefenseAndHealing) == null)
+        {
+            _steps.Add(new TutorialStepSlot
+            {
+                stepId = TutorialStepId.Step_2_2_ElementTreeDefenseAndHealing,
+                stepCode = "2.2",
+                stepTitle = "Pertahanan Pohon Elemen & Tree Healing",
+                slideFromPosition = new Vector2(-1430f, -330f),
+                slideToPosition = new Vector2(-521f, -330f),
+                showGotItButton = false,
+                bubbleMessage = "Awakened Element Trees automatically blast nearby enemies! If a tree takes damage and loses HP, select your Spirits, Left-Click the tree, and press Heal to restore its health."
+            });
+        }
+
+        if (GetStepSlot(TutorialStepId.Step_2_3_SurvivalWinLoseCondition) == null)
+        {
+            _steps.Add(new TutorialStepSlot
+            {
+                stepId = TutorialStepId.Step_2_3_SurvivalWinLoseCondition,
+                stepCode = "2.3",
+                stepTitle = "Syarat Bertahan Hidup (Win/Lose)",
+                slideFromPosition = new Vector2(-1430f, -330f),
+                slideToPosition = new Vector2(-521f, -330f),
+                showGotItButton = false,
+                bubbleMessage = "Defend the island until dawn! Keep at least one tree alive to survive the night—if every tree is destroyed, the island falls. Defeat the remaining enemies!"
+            });
+        }
+
+        if (GetStepSlot(TutorialStepId.Step_2_4_RogueliteBlessingCard) == null)
+        {
+            _steps.Add(new TutorialStepSlot
+            {
+                stepId = TutorialStepId.Step_2_4_RogueliteBlessingCard,
+                stepCode = "2.4",
+                stepTitle = "Pemilihan Roguelite Blessing Card",
+                slideFromPosition = new Vector2(-1430f, -330f),
+                slideToPosition = new Vector2(-521f, -330f),
+                showGotItButton = false,
+                bubbleMessage = "Night cleared! Choose one Roguelite Blessing Card to empower your Spirits or Trees before the next wave begins."
+            });
+        }
+
+        if (GetStepSlot(TutorialStepId.Step_5_1_FreePlayMode) == null)
+        {
+            _steps.Add(new TutorialStepSlot
+            {
+                stepId = TutorialStepId.Step_5_1_FreePlayMode,
+                stepCode = "5.1",
+                stepTitle = "Pelepasan Pemain (Free Play Mode)",
+                slideFromPosition = new Vector2(-1430f, -330f),
+                slideToPosition = new Vector2(-521f, -330f),
+                showGotItButton = false,
+                bubbleMessage = "All core controls and HUD features are now completely unlocked! Command your Spirits freely to cleanse the island, grow Element Trees, and prepare your defenses."
+            });
+        }
+
+        if (GetStepSlot(TutorialStepId.Step_5_2_VictoryCondition) == null)
+        {
+            _steps.Add(new TutorialStepSlot
+            {
+                stepId = TutorialStepId.Step_5_2_VictoryCondition,
+                stepCode = "5.2",
+                stepTitle = "Victory Condition (Level Tutorial Selesai)",
+                slideFromPosition = new Vector2(-1430f, -330f),
+                slideToPosition = new Vector2(-521f, -330f),
+                showGotItButton = false,
+                bubbleMessage = "Survive and defeat the remaining waves while protecting your trees to achieve Victory and complete the Tutorial Level. Good luck, Guardian!"
+            });
+        }
+    }
+
+    [ContextMenu("Populate All Default Steps (1.1 - 5.2)")]
+    public void PopulateDefaultSteps_1_1_To_5_2()
     {
         _steps = new List<TutorialStepSlot>
         {
@@ -837,5 +1944,7 @@ public class TutorialDirector : MonoBehaviour
                 bubbleMessage = "Great job! Use the remaining daylight to cleanse nearby tiles and grow more trees before night falls."
             }
         };
+
+        EnsureNight1AndFinaleStepsExist();
     }
 }

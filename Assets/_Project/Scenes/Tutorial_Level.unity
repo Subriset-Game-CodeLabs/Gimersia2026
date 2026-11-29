@@ -1290,6 +1290,127 @@ Transform:
   m_Children: []
   m_Father: {fileID: 64992780}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &238623678
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 238623679}
+  - component: {fileID: 238623682}
+  - component: {fileID: 238623681}
+  - component: {fileID: 238623680}
+  m_Layer: 5
+  m_Name: Button
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &238623679
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 238623678}
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 0.7264646, y: 1.4384, z: 1.4384}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 784581409}
+  m_Father: {fileID: 1935493322}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: 83.3, y: 228}
+  m_SizeDelta: {x: 160, y: 30}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &238623680
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 238623678}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Button
+  m_Navigation:
+    m_Mode: 3
+    m_WrapAround: 0
+    m_SelectOnUp: {fileID: 0}
+    m_SelectOnDown: {fileID: 0}
+    m_SelectOnLeft: {fileID: 0}
+    m_SelectOnRight: {fileID: 0}
+  m_Transition: 1
+  m_Colors:
+    m_NormalColor: {r: 1, g: 1, b: 1, a: 1}
+    m_HighlightedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
+    m_PressedColor: {r: 0.78431374, g: 0.78431374, b: 0.78431374, a: 1}
+    m_SelectedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
+    m_DisabledColor: {r: 0.78431374, g: 0.78431374, b: 0.78431374, a: 0.5019608}
+    m_ColorMultiplier: 1
+    m_FadeDuration: 0.1
+  m_SpriteState:
+    m_HighlightedSprite: {fileID: 0}
+    m_PressedSprite: {fileID: 0}
+    m_SelectedSprite: {fileID: 0}
+    m_DisabledSprite: {fileID: 0}
+  m_AnimationTriggers:
+    m_NormalTrigger: Normal
+    m_HighlightedTrigger: Highlighted
+    m_PressedTrigger: Pressed
+    m_SelectedTrigger: Selected
+    m_DisabledTrigger: Disabled
+  m_Interactable: 1
+  m_TargetGraphic: {fileID: 238623681}
+  m_OnClick:
+    m_PersistentCalls:
+      m_Calls: []
+--- !u!114 &238623681
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 238623678}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
+  m_Material: {fileID: 0}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_RaycastTarget: 1
+  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
+  m_Maskable: 1
+  m_OnCullStateChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  m_Sprite: {fileID: 10905, guid: 0000000000000000f000000000000000, type: 0}
+  m_Type: 1
+  m_PreserveAspect: 0
+  m_FillCenter: 1
+  m_FillMethod: 4
+  m_FillAmount: 1
+  m_FillClockwise: 1
+  m_FillOrigin: 0
+  m_UseSpriteMesh: 0
+  m_PixelsPerUnitMultiplier: 1
+--- !u!222 &238623682
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 238623678}
+  m_CullTransparentMesh: 1
 --- !u!1 &239926341
 GameObject:
   m_ObjectHideFlags: 0
@@ -3944,8 +4065,8 @@ MonoBehaviour:
   - _id: Spawn_Bat_20
     _point: {fileID: 1556074152}
   _waves:
-  - {fileID: 11400000, guid: e55d63cda3013434f9cbf549bcc8082e, type: 2}
-  - {fileID: 11400000, guid: e55d63cda3013434f9cbf549bcc8082e, type: 2}
+  - {fileID: 11400000, guid: 6a473fb8a44ddf749aaefef405a4a4bc, type: 2}
+  - {fileID: 11400000, guid: a3e69d427e94df84ba71081212cd6f80, type: 2}
 --- !u!4 &538230579
 Transform:
   m_ObjectHideFlags: 0
@@ -5558,6 +5679,143 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &784581408
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 784581409}
+  - component: {fileID: 784581411}
+  - component: {fileID: 784581410}
+  m_Layer: 5
+  m_Name: Text (TMP)
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &784581409
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 784581408}
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 238623679}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 1, y: 1}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 0, y: 0}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &784581410
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 784581408}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
+  m_Material: {fileID: 0}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_RaycastTarget: 1
+  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
+  m_Maskable: 1
+  m_OnCullStateChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  m_text: Next
+  m_isRightToLeft: 0
+  m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
+  m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
+  m_fontSharedMaterials: []
+  m_fontMaterial: {fileID: 0}
+  m_fontMaterials: []
+  m_fontColor32:
+    serializedVersion: 2
+    rgba: 4281479730
+  m_fontColor: {r: 0.19607843, g: 0.19607843, b: 0.19607843, a: 1}
+  m_enableVertexGradient: 0
+  m_colorMode: 3
+  m_fontColorGradient:
+    topLeft: {r: 1, g: 1, b: 1, a: 1}
+    topRight: {r: 1, g: 1, b: 1, a: 1}
+    bottomLeft: {r: 1, g: 1, b: 1, a: 1}
+    bottomRight: {r: 1, g: 1, b: 1, a: 1}
+  m_fontColorGradientPreset: {fileID: 0}
+  m_spriteAsset: {fileID: 0}
+  m_tintAllSprites: 0
+  m_StyleSheet: {fileID: 0}
+  m_TextStyleHashCode: -1183493901
+  m_overrideHtmlColors: 0
+  m_faceColor:
+    serializedVersion: 2
+    rgba: 4294967295
+  m_fontSize: 24
+  m_fontSizeBase: 24
+  m_fontWeight: 400
+  m_enableAutoSizing: 0
+  m_fontSizeMin: 18
+  m_fontSizeMax: 72
+  m_fontStyle: 0
+  m_HorizontalAlignment: 2
+  m_VerticalAlignment: 512
+  m_textAlignment: 65535
+  m_characterSpacing: 0
+  m_characterHorizontalScale: 1
+  m_wordSpacing: 0
+  m_lineSpacing: 0
+  m_lineSpacingMax: 0
+  m_paragraphSpacing: 0
+  m_charWidthMaxAdj: 0
+  m_TextWrappingMode: 1
+  m_wordWrappingRatios: 0.4
+  m_overflowMode: 0
+  m_linkedTextComponent: {fileID: 0}
+  parentLinkedComponent: {fileID: 0}
+  m_enableKerning: 0
+  m_ActiveFontFeatures: 6e72656b
+  m_enableExtraPadding: 0
+  checkPaddingRequired: 0
+  m_isRichText: 1
+  m_EmojiFallbackSupport: 1
+  m_parseCtrlCharacters: 1
+  m_isOrthographic: 1
+  m_isCullingEnabled: 0
+  m_horizontalMapping: 0
+  m_verticalMapping: 0
+  m_uvLineOffset: 0
+  m_geometrySortingOrder: 0
+  m_IsTextObjectScaleStatic: 0
+  m_VertexBufferAutoSizeReduction: 0
+  m_useMaxVisibleDescender: 1
+  m_pageToDisplay: 1
+  m_margin: {x: 0, y: 0, z: 0, w: 0}
+  m_isUsingLegacyAnimationComponent: 0
+  m_isVolumetricText: 0
+  m_hasFontAssetChanged: 0
+  m_baseMaterial: {fileID: 0}
+  m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
+--- !u!222 &784581411
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 784581408}
+  m_CullTransparentMesh: 1
 --- !u!1 &799562149
 GameObject:
   m_ObjectHideFlags: 0
@@ -6322,6 +6580,37 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 64992780}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &871321069
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 871321070}
+  m_Layer: 0
+  m_Name: EnemySpawn
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &871321070
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 871321069}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -6.53, y: 1.42, z: -12.02}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &922533475
 GameObject:
@@ -10902,8 +11191,8 @@ MonoBehaviour:
   _stepBadgeText: {fileID: 0}
   _titleText: {fileID: 865969361}
   _bodyText: {fileID: 654339100}
-  _nextButton: {fileID: 0}
-  _nextButtonText: {fileID: 0}
+  _nextButton: {fileID: 238623680}
+  _nextButtonText: {fileID: 784581410}
   _defaultHiddenPosition: {x: -1430, y: -330}
   _defaultVisiblePosition: {x: -521, y: -330}
   _slideDuration: 0.42
@@ -10951,13 +11240,29 @@ MonoBehaviour:
   _alwaysInteractableHudObjects:
   - {fileID: 1950000096}
   - {fileID: 781172007}
+  - {fileID: 1048783534}
+  - {fileID: 1478117662}
+  - {fileID: 1950000459}
   _startNightEarlySelectable: {fileID: 0}
   _bagHudSelectable: {fileID: 0}
   _elementWeaknessSelectable: {fileID: 0}
+  _treeElementPanelRoot: {fileID: 1478117662}
+  _healTreeSelectable: {fileID: 1950000463}
+  _nightRewardHudRoot: {fileID: 2109000000}
   _spiritSpawnBlockTarget: {fileID: 0}
   _firstDirtyBlockTarget: {fileID: 0}
   _firstTreeTarget: {fileID: 0}
   _reservedDay2CleanBlock: {fileID: 0}
+  _autoHideBubbleDuration: 5
+  _step2_1DelayAfterFirstEnemySpawn: 4
+  _step2_2EnemyPrefab: {fileID: 5317752509888833401, guid: 9cf24e67f470dfd4f911dec40d8bb2d8, type: 3}
+  _step2_2EnemyDefinition: {fileID: 11400000, guid: 60871b05acb3da64d9396e4b3246e30c, type: 2}
+  _step2_2EnemySpawnPoint: {fileID: 871321070}
+  _step2_2TargetTreeOverride: {fileID: 0}
+  _step2_2DelayBeforeEnemySpawn: 1
+  _step2_2PostKillHoldSeconds: 2.5
+  _step2_3DelayAfterStep2_2: 2
+  _step5_2DelayAfterStep5_1: 1.5
   _steps:
   - stepId: 1
     stepCode: 1.1
@@ -11101,6 +11406,140 @@ MonoBehaviour:
     featureIcon: {fileID: 0}
     bubbleMessage: Great job! Use the remaining daylight to cleanse nearby tiles
       and grow more trees before night falls.
+    customMessageText: {fileID: 0}
+    showGotItButton: 0
+    gotItButtonLabel: Got It
+    optionalDialogueData: {fileID: 0}
+    worldTargetCueAnchor: {fileID: 0}
+    hudHighlightTarget: {fileID: 0}
+    onStepStarted:
+      m_PersistentCalls:
+        m_Calls: []
+    onStepCompleted:
+      m_PersistentCalls:
+        m_Calls: []
+  - stepId: 8
+    stepCode: 2.1
+    stepTitle: Elemental Weakness & Menyerang Musuh
+    showBubbleChat: 1
+    customBubbleChatObject: {fileID: 1935493321}
+    slideFromPosition: {x: -1430, y: -330}
+    slideToPosition: {x: -521, y: -330}
+    featureIcon: {fileID: 0}
+    bubbleMessage: Night has fallen and enemies are invading! Match your Spirits'
+      Elements against enemy weaknesses for bonus damage (check the Elemental Guide
+      on the HUD), then Left-Click an enemy to attack!
+    customMessageText: {fileID: 0}
+    showGotItButton: 1
+    gotItButtonLabel: Got It
+    optionalDialogueData: {fileID: 0}
+    worldTargetCueAnchor: {fileID: 0}
+    hudHighlightTarget: {fileID: 1950000259}
+    onStepStarted:
+      m_PersistentCalls:
+        m_Calls: []
+    onStepCompleted:
+      m_PersistentCalls:
+        m_Calls: []
+  - stepId: 9
+    stepCode: 2.2
+    stepTitle: Pertahanan Pohon Elemen & Tree Healing
+    showBubbleChat: 1
+    customBubbleChatObject: {fileID: 1935493321}
+    slideFromPosition: {x: -1430, y: -330}
+    slideToPosition: {x: -521, y: -330}
+    featureIcon: {fileID: 0}
+    bubbleMessage: Test asuusiuwsiws
+    customMessageText: {fileID: 0}
+    showGotItButton: 1
+    gotItButtonLabel: Got It
+    optionalDialogueData: {fileID: 0}
+    worldTargetCueAnchor: {fileID: 0}
+    hudHighlightTarget: {fileID: 0}
+    onStepStarted:
+      m_PersistentCalls:
+        m_Calls: []
+    onStepCompleted:
+      m_PersistentCalls:
+        m_Calls: []
+  - stepId: 10
+    stepCode: 2.3
+    stepTitle: Syarat Bertahan Hidup (Win/Lose)
+    showBubbleChat: 1
+    customBubbleChatObject: {fileID: 1935493321}
+    slideFromPosition: {x: -1430, y: -330}
+    slideToPosition: {x: -521, y: -330}
+    featureIcon: {fileID: 0}
+    bubbleMessage: "Defend the island until dawn! Keep at least one tree alive to
+      survive the night\u2014if every tree is destroyed, the island falls. Defeat
+      the remaining enemies!"
+    customMessageText: {fileID: 0}
+    showGotItButton: 0
+    gotItButtonLabel: Got It
+    optionalDialogueData: {fileID: 0}
+    worldTargetCueAnchor: {fileID: 0}
+    hudHighlightTarget: {fileID: 0}
+    onStepStarted:
+      m_PersistentCalls:
+        m_Calls: []
+    onStepCompleted:
+      m_PersistentCalls:
+        m_Calls: []
+  - stepId: 11
+    stepCode: 2.4
+    stepTitle: Pemilihan Roguelite Blessing Card
+    showBubbleChat: 1
+    customBubbleChatObject: {fileID: 1935493321}
+    slideFromPosition: {x: -1430, y: -330}
+    slideToPosition: {x: -521, y: -330}
+    featureIcon: {fileID: 0}
+    bubbleMessage: Night cleared! Before the next day begins, choose one Roguelite
+      Blessing Card to empower your Spirits or Trees. Click Next to pick your blessing!
+    customMessageText: {fileID: 0}
+    showGotItButton: 1
+    gotItButtonLabel: Next
+    optionalDialogueData: {fileID: 0}
+    worldTargetCueAnchor: {fileID: 0}
+    hudHighlightTarget: {fileID: 0}
+    onStepStarted:
+      m_PersistentCalls:
+        m_Calls: []
+    onStepCompleted:
+      m_PersistentCalls:
+        m_Calls: []
+  - stepId: 12
+    stepCode: 5.1
+    stepTitle: Pelepasan Pemain (Free Play Mode)
+    showBubbleChat: 1
+    customBubbleChatObject: {fileID: 1935493321}
+    slideFromPosition: {x: -1430, y: -330}
+    slideToPosition: {x: -521, y: -330}
+    featureIcon: {fileID: 0}
+    bubbleMessage: All core controls and HUD features are now completely unlocked!
+      Command your Spirits freely to cleanse the island, grow Element Trees, and
+      prepare your defenses.
+    customMessageText: {fileID: 0}
+    showGotItButton: 0
+    gotItButtonLabel: Got It
+    optionalDialogueData: {fileID: 0}
+    worldTargetCueAnchor: {fileID: 0}
+    hudHighlightTarget: {fileID: 0}
+    onStepStarted:
+      m_PersistentCalls:
+        m_Calls: []
+    onStepCompleted:
+      m_PersistentCalls:
+        m_Calls: []
+  - stepId: 13
+    stepCode: 5.2
+    stepTitle: Victory Condition (Level Tutorial Selesai)
+    showBubbleChat: 1
+    customBubbleChatObject: {fileID: 1935493321}
+    slideFromPosition: {x: -1430, y: -330}
+    slideToPosition: {x: -521, y: -330}
+    featureIcon: {fileID: 0}
+    bubbleMessage: Survive and defeat the remaining waves while protecting your trees
+      to achieve Victory and complete the Tutorial Level. Good luck, Guardian!
     customMessageText: {fileID: 0}
     showGotItButton: 0
     gotItButtonLabel: Got It
@@ -11581,6 +12020,7 @@ RectTransform:
   - {fileID: 654339099}
   - {fileID: 865969360}
   - {fileID: 404866069}
+  - {fileID: 238623679}
   m_Father: {fileID: 1048783535}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
@@ -24968,3 +25408,4 @@ SceneRoots:
   - {fileID: 249904512}
   - {fileID: 1876337977}
   - {fileID: 1100397234}
+  - {fileID: 871321070}

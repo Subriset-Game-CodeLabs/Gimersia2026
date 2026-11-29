@@ -1071,9 +1071,9 @@ MonoBehaviour:
   _hoverSmoothSpeed: 16
   _clickDipDepth: 0.06
   _clickDipDuration: 0.22
-  _corruptedHoverTint: {r: 0.67058825, g: 0.7294118, b: 0.7490196, a: 1}
-  _corruptedHoverRim: {r: 0.88000005, g: 1.0610884, b: 1.1, a: 0.85}
-  _clickConfirmRim: {r: 0.5, g: 1.3, b: 1.4, a: 1}
+  _corruptedHoverTint: {r: 0.67058825, g: 0.7490196, b: 0.6788833, a: 1}
+  _corruptedHoverRim: {r: 0.8815486, g: 1.1, b: 0.8811519, a: 0.85}
+  _clickConfirmRim: {r: 0.5057591, g: 1.3999999, b: 0.5317709, a: 1}
 --- !u!114 &8060527167475046648
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1152,10 +1152,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TutorialBlockTargetMarker
   _role: 1
-  _targetTreeTile: {fileID: 189305000675932581}
-  _targetTreePoint: {fileID: 1164225243903312490}
-  _fallbackTreeIndex: 0
-  _customMarkerAnchor: {fileID: 8084983186773341382}
+  _blockOverride: {fileID: 0}
+  _treeOverride: {fileID: 0}
+  _customCueAnchor: {fileID: 0}
 --- !u!1 &660225065637289955
 GameObject:
   m_ObjectHideFlags: 0
@@ -9727,6 +9726,7 @@ GameObject:
   - component: {fileID: 7732455554323142986}
   - component: {fileID: 189305000675932581}
   - component: {fileID: 3871200099535710990}
+  - component: {fileID: 238880001451567674}
   m_Layer: 6
   m_Name: Tile_Center (15)
   m_TagString: Untagged
@@ -9860,6 +9860,22 @@ MeshCollider:
   m_Convex: 0
   m_CookingOptions: 30
   m_Mesh: {fileID: -2385820668052547965, guid: 0a8a49a1980943a4a9919b8f64a7c75e, type: 3}
+--- !u!114 &238880001451567674
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5265076217464274846}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ff26cbd7589c6414ca4a25b298e675e2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TutorialBlockTargetMarker
+  _role: 3
+  _blockOverride: {fileID: 0}
+  _treeOverride: {fileID: 0}
+  _customCueAnchor: {fileID: 0}
 --- !u!1 &5331595502747829286
 GameObject:
   m_ObjectHideFlags: 0

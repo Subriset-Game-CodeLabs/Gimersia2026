@@ -1,3 +1,4 @@
+using System.Collections;
 using UnityEngine;
 
 public class TutorialBlockTargetMarker : MonoBehaviour
@@ -6,79 +7,88 @@ public class TutorialBlockTargetMarker : MonoBehaviour
     {
         SpiritSpawnBlockTarget,
         FirstDirtyBlockAndTreeTarget,
-        ReservedDay2Target
+        ReservedDay2Target,
+        Step2_2_HealTreeTarget
     }
 
-    [Tooltip("Peran blok grid ini di dalam Level Tutorial. Aman dipasang di prefab karena otomatis diabaikan pada level non-tutorial.")]
+    [Header("Tutorial Target Role")]
+    [Tooltip("Pilih peran blok/pohon ini dalam alur tutorial.")]
     [SerializeField] private TutorialBlockRole _role = TutorialBlockRole.FirstDirtyBlockAndTreeTarget;
 
-    [Header("Target Pohon Spesifik (Untuk Role: First Dirty Block And Tree Target)")]
-    [Tooltip("Drag IslandTile di dalam prefab grid block ini yang memiliki pohon target untuk Step 1.3b, 1.4, dan 1.5.")]
-    [SerializeField] private IslandTile _targetTreeTile;
-
-    [Tooltip("Opsional: Alternatif jika ingin drag Transform TreePoint secara langsung.")]
-    [SerializeField] private Transform _targetTreePoint;
-
-    [Tooltip("Dipakai otomatis jika Target Tree Tile & Target Tree Point kosong (0 = pohon pertama di blok ini).")]
-    [SerializeField, Min(0)] private int _fallbackTreeIndex = 0;
-
-    [Header("Optional Visual Cue Anchor")]
-    [Tooltip("Opsional: Titik khusus di dalam prefab ini tempat panah 3D tutorial muncul saat Step 1.3a.")]
-    [SerializeField] private Transform _customMarkerAnchor;
+    [Header("Optional Direct Overrides")]
+    [Tooltip("Opsional: Isi jika marker tidak ditempel langsung pada GameObject BlockView.")]
+    [SerializeField] private BlockView _blockOverride;
+    [Tooltip("Opsional: Drag langsung TreeNode tertentu yang ingin ditargetkan (misal pohon khusus untuk di-heal di Step 2.2).")]
+    [SerializeField] private TreeNode _treeOverride;
+    [Tooltip("Opsional: Titik anchor khusus untuk World Marker indicator pada step ini.")]
+    [SerializeField] private Transform _customCueAnchor;
 
     public TutorialBlockRole Role => _role;
 
     private void Start()
     {
-        if (TutorialDirector.Instance == null)
-            return;
-
-        BlockView blockView = GetComponentInParent<BlockView>();
-        if (blockView == null)
-            blockView = GetComponent<BlockView>();
-
-        if (blockView != null)
+        if (!TryRegisterToDirector())
         {
-            TreeNode resolvedTree = GetResolvedTargetTree(blockView);
-            TutorialDirector.Instance.RegisterPrefabBlockTarget(_role, blockView, resolvedTree, _customMarkerAnchor);
+            StartCoroutine(DelayedRegisterRoutine());
         }
     }
 
-    public TreeNode GetResolvedTargetTree(BlockView blockView = null)
+    private IEnumerator DelayedRegisterRoutine()
     {
-        if (_role != TutorialBlockRole.FirstDirtyBlockAndTreeTarget)
-            return null;
+        yield return null;
+        TryRegisterToDirector();
+    }
 
-        if (blockView == null)
-            blockView = GetComponentInParent<BlockView>() ?? GetComponent<BlockView>();
+    private bool TryRegisterToDirector()
+    {
+        if (TutorialDirector.Instance == null)
+            return false;
 
-        if (_targetTreeTile != null)
-        {
-            if (_targetTreeTile.TreePoint != null)
-            {
-                TreeNode nodeFromPoint = _targetTreeTile.TreePoint.GetComponentInChildren<TreeNode>(true);
-                if (nodeFromPoint != null) return nodeFromPoint;
-            }
+        BlockView resolvedBlock = ResolveBlockView();
+        TreeNode resolvedTree = GetResolvedTargetTree(resolvedBlock);
 
-            TreeNode nodeFromTile = _targetTreeTile.GetComponentInChildren<TreeNode>(true);
-            if (nodeFromTile != null) return nodeFromTile;
-        }
+        TutorialDirector.Instance.RegisterPrefabBlockTarget(
+            _role,
+            resolvedBlock,
+            resolvedTree,
+            _customCueAnchor
+        );
 
-        if (_targetTreePoint != null)
-        {
-            TreeNode nodeFromCustomPoint = _targetTreePoint.GetComponentInChildren<TreeNode>(true);
-            if (nodeFromCustomPoint != null) return nodeFromCustomPoint;
-        }
+        return true;
+    }
 
-        if (blockView != null)
-        {
-            TreeNode[] allTreesInBlock = blockView.GetComponentsInChildren<TreeNode>(true);
-            if (allTreesInBlock != null && allTreesInBlock.Length > 0)
-            {
-                int clampedIndex = Mathf.Clamp(_fallbackTreeIndex, 0, allTreesInBlock.Length - 1);
-                return allTreesInBlock[clampedIndex];
-            }
-        }
+    public BlockView ResolveBlockView()
+    {
+        if (_blockOverride != null)
+            return _blockOverride;
+
+        BlockView parentBlock = GetComponentInParent<BlockView>(true);
+        if (parentBlock != null)
+            return parentBlock;
+
+        return GetComponentInChildren<BlockView>(true);
+    }
+
+    public TreeNode GetResolvedTargetTree(BlockView fallbackBlock = null)
+    {
+        if (_treeOverride != null)
+            return _treeOverride;
+
+        TreeNode selfTree = GetComponent<TreeNode>();
+        if (selfTree != null)
+            return selfTree;
+
+        TreeNode parentTree = GetComponentInParent<TreeNode>(true);
+        if (parentTree != null)
+            return parentTree;
+
+        TreeNode childTree = GetComponentInChildren<TreeNode>(true);
+        if (childTree != null)
+            return childTree;
+
+        BlockView block = fallbackBlock != null ? fallbackBlock : ResolveBlockView();
+        if (block != null)
+            return block.GetComponentInChildren<TreeNode>(true);
 
         return null;
     }
