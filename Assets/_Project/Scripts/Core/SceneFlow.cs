@@ -9,17 +9,28 @@ public static class SceneFlow
     public const string PreparationShopScene = "PreparationShop";
     public static bool IsLoading { get; private set; }
     public static event System.Action OnLoadingChanged;
+    private static bool _openLevelSelectionOnArrival;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     private static void ResetLoading()
-    { IsLoading = false; OnLoadingChanged = null; }
+    { IsLoading = false; OnLoadingChanged = null; _openLevelSelectionOnArrival = false; }
     // TODO: point this at the final gameplay scene once it replaces the playground.
     public const string GameplayScene = "Hakim_playground";
 
     public static void LoadMainMenu() => Load(MainMenuScene);
-    public static void LoadLevelSelection() => Load(LevelSelectionScene);
+    public static void LoadLevelSelection() => Load(MainMenuScene, openLevelSelection: true);
 
-    public static void Load(string sceneName)
+    // A one-shot destination within MainMenu, not a persistent scene-object reference.
+    public static bool ConsumeLevelSelectionRequest()
+    {
+        bool requested = _openLevelSelectionOnArrival;
+        _openLevelSelectionOnArrival = false;
+        return requested;
+    }
+
+    public static void Load(string sceneName) => Load(sceneName, openLevelSelection: false);
+
+    private static void Load(string sceneName, bool openLevelSelection)
     {
         if (IsLoading) return;
         if (!Application.CanStreamedLevelBeLoaded(sceneName))
@@ -30,6 +41,7 @@ public static class SceneFlow
         }
 
         if (!ShopRuntime.TryCheckpoint()) return;
+        _openLevelSelectionOnArrival = openLevelSelection;
         BeginLoad(sceneName, false);
     }
 
@@ -56,6 +68,7 @@ public static class SceneFlow
         catch (System.Exception exception)
         {
             IsLoading = false;
+            _openLevelSelectionOnArrival = false;
             Time.timeScale = previousTimeScale;
             Debug.LogError("Scene load failed: " + exception.Message);
             OnLoadingChanged?.Invoke();

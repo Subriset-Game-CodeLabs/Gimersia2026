@@ -156,16 +156,17 @@ public sealed class NightCountdownUI : MonoBehaviour
         int previousSeconds = _shownSeconds;
         Refresh();
         if (_shownSeconds < 0) return;
-        if (!_pulseNumbers) _pulseElapsed = 0f;
-        else if (previousSeconds == _shownSeconds)
-            _pulseElapsed = (_pulseElapsed + Time.deltaTime) % _pulseCycleSeconds;
         if (!HasCurrentPulseMesh())
         {
             TMP_Text previousOwner = _pulseOwner;
             InvalidatePulseMesh();
+            _panel.alpha = 0f;
             if (previousOwner != null) previousOwner.havePropertiesChanged = true;
             return;
         }
+        if (!_pulseNumbers) _pulseElapsed = 0f;
+        else if (previousSeconds == _shownSeconds)
+            _pulseElapsed = (_pulseElapsed + Time.deltaTime) % _pulseCycleSeconds;
         ApplyNumberScale(NumberScale());
         _countdownText.UpdateVertexData(TMP_VertexDataUpdateFlags.Vertices);
     }
@@ -195,7 +196,8 @@ public sealed class NightCountdownUI : MonoBehaviour
         _pulseCharacters = info.characterInfo;
         _pulseCharacterCount = info.characterCount;
         _pulseMaterialCount = info.materialCount;
-        if (_pulseBuffers == null || _pulseBuffers.Length < info.materialCount)
+        if (_pulseBuffers == null || _pulseBuffers.Length < info.materialCount
+            || _pulseMeshes == null || _pulseMeshes.Length < info.materialCount)
         {
             _pulseBuffers = new Vector3[info.materialCount][];
             _pulseMeshes = new Mesh[info.materialCount];
@@ -270,6 +272,8 @@ public sealed class NightCountdownUI : MonoBehaviour
             || !ReferenceEquals(_pulseCharacters, _pulseMesh.characterInfo)
             || _pulseCharacterCount != _pulseMesh.characterCount
             || _pulseMaterialCount != _pulseMesh.materialCount
+            || _pulseBuffers == null || _pulseBuffers.Length < _pulseMaterialCount
+            || _pulseMeshes == null || _pulseMeshes.Length < _pulseMaterialCount
             || _pulseMesh.meshInfo == null || _pulseMesh.meshInfo.Length < _pulseMaterialCount)
             return false;
 
@@ -336,7 +340,7 @@ public sealed class NightCountdownUI : MonoBehaviour
         _countdownText.raycastTarget = false;
         if (_moonIcon != null) _moonIcon.raycastTarget = false;
         _panel.interactable = _panel.blocksRaycasts = false;
-        _panel.alpha = 1f;
+        _panel.alpha = _pulseMesh != null ? 1f : 0f;
     }
 
     private void Hide()

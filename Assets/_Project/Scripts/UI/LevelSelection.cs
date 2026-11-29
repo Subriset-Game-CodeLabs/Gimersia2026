@@ -26,11 +26,15 @@ public class LevelSelection : MonoBehaviour
         [Min(0)] public int WinCoins;
         [Tooltip("Starting-access override. First entry is available automatically; later entries unlock after the preceding entry is completed. Leave false for normal progression.")]
         public bool Unlocked;
+        [Tooltip("Optional routing, shop guide and post-victory presentation settings.")]
+        public LevelFlowSettings FlowSettings;
     }
 
     [Header("Navigation")]
     [SerializeField] private Button _backButton;
     [SerializeField] private Button _startButton;
+    [Tooltip("Use the same config as PreparationShop. Required to initialize saves before a shop-skipping level.")]
+    [SerializeField] private PreparationShopConfig _preparationShopConfig;
 
     [Header("Left Info Board")]
     [SerializeField] private TMP_Text _levelBannerText;
@@ -47,6 +51,22 @@ public class LevelSelection : MonoBehaviour
     private HashSet<string> _completedLevelIds;
     private bool[] _validLevels;
     private UIFocusOnNavigate _focusNavigator;
+    private MainMenu _menuHost;
+    private bool _pageInteractive = true;
+    private int _lastSelectedIndex = -1;
+
+    public void SetMenuHost(MainMenu host)
+    {
+        _menuHost = host;
+        SetPageInteractive(false);
+    }
+
+    public void SetPageInteractive(bool interactive)
+    {
+        _pageInteractive = interactive;
+        if (_focusNavigator != null)
+            _focusNavigator.SetDefaultTarget(interactive ? _startButton : null, clearCurrentSelection: true);
+    }
 
     private void Awake()
     {
@@ -82,6 +102,7 @@ public class LevelSelection : MonoBehaviour
     {
         RefreshProgression();
         SelectFirstUnlocked();
+        SetPageInteractive(_pageInteractive);
     }
 
     private void RefreshProgression()
@@ -102,6 +123,23 @@ public class LevelSelection : MonoBehaviour
             if (valid)
                 for (int j = 0; j < _levels.Length; j++)
                     if (i != j && _levels[j] != null && _levels[j].Id == entry.Id) { valid = false; break; }
+            if (valid && entry.FlowSettings != null && !entry.FlowSettings.TryValidate(out string flowError))
+            {
+                valid = false;
+                Debug.LogError($"Level entry {i + 1}: {flowError}", this);
+            }
+            if (valid && entry.FlowSettings != null)
+            {
+                foreach (string requiredId in entry.FlowSettings.RequiredCompletedLevelIds)
+                {
+                    bool found = false;
+                    for (int j = 0; j < _levels.Length; j++)
+                        if (_levels[j] != null && _levels[j].Id == requiredId) { found = true; break; }
+                    if (found) continue;
+                    valid = false;
+                    Debug.LogError($"Level entry {i + 1}: required completion ID '{requiredId}' is not in the level list.", this);
+                }
+            }
             _validLevels[i] = valid;
             if (!valid) Debug.LogError($"Level entry {i + 1} requires a unique stable ID (1–256 characters), a gameplay scene in the Build Profile and nonnegative WinCoins.", this);
         }
@@ -132,7 +170,7 @@ public class LevelSelection : MonoBehaviour
         var entry = new EventTrigger.Entry { eventID = EventTriggerType.PointerEnter };
         entry.callback.AddListener(_ =>
         {
-            if (button.interactable)
+            if (_pageInteractive && button.IsInteractable())
                 AudioManager.Instance.PlayUiHover();
         });
         trigger.triggers.Add(entry);
@@ -140,13 +178,16 @@ public class LevelSelection : MonoBehaviour
 
     private void Start()
     {
-        Time.timeScale = 1f;
-        AudioManager.Instance.PlayMenuMusic();
+        if (_menuHost == null)
+        {
+            Time.timeScale = 1f;
+            AudioManager.Instance.PlayMenuMusic();
+        }
 
         RefreshProgression();
         SelectFirstUnlocked();
         // Start with no button pre-hovered; first Arrow press focuses START.
-        _focusNavigator.SetDefaultTarget(_startButton, clearCurrentSelection: true);
+        SetPageInteractive(_pageInteractive);
     }
 
     private void OnDestroy()
@@ -169,14 +210,20 @@ public class LevelSelection : MonoBehaviour
 
     private void HandleBackClicked()
     {
-        if (SceneFlow.IsLoading) return;
+        if (!_pageInteractive || SceneFlow.IsLoading) return;
         AudioManager.Instance.PlayUiClick();
-        SceneFlow.LoadMainMenu();
+        if (_menuHost != null) _menuHost.ShowMainMenu();
+        else SceneFlow.LoadMainMenu();
     }
 
     private void SelectFirstUnlocked()
     {
         if (_levels == null || _levels.Length == 0) return;
+        if (IsLevelAvailable(_lastSelectedIndex))
+        {
+            SelectLevel(_lastSelectedIndex, playSound: false);
+            return;
+        }
         for (int i = 0; i < _levels.Length; i++)
             if (IsLevelAvailable(i) && ShopRuntime.SelectedStage != null
                 && _levels[i].Id == ShopRuntime.SelectedStage.Id)
@@ -198,12 +245,14 @@ public class LevelSelection : MonoBehaviour
 
     private void SelectLevel(int index, bool playSound)
     {
+        if (playSound && !_pageInteractive) return;
         if (!IsLevelAvailable(index)) return;
 
         if (playSound && _selectedIndex != index)
             AudioManager.Instance.PlayUiLevelNodeSelect();
 
         _selectedIndex = index;
+        _lastSelectedIndex = index;
         LevelEntry entry = _levels[index];
 
         if (_nodes != null)
@@ -239,13 +288,17 @@ public class LevelSelection : MonoBehaviour
 
     private void StartSelectedLevel()
     {
-        if (SceneFlow.IsLoading) return;
+        if (!_pageInteractive || SceneFlow.IsLoading) return;
         if (!IsLevelAvailable(_selectedIndex)) return;
         LevelEntry entry = _levels[_selectedIndex];
-        if (!ShopRuntime.TrySelectStage(entry.Id, entry.SceneName, entry.WinCoins, out string error))
+        bool skipShop = entry.FlowSettings != null && entry.FlowSettings.SkipPreparationShop;
+        // Initialize the same save service even when no shop scene will be visited.
+        if (skipShop && !ShopRuntime.TryInitialize(_preparationShopConfig, out string initializationError))
+        { Debug.LogError(initializationError, this); return; }
+        if (!ShopRuntime.TrySelectStage(entry.Id, entry.SceneName, entry.WinCoins, entry.FlowSettings, out string error))
         { Debug.LogError(error, this); return; }
 
         AudioManager.Instance.PlayUiClick();
-        SceneFlow.Load(SceneFlow.PreparationShopScene);
+        SceneFlow.Load(skipShop ? entry.SceneName : SceneFlow.PreparationShopScene);
     }
 }

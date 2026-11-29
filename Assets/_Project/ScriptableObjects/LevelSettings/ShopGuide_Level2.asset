@@ -1,0 +1,21 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: deef6a48572488245a8dcf386f218539, type: 3}
+  m_Name: ShopGuide_Level2
+  m_EditorClassIdentifier: Assembly-CSharp::ShopGuideDefinition
+  _pages:
+  - {fileID: 21300000, guid: 67fbf620624c3074788d3fee2d8ef369, type: 3}
+  - {fileID: 21300000, guid: 765631ea270552c48a08858f5e28965f, type: 3}
+  - {fileID: 21300000, guid: 6a2d2feebdb9f3643bbdd17db0809812, type: 3}
+  - {fileID: 21300000, guid: f109d11d662cd41439629eca0f24d666, type: 3}
+  - {fileID: 21300000, guid: 9dbb102a51908b649a9c3b3f131bda87, type: 3}
+  - {fileID: 21300000, guid: 256399c829ffb754c94f32e8d0b15b64, type: 3}

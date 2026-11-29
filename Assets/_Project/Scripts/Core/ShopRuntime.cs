@@ -7,6 +7,14 @@ public static class ShopRuntime
 {
     public static ShopProgress Progress { get; private set; }
     public static SelectedStage SelectedStage { get; private set; }
+    private static Sprite _pendingCompletionImage;
+
+    public static bool TryConsumeCompletionImage(out Sprite image)
+    {
+        image = _pendingCompletionImage;
+        _pendingCompletionImage = null;
+        return image != null;
+    }
 
     private static ShopSaveStore CreateSaveStore() => new ShopSaveStore(
         Path.Combine(Application.persistentDataPath, "preparation-shop-v1.json"));
@@ -30,18 +38,30 @@ public static class ShopRuntime
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     private static void Reset()
     {
+        if (Progress != null)
+        {
+            Progress.OnSaveError -= ReportError;
+            Progress.OnRunCommitted -= HandleRunCommitted;
+        }
         Progress = null;
         SelectedStage = null;
+        _pendingCompletionImage = null;
         SceneManager.sceneLoaded -= HandleSceneLoaded;
         SceneManager.sceneLoaded += HandleSceneLoaded;
     }
 
     public static bool TrySelectStage(string id, string sceneName, int winCoins, out string error)
+        => TrySelectStage(id, sceneName, winCoins, null, out error);
+
+    public static bool TrySelectStage(string id, string sceneName, int winCoins,
+        LevelFlowSettings flowSettings, out string error)
     {
         error = null;
         if (string.IsNullOrWhiteSpace(id) || id.Length > 256 || string.IsNullOrWhiteSpace(sceneName) || winCoins < 0)
         { error = "Configure a stable level ID, gameplay scene and nonnegative victory coins."; return false; }
-        SelectedStage = new SelectedStage(id, sceneName, winCoins);
+        if (flowSettings != null && !flowSettings.TryValidate(out error)) return false;
+        SelectedStage = new SelectedStage(id, sceneName, winCoins, flowSettings);
+        _pendingCompletionImage = null;
         return true;
     }
 
@@ -54,6 +74,7 @@ public static class ShopRuntime
         if (!ShopProgress.TryOpen(CreateSaveStore(), config.InitialCoins, out ShopProgress progress, out error)) return false;
         Progress = progress;
         Progress.OnSaveError += ReportError;
+        Progress.OnRunCommitted += HandleRunCommitted;
         if (error != null) Debug.LogWarning(error);
         return true;
     }
@@ -68,6 +89,14 @@ public static class ShopRuntime
 
     private static void ReportError(string error) => Debug.LogError("Preparation shop: " + error);
 
+    private static void HandleRunCommitted(SelectedStage stage, bool won)
+    {
+        _pendingCompletionImage = null;
+        if (!won || stage == null || stage.FlowSettings == null || Progress == null) return;
+        if (stage.FlowSettings.ShouldShowCompletion(Progress.CopyCompletedLevelIds()))
+            _pendingCompletionImage = stage.FlowSettings.CompletionImage;
+    }
+
     private static void HandleSceneLoaded(Scene scene, LoadSceneMode mode)
     {
         var host = new GameObject("Shop Session Checkpoints");
@@ -75,6 +104,7 @@ public static class ShopRuntime
         var adapter = host.AddComponent<ShopSceneAdapter>();
         // Each completed gameplay scene load (including Retry) is a fresh run.
         bool gameplay = SelectedStage != null && scene.name == SelectedStage.SceneName;
+        if (gameplay) _pendingCompletionImage = null;
         Progress?.BeginRun(gameplay ? SelectedStage : null);
         adapter.Bind(gameplay ? Object.FindAnyObjectByType<WinLoseChecker>() : null);
     }

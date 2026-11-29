@@ -17,6 +17,7 @@ public sealed class ShopProgress
     public bool IsDirty => _revision != _savedRevision;
     public event Action OnChanged;
     public event Action<string> OnSaveError;
+    public event Action<SelectedStage, bool> OnRunCommitted;
 
     private ShopProgress(IShopSaveStore store, ShopSaveData data)
     {
@@ -103,6 +104,8 @@ public sealed class ShopProgress
             _savedRevision = _revision;
             _runFinished = true;
             _pendingOutcome = null;
+            // Publish only after the full wallet/completion snapshot is durable.
+            OnRunCommitted?.Invoke(_runStage, won);
             OnChanged?.Invoke();
             return true;
         }

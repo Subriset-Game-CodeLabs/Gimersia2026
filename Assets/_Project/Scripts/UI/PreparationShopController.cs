@@ -19,6 +19,8 @@ public sealed class PreparationShopController : MonoBehaviour
     [SerializeField] private Button _backButton;
     [SerializeField] private Button _startButton;
     [SerializeField] private Button _buyButton;
+    [Tooltip("Optional unless the selected level configures a shop guide. Keep its host outside the hidden guide panel.")]
+    [SerializeField] private ShopGuideBoard _guideBoard;
     [SerializeField] private TMP_Text _coins;
     [SerializeField] private TMP_Text _detailTitle;
     [SerializeField] private Image _detailIcon;
@@ -36,6 +38,11 @@ public sealed class PreparationShopController : MonoBehaviour
     private Tween _ownedPunch;
     private int _selected;
     private bool _ready;
+    private bool _guideBlocked;
+    private bool _guideSetupFailed;
+    private int _guideReleaseAfterFrame = -1;
+
+    private bool GuideBlocksShop => _guideBlocked || _guideReleaseAfterFrame >= 0;
 
     private void Awake()
     {
@@ -43,6 +50,7 @@ public sealed class PreparationShopController : MonoBehaviour
             _focusNavigator = gameObject.AddComponent<UIFocusOnNavigate>();
 
         _ready = ValidateControls(out string error) && ShopRuntime.TryInitialize(_config, out error);
+        _guideBlocked = ShopRuntime.SelectedStage?.FlowSettings?.ShopGuide != null;
         if (!_ready) { ShowError(error); return; }
         _progress = ShopRuntime.Progress;
 
@@ -59,18 +67,30 @@ public sealed class PreparationShopController : MonoBehaviour
         if (_progress != null) _progress.OnChanged += Refresh;
         SceneFlow.OnLoadingChanged += Refresh;
         Refresh();
+        if (_focusNavigator != null) RestoreShopFocus();
     }
 
     private void Start()
     {
         Time.timeScale = 1f;
         AudioManager.Instance.PlayMenuMusic();
+        ShowConfiguredGuide();
         Refresh();
-        _focusNavigator.SetDefaultTarget(_startButton, clearCurrentSelection: true);
+        RestoreShopFocus();
     }
 
     private void Update()
     {
+        if (_guideReleaseAfterFrame >= 0 && ShopGuideBoard.IsInputHeld())
+            _guideReleaseAfterFrame = Time.frameCount;
+        if (_guideReleaseAfterFrame >= 0 && Time.frameCount > _guideReleaseAfterFrame + 1
+            && !ShopGuideBoard.IsInputHeld())
+        {
+            _guideReleaseAfterFrame = -1;
+            _guideBlocked = false;
+            Refresh();
+            RestoreShopFocus();
+        }
         Keyboard kb = Keyboard.current;
         if (kb != null && kb.escapeKey.wasPressedThisFrame)
             Back();
@@ -89,6 +109,45 @@ public sealed class PreparationShopController : MonoBehaviour
 
     private void OnDestroy() => KillFeedbackTweens();
 
+    private void ShowConfiguredGuide()
+    {
+        ShopGuideDefinition guide = ShopRuntime.SelectedStage?.FlowSettings?.ShopGuide;
+        if (guide == null) return;
+        _guideBlocked = true;
+        _focusNavigator.SetDefaultTarget(null, clearCurrentSelection: true);
+        Refresh();
+        if (_guideBoard != null && !GuideContainsShopControls()
+            && _guideBoard.TryShow(guide, OnGuideClosed)) return;
+
+        _guideSetupFailed = true;
+        ShowError("The configured shop guide could not open. Shop actions are blocked. Use Back to return to level selection and fix the guide setup.");
+    }
+
+    private bool GuideContainsShopControls()
+    {
+        if (_guideBoard.Contains(transform)
+            || _guideBoard.Contains(_backButton != null ? _backButton.transform : null)
+            || _guideBoard.Contains(_startButton != null ? _startButton.transform : null)
+            || _guideBoard.Contains(_buyButton != null ? _buyButton.transform : null)) return true;
+        if (_cards != null)
+            foreach (ShopItemCardUI card in _cards)
+                if (card != null && _guideBoard.Contains(card.transform)) return true;
+        return false;
+    }
+
+    private void OnGuideClosed()
+    {
+        // Keep every control disabled through the release frame, including interrupted entrances.
+        _guideReleaseAfterFrame = Time.frameCount;
+        if (isActiveAndEnabled) Refresh();
+    }
+
+    private void RestoreShopFocus()
+    {
+        _focusNavigator.SetDefaultTarget(_guideSetupFailed ? _backButton
+            : GuideBlocksShop ? null : _startButton, clearCurrentSelection: true);
+    }
+
     private void BindButtonHover(Button button)
     {
         if (button == null) return;
@@ -98,7 +157,7 @@ public sealed class PreparationShopController : MonoBehaviour
         var entry = new EventTrigger.Entry { eventID = EventTriggerType.PointerEnter };
         entry.callback.AddListener(_ =>
         {
-            if (button.interactable)
+            if (!GuideBlocksShop && button.interactable)
                 AudioManager.Instance.PlayUiHover();
         });
         trigger.triggers.Add(entry);
@@ -132,7 +191,7 @@ public sealed class PreparationShopController : MonoBehaviour
 
     private void Select(int index)
     {
-        if (!_ready || SceneFlow.IsLoading) return;
+        if (!_ready || GuideBlocksShop || SceneFlow.IsLoading) return;
         if (_selected != index)
             AudioManager.Instance.PlayUiLevelNodeSelect();
         _selected = index;
@@ -142,7 +201,7 @@ public sealed class PreparationShopController : MonoBehaviour
 
     private void Buy()
     {
-        if (!_ready || SceneFlow.IsLoading) return;
+        if (!_ready || GuideBlocksShop || SceneFlow.IsLoading) return;
         PreparationShopConfig.Entry entry = _config.Entries[_selected];
         if (!_progress.TryBuy(entry.Item.Id, entry.Price, out string error))
         {
@@ -161,14 +220,14 @@ public sealed class PreparationShopController : MonoBehaviour
 
     private void Back()
     {
-        if (SceneFlow.IsLoading) return;
+        if (SceneFlow.IsLoading || (GuideBlocksShop && !_guideSetupFailed)) return;
         AudioManager.Instance.PlayUiClick();
         SceneFlow.LoadLevelSelection();
     }
 
     private void StartLevel()
     {
-        if (!_ready || SceneFlow.IsLoading) return;
+        if (!_ready || GuideBlocksShop || SceneFlow.IsLoading) return;
         SelectedStage stage = ShopRuntime.SelectedStage;
         if (stage == null)
         {
@@ -188,8 +247,8 @@ public sealed class PreparationShopController : MonoBehaviour
 
     private void Refresh()
     {
-        bool available = _ready && !SceneFlow.IsLoading;
-        SetButtonInteractable(_backButton, !SceneFlow.IsLoading);
+        bool available = _ready && !GuideBlocksShop && !SceneFlow.IsLoading;
+        SetButtonInteractable(_backButton, !SceneFlow.IsLoading && (!GuideBlocksShop || _guideSetupFailed));
         SetButtonInteractable(_startButton, available && ShopRuntime.SelectedStage != null);
         SetButtonInteractable(_buyButton, false);
         if (!_ready) return;
