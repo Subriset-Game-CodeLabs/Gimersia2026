@@ -27,7 +27,6 @@ public class TreeElementTurret : MonoBehaviour
     [SerializeField, Min(0.1f)] private float _fireInterval = 1.6f;
     [SerializeField, Min(1f)] private float _defenseRange = 7.5f;
     [SerializeField, Min(0.1f)] private float _projectileScale = 1f;
-    [SerializeField, Min(0.5f)] private float _underAttackMemoryDuration = 3.5f;
 
     [Header("Tembakan Balasan 1x Saat Penurunan Fase")]
     [SerializeField] private bool _enableDowngradeShot = true;
@@ -55,13 +54,9 @@ public class TreeElementTurret : MonoBehaviour
     [SerializeField] private GameObject _downgradeShootVfxPrefab;
 
     private TreeNode _treeNode;
-    private EnemyController _currentAttacker;
-    private float _lastDamagedTime = -999f;
+    private EnemyController _currentTarget;
     private float _fireCooldown;
-    private bool _isCombatActive;
     private bool _subscribed;
-
-    private readonly Collider[] _overlapBuffer = new Collider[24];
 
     private void Awake()
     {
@@ -122,32 +117,22 @@ public class TreeElementTurret : MonoBehaviour
 
     private void HandleTreeDamagedByEnemy(EnemyController attacker, float amount)
     {
-        if (attacker != null && attacker.IsAlive)
-        {
-            _currentAttacker = attacker;
-        }
-
         if (_treeNode == null || _treeNode.Data == null || !_treeNode.Data.HasElement) return;
-        if (_currentAttacker == null || !_currentAttacker.IsAlive) return;
 
-        _lastDamagedTime = Time.time;
-        _isCombatActive = true;
+        // Prioritize the enemy currently attacking this tree if it is within defense range.
+        if (attacker != null && attacker.IsTargetableBySpirit && IsInDefenseRange(attacker))
+        {
+            _currentTarget = attacker;
+        }
     }
 
     private void HandleTreeDamaged(float amount, Vector3 hitDirection)
     {
         if (_treeNode == null || _treeNode.Data == null || !_treeNode.Data.HasElement) return;
 
-        _lastDamagedTime = Time.time;
-
-        if (_currentAttacker == null || !_currentAttacker.IsAlive || !IsInDefenseRange(_currentAttacker))
+        if (_currentTarget == null || !_currentTarget.IsAlive || !IsInDefenseRange(_currentTarget))
         {
-            _currentAttacker = FindAttackingEnemy(hitDirection);
-        }
-
-        if (_currentAttacker != null)
-        {
-            _isCombatActive = true;
+            _currentTarget = FindNearestEnemyInRange(hitDirection);
         }
     }
 
@@ -161,9 +146,9 @@ public class TreeElementTurret : MonoBehaviour
 
         EnemyController target = (attacker != null && attacker.IsAlive)
             ? attacker
-            : (_currentAttacker != null && _currentAttacker.IsAlive && IsInDefenseRange(_currentAttacker))
-                ? _currentAttacker
-                : FindAttackingEnemy(hitDirection);
+            : (_currentTarget != null && _currentTarget.IsAlive && IsInDefenseRange(_currentTarget))
+                ? _currentTarget
+                : FindNearestEnemyInRange(hitDirection);
 
         if (target == null || !target.IsAlive) return;
 
@@ -234,10 +219,8 @@ public class TreeElementTurret : MonoBehaviour
 
     private void Update()
     {
-        // A ready volley must not fire just because its cooldown was already zero.
         if (PhaseManager.Instance != null && !PhaseManager.Instance.SimulationAllowed) return;
         if (Time.timeScale <= 0f) return;
-        if (!_isCombatActive) return;
 
         if (_treeNode == null || _treeNode.Data == null || !_treeNode.IsTargetable || !_treeNode.Data.HasElement)
         {
@@ -245,27 +228,20 @@ public class TreeElementTurret : MonoBehaviour
             return;
         }
 
-        bool stillUnderAttack = (Time.time - _lastDamagedTime) <= _underAttackMemoryDuration;
-        if (!stillUnderAttack)
-        {
-            ClearCombatState();
-            return;
-        }
+        _fireCooldown = Mathf.Max(0f, _fireCooldown - Time.deltaTime);
 
-        if (_currentAttacker == null || !_currentAttacker.IsAlive || !IsInDefenseRange(_currentAttacker))
+        if (_currentTarget == null || !_currentTarget.IsTargetableBySpirit || !IsInDefenseRange(_currentTarget))
         {
-            _currentAttacker = FindAttackingEnemy(Vector3.zero);
-            if (_currentAttacker == null)
+            _currentTarget = FindNearestEnemyInRange(Vector3.zero);
+            if (_currentTarget == null)
             {
-                ClearCombatState();
                 return;
             }
         }
 
-        _fireCooldown -= Time.deltaTime;
         if (_fireCooldown > 0f) return;
 
-        FireVolleyAt(_currentAttacker);
+        FireVolleyAt(_currentTarget);
     }
 
     private void FireVolleyAt(EnemyController target)
@@ -378,7 +354,7 @@ public class TreeElementTurret : MonoBehaviour
         return delta.sqrMagnitude <= _defenseRange * _defenseRange;
     }
 
-    private EnemyController FindAttackingEnemy(Vector3 hitDirection)
+    private EnemyController FindNearestEnemyInRange(Vector3 hitDirection)
     {
         Vector3 expectedAttackerDir = new Vector3(-hitDirection.x, 0f, -hitDirection.z);
         bool hasDirectionHint = expectedAttackerDir.sqrMagnitude > 0.01f;
@@ -387,14 +363,11 @@ public class TreeElementTurret : MonoBehaviour
         EnemyController bestMatch = null;
         float bestScore = float.MinValue;
 
-        int count = Physics.OverlapSphereNonAlloc(transform.position, _defenseRange, _overlapBuffer);
-        for (int i = 0; i < count; i++)
+        var activeEnemies = EnemyController.ActiveEnemies;
+        for (int i = 0; i < activeEnemies.Count; i++)
         {
-            Collider col = _overlapBuffer[i];
-            if (col == null) continue;
-
-            EnemyController enemy = col.GetComponentInParent<EnemyController>();
-            if (enemy == null || !enemy.IsAlive) continue;
+            EnemyController enemy = activeEnemies[i];
+            if (enemy == null || !enemy.IsTargetableBySpirit) continue;
 
             Vector3 toEnemy = enemy.transform.position - transform.position;
             toEnemy.y = 0f;
@@ -420,8 +393,13 @@ public class TreeElementTurret : MonoBehaviour
 
     private void ClearCombatState()
     {
-        _isCombatActive = false;
-        _currentAttacker = null;
+        _currentTarget = null;
         _fireCooldown = 0f;
+    }
+
+    private void OnDrawGizmosSelected()
+    {
+        Gizmos.color = new Color(0.2f, 0.85f, 1f, 0.75f);
+        Gizmos.DrawWireSphere(transform.position, _defenseRange);
     }
 }

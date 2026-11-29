@@ -156,6 +156,9 @@ public class IslandSpawner : MonoBehaviour
 
         SetPreparedTilesRendererEnabled(false);
 
+        // NavMesh has sampled visible tiles; hide them before the loading screen reveals the intro.
+        while (SceneFlow.IsGameplayLoading) yield return null;
+
         if (_openingDirector == null)
         {
 #if UNITY_2022_2_OR_NEWER

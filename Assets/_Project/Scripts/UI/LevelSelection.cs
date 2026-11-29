@@ -35,6 +35,7 @@ public class LevelSelection : MonoBehaviour
     [SerializeField] private Button _startButton;
     [Tooltip("Use the same config as PreparationShop. Required to initialize saves before a shop-skipping level.")]
     [SerializeField] private PreparationShopConfig _preparationShopConfig;
+    [SerializeField] private LoadingScreen _loadingScreenPrefab;
 
     [Header("Left Info Board")]
     [SerializeField] private TMP_Text _levelBannerText;
@@ -299,6 +300,7 @@ public class LevelSelection : MonoBehaviour
         { Debug.LogError(error, this); return; }
 
         AudioManager.Instance.PlayUiClick();
-        SceneFlow.Load(skipShop ? entry.SceneName : SceneFlow.PreparationShopScene);
+        if (skipShop) SceneFlow.LoadGameplay(entry.SceneName, _loadingScreenPrefab);
+        else SceneFlow.Load(SceneFlow.PreparationShopScene);
     }
 }
