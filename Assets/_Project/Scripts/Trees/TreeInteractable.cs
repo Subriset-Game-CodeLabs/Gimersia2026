@@ -56,13 +56,15 @@ public class TreeInteractable : MonoBehaviour, IInteractable
 
     public Vector3 InteractionPoint => _node.InteractionPoint;
 
-    public bool CanInteract =>
+    public bool CanInteract => CanAcceptNewCommand && !_awaitingNewCommand;
+
+    // Preview a fresh click without clearing the current stage's command latch.
+    public bool CanAcceptNewCommand =>
         _node != null &&
         _node.Data != null &&
         _node.IsTargetable &&
         _workers != null &&
-        !_node.Data.IsFullyGrown &&
-        !_awaitingNewCommand;
+        !_node.Data.IsFullyGrown;
 
     public bool CanGrowInstantly =>
         isActiveAndEnabled &&

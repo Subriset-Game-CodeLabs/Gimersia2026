@@ -13,6 +13,7 @@ public class TreeRegistry : MonoBehaviour
     public ElementSettings Settings => _elementSettings;
 
     public event Action<TreeNode> OnTreeDied;
+    public event Action<TreeNode> OnTreeDeathStarted;
     public event Action OnCountChanged;
     public event Action OnPowerChanged;
     private PhaseManager _phases;
@@ -81,6 +82,7 @@ public class TreeRegistry : MonoBehaviour
         tree.OnAvailabilityChanged += HandleAvailabilityChanged;
         tree.Data.OnElementChanged += HandlePowerChanged;
         tree.Data.OnDied += () => OnTreeDied?.Invoke(tree);
+        tree.Data.OnDeathStarted += () => OnTreeDeathStarted?.Invoke(tree);
     }
 
     // Survival/results count grown trees, not untouched growable Initial nodes.

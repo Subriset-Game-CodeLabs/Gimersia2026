@@ -8,6 +8,7 @@ public class PhaseManager : MonoBehaviour
     [SerializeField] private PhaseSettings _settings;
     [SerializeField] private NightRewardController _rewards;
     [SerializeField] private WinLoseChecker _results;
+    [SerializeField] private DayTransitionUI _dayTransition;
     public NightRewardController Rewards => _rewards;
     public StageBuffState Buffs => _rewards != null ? _rewards.State : null;
     public event Action<int> OnRewardStart;
@@ -21,7 +22,22 @@ public class PhaseManager : MonoBehaviour
     // Item UI checks the phase without rejecting the input lock it owns itself.
     public bool GameplayPhaseAllowsInput => !IslandSpawner.IsIntroInProgress
         && (CurrentPhase == PhaseType.Day || CurrentPhase == PhaseType.Night)
-        && Time.frameCount > _inputBlockedFrame && (_results == null || _results.Result == RunResult.Playing);
+        && Time.frameCount > _inputBlockedFrame && (_results == null || _results.IsPlaying);
+    internal bool SimulationAllowed => _results == null || _results.AllowsSimulation;
+    internal bool IsRunPlaying => _results == null || _results.IsPlaying;
+
+    internal void BeginFinalEnemyDeath()
+    {
+        if (CurrentPhase == PhaseType.Night && CurrentDay >= TotalDays && _results != null)
+            _results.BeginFinalEnemyDeath();
+    }
+
+    internal void CompleteEnemyWave()
+    {
+        // Only the spawner can attest that scheduling AND every corpse have completed.
+        if (_results != null && _results.IsFinishing) _results.CompleteFinalWave();
+        else CompleteNight();
+    }
 
     // The int is the day or night number (1 to TotalDays).
     public event Action<int> OnDayStart;
@@ -50,12 +66,33 @@ public class PhaseManager : MonoBehaviour
         if (Instance == this) Instance = null;
     }
 
+    private void OnEnable()
+    {
+        if (!_started || (CurrentPhase != PhaseType.RewardSelection && CurrentPhase != PhaseType.DayTransition)
+            || _results == null || !_results.IsPlaying) return;
+        _preRewardTimeScale = Time.timeScale;
+        _rewardPaused = true;
+        Time.timeScale = 0f;
+        if (CurrentPhase == PhaseType.DayTransition) ResumeDayTransition();
+        else if (_rewards != null) _rewards.BeginSelection();
+    }
+
+    private void OnDisable()
+    {
+        if (_dayTransition != null) _dayTransition.Cancel();
+        // A disabled phase host must not leave an invisible simulation pause behind.
+        if (_rewardPaused && _results != null && _results.IsPlaying)
+            Time.timeScale = _preRewardTimeScale;
+        _rewardPaused = false;
+    }
+
     private void Start()
     {
         if (_results == null) _results = FindAnyObjectByType<WinLoseChecker>();
         if (_results != null) _results.OnResult += HandleResult;
         else Debug.LogError("PhaseManager requires a WinLoseChecker for reward/result priority.", this);
         if (_rewards == null) Debug.LogError("Assign NightRewardController to PhaseManager.Rewards; non-final nights will block until configured.", this);
+        if (_dayTransition == null) Debug.LogError("Assign DayTransitionUI to PhaseManager. Reward confirmation will wait for this setup; announcements are not skipped.", this);
     }
 
     private void HandleResult(RunResult result)
@@ -65,6 +102,7 @@ public class PhaseManager : MonoBehaviour
 
     private void Update()
     {
+        if (!IsRunPlaying) return;
         // Tahan permulaan Day 1 hingga seluruh rangkaian intro pulau & Spirit selesai
         if (IslandSpawner.IsIntroInProgress) return;
 
@@ -92,6 +130,7 @@ public class PhaseManager : MonoBehaviour
     public void CompleteNight()
     {
         if (CurrentPhase != PhaseType.Night) return;
+        if (_results != null && _results.IsFinishing) return;
         if (_results == null || _results.Result != RunResult.Playing) return;
         if (TreeRegistry.Instance != null && TreeRegistry.Instance.AliveCount == 0)
         {
@@ -101,21 +140,48 @@ public class PhaseManager : MonoBehaviour
         AdvancePhase();
     }
 
-    public bool CanCompleteReward(NightRewardController owner) => owner != null && owner == _rewards
-        && CurrentPhase == PhaseType.RewardSelection && _results != null && _results.Result == RunResult.Playing;
+    private bool IsRewardOwner(NightRewardController owner) => isActiveAndEnabled && owner != null && owner == _rewards
+        && CurrentPhase == PhaseType.RewardSelection && _results != null && _results.IsPlaying;
+
+    public bool CanCompleteReward(NightRewardController owner) => IsRewardOwner(owner) && ValidateDayTransition();
+
+    private bool ValidateDayTransition()
+    {
+        if (_dayTransition != null && _dayTransition.IsConfiguredFor(this)) return true;
+        Debug.LogError("Configure and enable DayTransitionUI (separate panel, CanvasGroup, label and two numbers, valid timings), then retry confirmation or ResumeDayTransition. The announcement is not skipped.", this);
+        return false;
+    }
 
     public bool CompleteReward(NightRewardController owner)
     {
-        if (!CanCompleteReward(owner)) return false;
+        if (!IsRewardOwner(owner)) return false;
+        // Accepted handoff, not synchronous day start. Reward listeners have already hidden the cards.
+        CurrentPhase = PhaseType.DayTransition;
+        ResumeDayTransition();
+        return true;
+    }
+
+    [ContextMenu("Resume Day Transition After Setup")]
+    public void ResumeDayTransition()
+    {
+        if (!isActiveAndEnabled || CurrentPhase != PhaseType.DayTransition || _results == null
+            || !_results.IsPlaying || !ValidateDayTransition()) return;
+        _dayTransition.Play(this, CurrentDay, CurrentDay + 1, CompleteDayTransition);
+    }
+
+    private void CompleteDayTransition()
+    {
+        if (!isActiveAndEnabled || CurrentPhase != PhaseType.DayTransition || _results == null
+            || !_results.IsPlaying) return;
         _inputBlockedFrame = Time.frameCount;
         if (_rewardPaused) Time.timeScale = _preRewardTimeScale;
         _rewardPaused = false;
         BeginDay(CurrentDay + 1);
-        return true;
     }
 
     private void AdvancePhase()
     {
+        if (!IsRunPlaying) return;
         if (CurrentPhase == PhaseType.Day)
         {
             BeginNight();
@@ -127,7 +193,7 @@ public class PhaseManager : MonoBehaviour
         else
         {
             OnBeforeRewardStart?.Invoke();
-            if (CurrentPhase != PhaseType.Night || _results == null || _results.Result != RunResult.Playing) return;
+            if (!isActiveAndEnabled || CurrentPhase != PhaseType.Night || _results == null || !_results.IsPlaying) return;
             CurrentPhase = PhaseType.RewardSelection;
             TimeRemaining = PhaseDuration = 0f;
             _inputBlockedFrame = Time.frameCount;
@@ -136,10 +202,9 @@ public class PhaseManager : MonoBehaviour
             Time.timeScale = 0f;
 
             AudioManager.Instance.PlayNightCleared();
-            AudioManager.Instance.PlayDayMusic();
 
             OnRewardStart?.Invoke(CurrentDay);
-            if (CurrentPhase != PhaseType.RewardSelection) return;
+            if (!isActiveAndEnabled || CurrentPhase != PhaseType.RewardSelection) return;
             if (_rewards != null) _rewards.BeginSelection();
             else Debug.LogError("Night cleared but Rewards is missing. Assign NightRewardController; no reward is skipped.", this);
         }
@@ -181,6 +246,7 @@ public class PhaseManager : MonoBehaviour
         if (_started && CurrentPhase == PhaseType.Finished) return;
         _started = true;
         CurrentPhase = PhaseType.Finished;
+        if (_dayTransition != null) _dayTransition.Cancel();
         _rewardPaused = false;
         TimeRemaining = 0f;
         OnRunFinished?.Invoke();

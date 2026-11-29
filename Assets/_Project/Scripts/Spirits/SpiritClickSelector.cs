@@ -16,6 +16,78 @@ public class SpiritClickSelector : MonoBehaviour
     private bool _clickPending;
     private Vector2 _pendingScreenPosition;
 
+    public enum PointerContext { Normal, Pointing, Attack }
+
+    private Collider _pointerCollider;
+    private SpiritView _pointerSpirit;
+    private EnemyController _pointerEnemy;
+    private TreeNode _pointerTree;
+    private TreeNode _cachedWorkTree;
+    private TreeInteractable _pointerGrowth;
+    private TreeHealInteractable _pointerHeal;
+    private BlockView _pointerBlock;
+    private GridInteractable _pointerCleaning;
+    private IslandTile _pointerTile;
+
+    private void CachePointerHit(Collider collider)
+    {
+        if (_pointerCollider != collider)
+        {
+            _pointerCollider = collider;
+            _cachedWorkTree = null;
+            _pointerGrowth = null;
+            _pointerHeal = null;
+            _pointerSpirit = collider.GetComponentInParent<SpiritView>();
+            _pointerEnemy = collider.GetComponentInParent<EnemyController>();
+            _pointerTree = collider.GetComponentInParent<TreeNode>();
+            _pointerBlock = _island != null ? _island.GetViewFromCollider(collider) : null;
+            _pointerCleaning = _pointerBlock != null ? _pointerBlock.GetComponent<GridInteractable>() : null;
+            _pointerTile = _island != null ? _island.GetTileFromCollider(collider) : null;
+        }
+        TreeNode tree = _pointerTree;
+        if (tree == null && _pointerTile != null && _pointerTile.IsSelectable) tree = _pointerTile.Tree;
+        if (_cachedWorkTree != tree)
+        {
+            _cachedWorkTree = tree;
+            _pointerGrowth = tree != null ? tree.GetComponent<TreeInteractable>() : null;
+            _pointerHeal = tree != null ? tree.GetComponent<TreeHealInteractable>() : null;
+        }
+    }
+
+    // Cursor feedback and commands use the same nearest-hit query, including blockers.
+    private bool TryGetPointerHit(Vector2 screenPosition, out RaycastHit hit)
+    {
+        hit = default;
+        return _camera != null && Physics.Raycast(_camera.ScreenPointToRay(screenPosition), out hit,
+            _maxDistance, _clickLayers & Physics.DefaultRaycastLayers, QueryTriggerInteraction.Collide);
+    }
+
+    public PointerContext GetPointerContext(Vector2 screenPosition)
+    {
+        if (!isActiveAndEnabled || (PhaseManager.Instance != null && !PhaseManager.Instance.GameplayInputAllowed)
+            || !TryGetPointerHit(screenPosition, out RaycastHit hit)) return PointerContext.Normal;
+        CachePointerHit(hit.collider);
+        if (_pointerSpirit != null)
+            return _selection != null && _pointerSpirit.isActiveAndEnabled ? PointerContext.Pointing : PointerContext.Normal;
+        bool canCommand = _selection != null && _selection.Selected.Count > 0 && _commander != null && _island != null;
+        if (_pointerEnemy != null)
+            return canCommand && _pointerEnemy.isActiveAndEnabled && _commander.CanAttackEnemy(_pointerEnemy)
+                && _island.TryGetBounds(out _) ? PointerContext.Attack : PointerContext.Normal;
+        if (_pointerBlock != null && _pointerBlock.Data != null && _pointerBlock.Data.State == GridState.Corrupted)
+            return canCommand && _pointerCleaning != null && _pointerCleaning.isActiveAndEnabled && _pointerCleaning.CanInteract
+                ? PointerContext.Pointing : PointerContext.Normal;
+        if (_cachedWorkTree != null && _cachedWorkTree.IsTargetable)
+        {
+            if (_cachedWorkTree.Data.IsFullyGrown)
+                return _treeElementMenu != null && _treeElementMenu.isActiveAndEnabled ? PointerContext.Pointing : PointerContext.Normal;
+            bool usable = _cachedWorkTree.Data.NeedsHealing
+                ? _pointerHeal != null && _pointerHeal.isActiveAndEnabled && _pointerHeal.CanInteract
+                : _pointerGrowth != null && _pointerGrowth.isActiveAndEnabled && _pointerGrowth.CanAcceptNewCommand;
+            return canCommand && usable ? PointerContext.Pointing : PointerContext.Normal;
+        }
+        return canCommand && _pointerTile != null && _pointerTile.CanMoveTo ? PointerContext.Pointing : PointerContext.Normal;
+    }
+
     private void Awake()
     {
         _camera = Camera.main;
@@ -67,13 +139,11 @@ public class SpiritClickSelector : MonoBehaviour
         if (_camera == null) return;
 
         if (_treeElementMenu != null) _treeElementMenu.Close();
-        Ray ray = _camera.ScreenPointToRay(screenPosition);
-
-        if (!Physics.Raycast(ray, out RaycastHit hit, _maxDistance,
-            _clickLayers & Physics.DefaultRaycastLayers, QueryTriggerInteraction.Collide)) return;
+        if (!TryGetPointerHit(screenPosition, out RaycastHit hit)) return;
+        CachePointerHit(hit.collider);
 
         // 1. Klik Spirit:
-        SpiritView spirit = hit.collider.GetComponentInParent<SpiritView>();
+        SpiritView spirit = _pointerSpirit;
         if (spirit != null)
         {
             bool isLeftShiftHeld = Keyboard.current != null && Keyboard.current.leftShiftKey.isPressed;
@@ -87,7 +157,7 @@ public class SpiritClickSelector : MonoBehaviour
         bool hasSelectedSpirit = _selection != null && _selection.Selected.Count > 0;
 
         // 2. Klik Musuh -> Dapat diklik di mana saja (termasuk di ujung laut); Spirit akan menuju tepi pulau
-        EnemyController enemy = hit.collider.GetComponentInParent<EnemyController>();
+        EnemyController enemy = _pointerEnemy;
         if (enemy != null)
         {
             if (hasSelectedSpirit && _commander.CanAttackEnemy(enemy) && _island.TryGetBounds(out Bounds islandBounds))
@@ -96,12 +166,12 @@ public class SpiritClickSelector : MonoBehaviour
         }
 
         // 3. Klik Blok Kotor (Corrupted) -> Butuh Spirit terpilih
-        BlockView block = _island.GetViewFromCollider(hit.collider);
+        BlockView block = _pointerBlock;
         if (block != null && block.Data.State == GridState.Corrupted)
         {
             if (!hasSelectedSpirit) return;
 
-            GridInteractable cleaning = block.GetComponent<GridInteractable>();
+            GridInteractable cleaning = _pointerCleaning;
             if (cleaning != null && cleaning.CanInteract)
             {
                 block.TriggerClickFeedback(_selection.Selected);
@@ -111,9 +181,8 @@ public class SpiritClickSelector : MonoBehaviour
         }
 
         // 4. Klik Petak Bersih / Pohon
-        IslandTile tile = _island.GetTileFromCollider(hit.collider);
-        TreeNode tree = hit.collider.GetComponentInParent<TreeNode>();
-        if (tree == null && tile != null && tile.IsSelectable) tree = tile.Tree;
+        IslandTile tile = _pointerTile;
+        TreeNode tree = _cachedWorkTree;
         if (tree != null && tree.IsTargetable)
         {
             if (tree.Data.IsFullyGrown)
@@ -129,13 +198,13 @@ public class SpiritClickSelector : MonoBehaviour
 
             if (tree.Data.NeedsHealing)
             {
-                TreeHealInteractable healWork = tree.GetComponent<TreeHealInteractable>();
+                TreeHealInteractable healWork = _pointerHeal;
                 if (healWork != null && healWork.CanInteract)
                     _commander.InteractSelected(healWork);
             }
             else
             {
-                TreeInteractable growthWork = tree.GetComponent<TreeInteractable>();
+                TreeInteractable growthWork = _pointerGrowth;
                 if (growthWork != null)
                 {
                     growthWork.PrepareForNewCommand();

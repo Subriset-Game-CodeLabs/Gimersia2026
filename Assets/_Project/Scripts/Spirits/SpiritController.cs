@@ -583,6 +583,12 @@ public class SpiritController : MonoBehaviour
 
     private void Update()
     {
+        if (PhaseManager.Instance != null && !PhaseManager.Instance.SimulationAllowed)
+        {
+            StopNavigation();
+            ClearPendingShot();
+            return;
+        }
         RefreshMovementSpeed();
         if (State == SpiritState.Idle && !_itemStatus.IsActive) enabled = false;
         if (Time.timeScale <= 0f) return;
@@ -1027,6 +1033,7 @@ public class SpiritController : MonoBehaviour
 
     public void TriggerAnimationProjectileRelease()
     {
+        if (PhaseManager.Instance != null && !PhaseManager.Instance.SimulationAllowed) return;
         if (Time.timeScale <= 0f) return;
         if (!_hasPendingShot) return;
 

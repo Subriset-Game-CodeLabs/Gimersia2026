@@ -69,7 +69,7 @@ public class PhaseHud : MonoBehaviour
         {
             if (_phases.CurrentPhase == PhaseType.Day) HandleDayStart(_phases.CurrentDay);
             else if (_phases.CurrentPhase == PhaseType.Night) HandleNightStart(_phases.CurrentDay);
-            else if (_phases.CurrentPhase == PhaseType.RewardSelection) HandleRewardStart(_phases.CurrentDay);
+            else if (_phases.CurrentPhase == PhaseType.RewardSelection || _phases.CurrentPhase == PhaseType.DayTransition) HandleRewardStart(_phases.CurrentDay);
             else HandleRunFinished();
         }
         else
@@ -146,7 +146,7 @@ public class PhaseHud : MonoBehaviour
             float targetAngle = Mathf.Lerp(DuskAngle, NextDawnAngle + 6f, nightProgress);
             AdvanceHandClockwiseToward(targetAngle, Time.deltaTime, 120f);
         }
-        else if (_phases.CurrentPhase == PhaseType.RewardSelection)
+        else if (_phases.CurrentPhase == PhaseType.RewardSelection || _phases.CurrentPhase == PhaseType.DayTransition)
         {
             // Gently finish sweeping to the Dawn horizon while the player picks a blessing card.
             AdvanceHandClockwiseToward(NextDawnAngle, Time.unscaledDeltaTime, 160f);

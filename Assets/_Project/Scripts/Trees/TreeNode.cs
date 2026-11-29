@@ -85,6 +85,7 @@ public class TreeNode : MonoBehaviour
     private Quaternion _initialUiWorldRotation = Quaternion.identity;
     private Vector3 _baseLocalScale = Vector3.one;
     private Coroutine _revealPopCoroutine;
+    private bool _deathFeedbackPending;
 
     public TreeData Data { get; private set; }
     public event Action<TreeNode> OnAvailabilityChanged;
@@ -147,6 +148,8 @@ public class TreeNode : MonoBehaviour
         ApplyRandomGridRotation();
 
         Data = new TreeData(definition);
+        _deathFeedbackPending = false;
+        Data.OnDeathStarted += HandleDeathStarted;
         Data.OnStageChanged += Refresh;
         Data.OnElementChanged += Refresh;
         Data.OnStageUpgraded += HandleStageUpgraded;
@@ -224,6 +227,7 @@ public class TreeNode : MonoBehaviour
         if (Data == null) return;
 
         Data.ClearItemStatus();
+        Data.OnDeathStarted -= HandleDeathStarted;
         Data.OnStageChanged -= Refresh;
         Data.OnElementChanged -= Refresh;
         Data.OnStageUpgraded -= HandleStageUpgraded;
@@ -370,6 +374,13 @@ public class TreeNode : MonoBehaviour
     private void Refresh()
     {
         if (Data == null) return;
+        // The lethal downgrade still needs its outgoing model/position for feedback.
+        // Hide it after that notification, not before the stage-down VFX can spawn.
+        if (!Data.IsAlive && _deathFeedbackPending)
+        {
+            OnAvailabilityChanged?.Invoke(this);
+            return;
+        }
 
         GameObject targetVisual = ResolveActiveVisual();
 
@@ -521,7 +532,11 @@ public class TreeNode : MonoBehaviour
             _visualFeedback.PlayStageDownTransition();
 
         AudioManager.Instance.PlayTreeStageDown(transform.position);
+        _deathFeedbackPending = false;
+        if (Data != null && !Data.IsAlive) gameObject.SetActive(false);
     }
+
+    private void HandleDeathStarted() => _deathFeedbackPending = true;
 
     private void HandleDamaged(float amount, Vector3 hitDirection)
     {

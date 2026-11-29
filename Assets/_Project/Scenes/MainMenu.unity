@@ -633,6 +633,7 @@ MonoBehaviour:
   _hoverSprite: {fileID: 21300000, guid: e73b6453e90d199458ea4c7787254672, type: 3}
   _pressedSprite: {fileID: 21300000, guid: 0a0ac560d4cbd8b46ad812d00a040db3, type: 3}
   _disabledSprite: {fileID: 0}
+  _hoverContentOffset: {x: 0, y: 0}
   _pressedContentOffset: {x: 0, y: -4}
   _disabledTint: {r: 0.7, g: 0.7, b: 0.7, a: 0.85}
 --- !u!114 &347781269
@@ -827,7 +828,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &383640706
 RectTransform:
   m_ObjectHideFlags: 0
@@ -1491,6 +1492,7 @@ GameObject:
   - component: {fileID: 604853476}
   - component: {fileID: 604853475}
   - component: {fileID: 604853474}
+  - component: {fileID: 604853477}
   m_Layer: 0
   m_Name: Main Camera
   m_TagString: MainCamera
@@ -1572,6 +1574,50 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &604853477
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 604853473}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a79441f348de89743a2939f4d699eac1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.RenderPipelines.Universal.Runtime::UnityEngine.Rendering.Universal.UniversalAdditionalCameraData
+  m_RenderShadows: 1
+  m_RequiresDepthTextureOption: 2
+  m_RequiresOpaqueTextureOption: 2
+  m_CameraType: 0
+  m_Cameras: []
+  m_RendererIndex: -1
+  m_VolumeLayerMask:
+    serializedVersion: 2
+    m_Bits: 1
+  m_VolumeTrigger: {fileID: 0}
+  m_VolumeFrameworkUpdateModeOption: 2
+  m_RenderPostProcessing: 0
+  m_Antialiasing: 0
+  m_AntialiasingQuality: 2
+  m_StopNaN: 0
+  m_Dithering: 0
+  m_ClearDepth: 1
+  m_AllowXRRendering: 1
+  m_AllowHDROutput: 1
+  m_UseScreenCoordOverride: 0
+  m_ScreenSizeOverride: {x: 0, y: 0, z: 0, w: 0}
+  m_ScreenCoordScaleBias: {x: 0, y: 0, z: 0, w: 0}
+  m_RequiresDepthTexture: 0
+  m_RequiresColorTexture: 0
+  m_TaaSettings:
+    m_Quality: 3
+    m_FrameInfluence: 0.1
+    m_JitterScale: 1
+    m_MipBias: 0
+    m_VarianceClampScale: 0.9
+    m_ContrastAdaptiveSharpening: 0
+  m_Version: 2
 --- !u!1 &614871764
 GameObject:
   m_ObjectHideFlags: 0
@@ -2330,6 +2376,7 @@ MonoBehaviour:
   _hoverSprite: {fileID: 21300000, guid: b87725ced03e80541ae7a3fd7235c12f, type: 3}
   _pressedSprite: {fileID: 21300000, guid: e72509c84c20e7340a0fb1e3648e48be, type: 3}
   _disabledSprite: {fileID: 0}
+  _hoverContentOffset: {x: 0, y: 0}
   _pressedContentOffset: {x: 0, y: -4}
   _disabledTint: {r: 0.7, g: 0.7, b: 0.7, a: 0.85}
 --- !u!114 &914213310
@@ -2631,6 +2678,7 @@ MonoBehaviour:
   _hoverSprite: {fileID: 21300000, guid: 49ee2eb2f0b2a1e4a92a7d0dad50e034, type: 3}
   _pressedSprite: {fileID: 21300000, guid: 22c6796b9c6c3854fbd28e1d372076f1, type: 3}
   _disabledSprite: {fileID: 0}
+  _hoverContentOffset: {x: 0, y: 0}
   _pressedContentOffset: {x: 0, y: -4}
   _disabledTint: {r: 0.7, g: 0.7, b: 0.7, a: 0.85}
 --- !u!114 &1037008963
@@ -3942,7 +3990,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &1364858389
 RectTransform:
   m_ObjectHideFlags: 0
@@ -4820,6 +4868,7 @@ MonoBehaviour:
   _hoverSprite: {fileID: 21300000, guid: 817af12f10bb0e449bb3208f70257845, type: 3}
   _pressedSprite: {fileID: 21300000, guid: a68b1460ffc6f4744b10430ba707e629, type: 3}
   _disabledSprite: {fileID: 0}
+  _hoverContentOffset: {x: 0, y: 0}
   _pressedContentOffset: {x: 0, y: -4}
   _disabledTint: {r: 0.7, g: 0.7, b: 0.7, a: 0.85}
 --- !u!222 &1529608145
@@ -5254,8 +5303,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 1}
   m_AnchorMax: {x: 0.5, y: 1}
-  m_AnchoredPosition: {x: 0, y: -198}
-  m_SizeDelta: {x: 780, y: 364}
+  m_AnchoredPosition: {x: 0, y: -233}
+  m_SizeDelta: {x: 976.2295, y: 774.5962}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1601286586
 MonoBehaviour:
@@ -5277,7 +5326,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: 91029a82b621c4d47b01e483c26167b1, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 2034b6d14a134fc49a77d812fbbfb349, type: 3}
   m_Type: 0
   m_PreserveAspect: 1
   m_FillCenter: 1
@@ -5739,6 +5788,7 @@ MonoBehaviour:
   _hoverSprite: {fileID: 21300000, guid: 8833fdbfe0c7d0642b3862d90eb32c14, type: 3}
   _pressedSprite: {fileID: 21300000, guid: 44336793621838540ba82817d9514449, type: 3}
   _disabledSprite: {fileID: 0}
+  _hoverContentOffset: {x: 0, y: 0}
   _pressedContentOffset: {x: 0, y: -4}
   _disabledTint: {r: 0.7, g: 0.7, b: 0.7, a: 0.85}
 --- !u!222 &1704370898
@@ -7004,7 +7054,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &2141016875
 RectTransform:
   m_ObjectHideFlags: 0
@@ -7020,7 +7070,7 @@ RectTransform:
   m_Father: {fileID: 1465582673}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 0, y: 0}
+  m_AnchorMax: {x: 1, y: 1}
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}

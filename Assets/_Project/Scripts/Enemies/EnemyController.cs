@@ -104,6 +104,7 @@ public class EnemyController : MonoBehaviour
     public bool IsWormAtLastPoint => IsWorm && _wormStage == WormStage.LastPoint;
     public int AttackerCount => _attackers.Count;
     public event Action<EnemyController> OnDied;
+    public event Action<EnemyController> OnDeathStarted;
 
     public bool IsOffIslandOrFlying
     {
@@ -498,6 +499,7 @@ public class EnemyController : MonoBehaviour
 
     public void TakeDamage(float amount, Vector3 hitSourcePosition, ElementType attackerElement)
     {
+        if (PhaseManager.Instance != null && !PhaseManager.Instance.SimulationAllowed) return;
         if (this == null || !isActiveAndEnabled || !IsTargetableBySpirit || _deathStarted || !IsFinite(amount) || amount <= 0f)
             return;
 
@@ -536,6 +538,7 @@ public class EnemyController : MonoBehaviour
         ClearItemStatus();
         ClearPendingAttackHit();
         _deathStarted = true;
+        OnDeathStarted?.Invoke(this);
         _isHovered = false;
         _isHiddenUnderwater = false;
         State = EnemyState.Idle;
@@ -589,6 +592,7 @@ public class EnemyController : MonoBehaviour
         SetTargetTree(null);
         _attackers.Clear();
         OnDied = null;
+        OnDeathStarted = null;
     }
 
     private void Update()
@@ -602,6 +606,11 @@ public class EnemyController : MonoBehaviour
             return;
         }
 
+        if (PhaseManager.Instance != null && !PhaseManager.Instance.SimulationAllowed)
+        {
+            DisableAgent();
+            return;
+        }
         if (!IsAlive) return;
         if (UpdateItemFreeze()) return;
 
@@ -652,6 +661,7 @@ public class EnemyController : MonoBehaviour
 
     public void OnAttackHitAnimationEvent()
     {
+        if (PhaseManager.Instance != null && !PhaseManager.Instance.SimulationAllowed) return;
         if (!IsAlive || IsFrozen) return;
 
         if (_hasPendingAttackHit)
