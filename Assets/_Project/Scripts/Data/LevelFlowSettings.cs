@@ -12,10 +12,17 @@ public sealed class LevelFlowSettings : ScriptableObject
     [Tooltip("Stable level IDs that must all be completed. An empty list requires only this level's victory.")]
     [SerializeField] private string[] _requiredCompletedLevelIds = Array.Empty<string>();
 
+    [Header("Enemy Info Board")]
+    [SerializeField] private Sprite _enemyInfoImage;
+    [SerializeField, Min(1)] private int _enemyInfoDay = 1;
+
     public bool SkipPreparationShop => _skipPreparationShop;
     public ShopGuideDefinition ShopGuide => _shopGuide;
     public Sprite CompletionImage => _completionImage;
     public IReadOnlyList<string> RequiredCompletedLevelIds => Array.AsReadOnly(_requiredCompletedLevelIds);
+    public Sprite EnemyInfoImage => _enemyInfoImage;
+    public int EnemyInfoDay => _enemyInfoDay;
+    public bool HasEnemyInfoForDay(int day) => _enemyInfoImage != null && _enemyInfoDay == day;
 
     public bool TryValidate(out string error)
     {
@@ -39,6 +46,11 @@ public sealed class LevelFlowSettings : ScriptableObject
                 error = "Required completed levels need distinct stable IDs of 1–256 characters.";
                 return false;
             }
+        }
+        if (_enemyInfoImage != null && _enemyInfoDay < 1)
+        {
+            error = "Enemy info day must be at least 1 when an enemy info image is assigned.";
+            return false;
         }
         return true;
     }

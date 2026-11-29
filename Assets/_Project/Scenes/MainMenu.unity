@@ -6434,8 +6434,8 @@ MonoBehaviour:
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4279248970
-  m_fontColor: {r: 0.2901961, g: 0.15686275, b: 0.0627451, a: 1}
+    rgba: 4294967295
+  m_fontColor: {r: 1, g: 1, b: 1, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -10689,51 +10689,51 @@ MonoBehaviour:
   - {fileID: 1586786556}
   _levels:
   - BannerLabel: LEVEL 1
-    LevelTitle: HUTAN PINUS TUA
-    Description: Bersihkan 5 grid yang tercemar, tumbuhkan pohon elemen, lalu lindungi
-      hutan dari 7 gelombang monster bersama 3 Forest Spirit.
+    LevelTitle: A Seed of Hope
+    Description: Awaken the forest spirits and bring life back to a forgotten grove.
+      Every great forest begins with a single seed.
     PreviewSprite: {fileID: 21300000, guid: 7f5f99c03735cb948aa11b18af1e6366, type: 3}
     Tags:
-    - 7 Malam
-    - "\xB1 17 Menit"
-    - 5 Grid
-    - 3 Spirit
+    - 2 Night
     SceneName: Tutorial_Level
     Id: stage_01
     WinCoins: 300
     Unlocked: 1
     FlowSettings: {fileID: 11400000, guid: b4f3fd00014c38044b5ff515ea557aee, type: 2}
   - BannerLabel: LEVEL 2
-    LevelTitle: MAP 2 (TERKUNCI)
-    Description: Map ini akan terbuka setelah update berikutnya.
+    LevelTitle: Roots of Unity
+    Description: Corruption has spread beyond the grove. Join forces to restore the
+      woodland and protect its growing roots.
     PreviewSprite: {fileID: 21300000, guid: 7f5f99c03735cb948aa11b18af1e6366, type: 3}
     Tags:
-    - Terkunci
+    - 3 Night
     SceneName: Level1
     Id: stage_02
-    WinCoins: 120
+    WinCoins: 350
     Unlocked: 0
     FlowSettings: {fileID: 11400000, guid: 25a856f420a16d04b8aa81c7acfa5a3e, type: 2}
   - BannerLabel: LEVEL 3
-    LevelTitle: MAP 3 (TERKUNCI)
-    Description: Map ini akan terbuka setelah update berikutnya.
+    LevelTitle: The Withering Wilds
+    Description: Deep within the fading forest, darkness gathers. Restore what remains
+      before the wilds fall silent.
     PreviewSprite: {fileID: 21300000, guid: 7f5f99c03735cb948aa11b18af1e6366, type: 3}
     Tags:
-    - Terkunci
+    - 5 Night
     SceneName: Level2
     Id: stage_03
-    WinCoins: 0
+    WinCoins: 400
     Unlocked: 0
-    FlowSettings: {fileID: 0}
+    FlowSettings: {fileID: 11400000, guid: 2cbca2a78297eb948b1a18884f4dbaff, type: 2}
   - BannerLabel: LEVEL 4
-    LevelTitle: MAP 4 (TERKUNCI)
-    Description: Map ini akan terbuka setelah update berikutnya.
+    LevelTitle: The Last Heartwood
+    Description: At the heart of the island, the forest makes its final stand. Unite
+      the spirits and drive out the corruption for good.
     PreviewSprite: {fileID: 21300000, guid: 7f5f99c03735cb948aa11b18af1e6366, type: 3}
     Tags:
-    - Terkunci
+    - 7 Night
     SceneName: Level3
     Id: stage_04
-    WinCoins: 0
+    WinCoins: 500
     Unlocked: 0
     FlowSettings: {fileID: 11400000, guid: e5dd05a5d33c85b4f911d6cce3c557c6, type: 2}
 --- !u!114 &1144700211

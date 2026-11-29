@@ -16,3 +16,5 @@ MonoBehaviour:
   _shopGuide: {fileID: 11400000, guid: b732f218b7f5a6c47bfada78ff61db22, type: 2}
   _completionImage: {fileID: 0}
   _requiredCompletedLevelIds: []
+  _enemyInfoImage: {fileID: 21300000, guid: 28c3e38daccc470468670a0a50d2f67f, type: 3}
+  _enemyInfoDay: 1
