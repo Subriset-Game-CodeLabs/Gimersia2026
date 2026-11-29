@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using UnityEngine;
 
 public class TreeNode : MonoBehaviour
@@ -19,6 +20,10 @@ public class TreeNode : MonoBehaviour
     [Header("Random Grid Rotation")]
     [Tooltip("Mengacak rotasi sumbu Y pohon kelipatan 90 derajat (0, 90, 180, 270) saat spawn agar selaras dengan grid pulau.")]
     [SerializeField] private bool _randomizeYRotation90 = true;
+
+    [Header("Spawn Pop-Up Polish")]
+    [SerializeField, Min(0.08f)] private float _revealPopDuration = 0.36f;
+    [SerializeField, Min(1f)] private float _revealPopOvershoot = 1.15f;
 
     [Header("Elemental Pool of Light (Pencahayaan Malam & Siang)")]
     [Tooltip("Opsional: Point Light anak pada prefab pohon. Otomatis dibuat jika dikosongkan.")]
@@ -78,14 +83,15 @@ public class TreeNode : MonoBehaviour
     private Color _targetLightColor = Color.white;
     private float _lightPulseSeed;
     private Quaternion _initialUiWorldRotation = Quaternion.identity;
+    private Vector3 _baseLocalScale = Vector3.one;
+    private Coroutine _revealPopCoroutine;
+    private bool _deathFeedbackPending;
 
     public TreeData Data { get; private set; }
     public event Action<TreeNode> OnAvailabilityChanged;
 
     public bool IsRevealed { get; private set; }
-    // Spirit dapat berinteraksi pada semua fase (Initial, Intermediate, Complete)
     public bool IsTargetable => IsRevealed && Data != null && Data.IsAlive && gameObject.activeInHierarchy;
-    // Musuh HANYA menyerang pohon dari fase Intermediate dan Complete
     public bool IsEnemyTargetable => IsTargetable && Data.IsVulnerableToEnemies;
 
     public Vector3 TargetPoint => transform.position;
@@ -94,6 +100,8 @@ public class TreeNode : MonoBehaviour
 
     private void Awake()
     {
+        _baseLocalScale = transform.localScale;
+
         if (_visualFeedback == null)
             _visualFeedback = GetComponent<TreeVisualFeedback>();
 
@@ -140,6 +148,8 @@ public class TreeNode : MonoBehaviour
         ApplyRandomGridRotation();
 
         Data = new TreeData(definition);
+        _deathFeedbackPending = false;
+        Data.OnDeathStarted += HandleDeathStarted;
         Data.OnStageChanged += Refresh;
         Data.OnElementChanged += Refresh;
         Data.OnStageUpgraded += HandleStageUpgraded;
@@ -162,10 +172,53 @@ public class TreeNode : MonoBehaviour
             _worldUiRoot.rotation = _initialUiWorldRotation;
     }
 
-    public void SetRevealed(bool revealed)
+    public void SetRevealed(bool revealed, bool animatePopUp = false)
     {
+        bool wasRevealed = IsRevealed;
         IsRevealed = revealed;
         Refresh();
+
+        if (revealed && animatePopUp && !wasRevealed && gameObject.activeInHierarchy)
+        {   
+            if (AudioManager.Instance != null)
+                AudioManager.Instance.PlayTreeRevealPop(transform.position);
+                
+            if (_revealPopCoroutine != null)
+                StopCoroutine(_revealPopCoroutine);
+            _revealPopCoroutine = StartCoroutine(AnimateRevealPopUpRoutine());
+        }
+        else if (!revealed)
+        {
+            if (_revealPopCoroutine != null)
+            {
+                StopCoroutine(_revealPopCoroutine);
+                _revealPopCoroutine = null;
+            }
+            transform.localScale = _baseLocalScale;
+        }
+    }
+
+    private IEnumerator AnimateRevealPopUpRoutine()
+    {
+        float dur = Mathf.Max(0.08f, _revealPopDuration);
+        float elapsed = 0f;
+        transform.localScale = _baseLocalScale * 0.02f;
+
+        while (elapsed < dur)
+        {
+            elapsed += Time.deltaTime;
+            float u = Mathf.Clamp01(elapsed / dur);
+
+            float scaleMult = u < 0.68f
+                ? Mathf.Lerp(0.02f, _revealPopOvershoot, Mathf.Sin((u / 0.68f) * Mathf.PI * 0.5f))
+                : Mathf.Lerp(_revealPopOvershoot, 1f, (u - 0.68f) / 0.32f);
+
+            transform.localScale = _baseLocalScale * scaleMult;
+            yield return null;
+        }
+
+        transform.localScale = _baseLocalScale;
+        _revealPopCoroutine = null;
     }
 
     private void OnDestroy()
@@ -174,6 +227,7 @@ public class TreeNode : MonoBehaviour
         if (Data == null) return;
 
         Data.ClearItemStatus();
+        Data.OnDeathStarted -= HandleDeathStarted;
         Data.OnStageChanged -= Refresh;
         Data.OnElementChanged -= Refresh;
         Data.OnStageUpgraded -= HandleStageUpgraded;
@@ -320,6 +374,13 @@ public class TreeNode : MonoBehaviour
     private void Refresh()
     {
         if (Data == null) return;
+        // The lethal downgrade still needs its outgoing model/position for feedback.
+        // Hide it after that notification, not before the stage-down VFX can spawn.
+        if (!Data.IsAlive && _deathFeedbackPending)
+        {
+            OnAvailabilityChanged?.Invoke(this);
+            return;
+        }
 
         GameObject targetVisual = ResolveActiveVisual();
 
@@ -471,7 +532,11 @@ public class TreeNode : MonoBehaviour
             _visualFeedback.PlayStageDownTransition();
 
         AudioManager.Instance.PlayTreeStageDown(transform.position);
+        _deathFeedbackPending = false;
+        if (Data != null && !Data.IsAlive) gameObject.SetActive(false);
     }
+
+    private void HandleDeathStarted() => _deathFeedbackPending = true;
 
     private void HandleDamaged(float amount, Vector3 hitDirection)
     {

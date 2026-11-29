@@ -39,7 +39,7 @@ public sealed class PauseMenu : MonoBehaviour
     public bool IsPaused { get; private set; }
 
     private bool IsPlayable => _phases != null && _results != null
-        && _results.Result == RunResult.Playing
+        && _results.IsPlaying
         && (_phases.CurrentPhase == PhaseType.Day || _phases.CurrentPhase == PhaseType.Night);
 
     private void Awake()

@@ -23,6 +23,7 @@ public class EnemySpawner : MonoBehaviour
 
     public int RemainingSpawns => _progress.RemainingSpawns;
     public int AliveCount => _progress.AliveCount;
+    public int TotalWaveEnemies { get; private set; }
 
     private void Awake()
     {
@@ -76,11 +77,13 @@ public class EnemySpawner : MonoBehaviour
     {
         if (_spawnRoutine != null) StopCoroutine(_spawnRoutine);
         _spawnRoutine = null;
+        TotalWaveEnemies = 0;
         _progress.Cancel();
         foreach (EnemyController enemy in _aliveEnemies)
         {
             if (enemy == null) continue;
             enemy.OnDied -= HandleEnemyDied;
+            enemy.OnDeathStarted -= HandleEnemyDeathStarted;
             enemy.gameObject.SetActive(false);
             Destroy(enemy.gameObject);
         }
@@ -90,7 +93,7 @@ public class EnemySpawner : MonoBehaviour
     private void HandleNightStart(int night)
     {
         // An earlier night listener may have synchronously finished the run.
-        if (_phases == null || _phases.CurrentPhase != PhaseType.Night) return;
+        if (_phases == null || _phases.CurrentPhase != PhaseType.Night || !_phases.IsRunPlaying) return;
 
         if (_progress.IsActive || _aliveEnemies.Count != 0)
         {
@@ -98,6 +101,7 @@ public class EnemySpawner : MonoBehaviour
             return;
         }
         if (!TryResolveWave(night, out List<ScheduledGroup> schedule, out int count)) return;
+        TotalWaveEnemies = count;
         _progress.Begin(count);
         _spawnRoutine = StartCoroutine(SpawnWave(schedule));
     }
@@ -107,11 +111,25 @@ public class EnemySpawner : MonoBehaviour
         _progress.RegisterSpawn();
         _aliveEnemies.Add(enemy);
         enemy.OnDied += HandleEnemyDied;
+        enemy.OnDeathStarted += HandleEnemyDeathStarted;
+    }
+
+    private void HandleEnemyDeathStarted(EnemyController enemy) => TryBeginFinalDeath();
+
+    private void TryBeginFinalDeath()
+    {
+        if (_phases == null || _phases.CurrentPhase != PhaseType.Night
+            || _phases.CurrentDay < _phases.TotalDays || !_progress.IsActive
+            || _progress.HasFailed || RemainingSpawns != 0 || _aliveEnemies.Count == 0) return;
+        foreach (EnemyController enemy in _aliveEnemies)
+            if (enemy != null && enemy.IsAlive) return;
+        _phases.BeginFinalEnemyDeath();
     }
 
     private void HandleEnemyDied(EnemyController enemy)
     {
         enemy.OnDied -= HandleEnemyDied;
+        enemy.OnDeathStarted -= HandleEnemyDeathStarted;
         if (!_aliveEnemies.Remove(enemy)) return;
         _progress.RegisterDeath();
         TryFinishWave();
@@ -120,7 +138,7 @@ public class EnemySpawner : MonoBehaviour
     private void TryFinishWave()
     {
         if (_phases != null && _phases.CurrentPhase == PhaseType.Night && _progress.TryComplete())
-            _phases.CompleteNight();
+            _phases.CompleteEnemyWave();
     }
 
     private IEnumerator SpawnWave(List<ScheduledGroup> schedule)
@@ -131,7 +149,7 @@ public class EnemySpawner : MonoBehaviour
             if (group.InitialDelay > 0f) yield return new WaitForSeconds(group.InitialDelay);
             for (int i = 0; i < group.Count; i++)
             {
-                if (!_progress.IsActive || _phases.CurrentPhase != PhaseType.Night) yield break;
+                if (!_progress.IsActive || _phases.CurrentPhase != PhaseType.Night || !_phases.IsRunPlaying) yield break;
 
                 Transform chosenPoint = group.GetRandomInitialSpawnPoint();
                 if (chosenPoint == null || !chosenPoint.gameObject.activeInHierarchy ||
@@ -153,6 +171,7 @@ public class EnemySpawner : MonoBehaviour
             }
         }
         _progress.FinishSpawning();
+        TryBeginFinalDeath();
         _spawnRoutine = null;
         TryFinishWave();
     }

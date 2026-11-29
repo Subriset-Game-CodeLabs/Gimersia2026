@@ -11,6 +11,8 @@ public class EnemyVisualFeedback : MonoBehaviour
     [Header("1. Hit Feedback: Knockback, White Flash & Blood/Bone VFX")]
     [SerializeField] private float _whiteFlashDuration = 0.13f;
     [SerializeField] private float _knockbackDistance = 0.20f;
+    [Tooltip("Pengali jarak knockback ketika musuh terkena serangan dari elemen kelemahannya.")]
+    [SerializeField, Min(1f)] private float _weaknessKnockbackMultiplier = 1.6f;
     [SerializeField] private float _knockbackDuration = 0.16f;
     [SerializeField] private float _hitVfxHeight = 0.9f;
 
@@ -46,6 +48,7 @@ public class EnemyVisualFeedback : MonoBehaviour
 
     private Vector3 _visualBaseLocalPos;
     private Vector3 _knockbackDir;
+    private float _activeKnockbackDistance;
     private float _flashTimer;
     private float _knockbackTimer;
 
@@ -111,12 +114,13 @@ public class EnemyVisualFeedback : MonoBehaviour
         }
     }
 
-    public void PlayHitFeedback(Vector3 hitSourcePos, GameObject hitVfxPrefab)
+    public void PlayHitFeedback(Vector3 hitSourcePos, GameObject hitVfxPrefab, bool isWeaknessHit = false)
     {
         if (_isDissolving) return;
 
         _flashTimer = _whiteFlashDuration;
         _knockbackTimer = _knockbackDuration;
+        _activeKnockbackDistance = _knockbackDistance * (isWeaknessHit ? _weaknessKnockbackMultiplier : 1f);
 
         Vector3 away = transform.position - hitSourcePos;
         away.y = 0f;
@@ -193,7 +197,7 @@ public class EnemyVisualFeedback : MonoBehaviour
         {
             _knockbackTimer = Mathf.Max(0f, _knockbackTimer - Time.deltaTime);
             float t = 1f - (_knockbackTimer / Mathf.Max(0.001f, _knockbackDuration));
-            float curve = Mathf.Sin(t * Mathf.PI) * _knockbackDistance;
+            float curve = Mathf.Sin(t * Mathf.PI) * _activeKnockbackDistance;
             if (_visualRoot != null)
             {
                 Vector3 localKnock = transform.InverseTransformDirection(_knockbackDir) * curve;
@@ -303,7 +307,7 @@ public class EnemyVisualFeedback : MonoBehaviour
         }
     }
 
-private void BuildSilhouetteOutlines()
+    private void BuildSilhouetteOutlines()
     {
         Shader unlitShader = Shader.Find("Universal Render Pipeline/Unlit");
         if (unlitShader == null) unlitShader = Shader.Find("Unlit/Color");

@@ -61,6 +61,7 @@ public class TreeData
 
     public bool TryApplyShield(float duration)
     {
+        if (PhaseManager.Instance != null && !PhaseManager.Instance.IsRunPlaying) return false;
         float now = Time.time;
         if (!IsVulnerableToEnemies || !IsPositiveFinite(duration) || !IsValidClock(now)) return false;
 
@@ -85,6 +86,7 @@ public class TreeData
     public event Action OnStageUpgraded;
     public event Action OnStageDowngraded;
     public event Action OnDied;
+    public event Action OnDeathStarted;
     public event Action OnHpChanged;
     public event Action<float, Vector3> OnDamaged;
     public event Action<EnemyController, float> OnDamagedByEnemy;
@@ -99,6 +101,7 @@ public class TreeData
 
     public void SetStage(TreeStage stage)
     {
+        if (PhaseManager.Instance != null && !PhaseManager.Instance.IsRunPlaying) return;
         if (!IsAlive || Stage == stage) return;
 
         bool isUpgrade = stage > Stage;
@@ -125,6 +128,7 @@ public class TreeData
 
     public bool TryAssignElement(ElementType element, ElementSettings settings)
     {
+        if (PhaseManager.Instance != null && !PhaseManager.Instance.IsRunPlaying) return false;
         if (settings == null || !IsFullyGrown ||
             Element != ElementType.None || element == ElementType.None)
             return false;
@@ -140,6 +144,7 @@ public class TreeData
 
     public bool CompleteReassignment(ElementType element)
     {
+        if (PhaseManager.Instance != null && !PhaseManager.Instance.IsRunPlaying) return false;
         if (!IsFullyGrown ||
             Element == ElementType.None ||
             element == ElementType.None || element == Element)
@@ -171,6 +176,7 @@ public class TreeData
 
     private void TakeDamage(float amount, Vector3 hitDirection, EnemyController attacker)
     {
+        if (PhaseManager.Instance != null && !PhaseManager.Instance.SimulationAllowed) return;
         if (!IsVulnerableToEnemies || IsShielded || amount <= 0f) return;
         amount *= 1f - _damageReduction;
         if (amount <= 0f) return;
@@ -186,6 +192,7 @@ public class TreeData
             // Commit death before callbacks: a retaliation can synchronously clear the wave.
             IsAlive = false;
             ClearItemStatus();
+            OnDeathStarted?.Invoke();
         }
         OnHpChanged?.Invoke();
         OnDamaged?.Invoke(amount, hitDirection);
@@ -232,6 +239,7 @@ public class TreeData
 
     public void Heal(float amount)
     {
+        if (PhaseManager.Instance != null && !PhaseManager.Instance.IsRunPlaying) return;
         if (!NeedsHealing || amount <= 0f) return;
         Hp = Mathf.Min(MaxHp, Hp + amount);
         OnHpChanged?.Invoke();

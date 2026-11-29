@@ -12,14 +12,14 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1562ed1ff15f0ae4a9f0bc9376348985, type: 3}
   m_Name: AudioLibrary
   m_EditorClassIdentifier: Assembly-CSharp::AudioLibrary
-  menuBgm: {fileID: 0}
-  menuBgmVolume: 0.75
-  dayBgm: {fileID: 0}
-  dayBgmVolume: 0.7
-  nightBgm: {fileID: 0}
-  nightBgmVolume: 0.75
-  islandAmbienceLoop: {fileID: 0}
-  islandAmbienceVolume: 0.3
+  menuBgm: {fileID: 8300000, guid: aa973fd48a0f8a54c9bed891f3e6b301, type: 3}
+  menuBgmVolume: 0.32
+  dayBgm: {fileID: 8300000, guid: 2c8995d3fe5093441a62d9f1922ea0c0, type: 3}
+  dayBgmVolume: 0.28
+  nightBgm: {fileID: 8300000, guid: 2c89bd24ed8618547a0a0786c6f0d796, type: 3}
+  nightBgmVolume: 0.32
+  islandAmbienceLoop: {fileID: 8300000, guid: 4b9a80df153aa044e81d215920dabcdb, type: 3}
+  islandAmbienceVolume: 0.36
   uiButtonHover:
     clips:
     - {fileID: 8300000, guid: fa539497c388f5847ba678650c07f053, type: 3}
@@ -86,6 +86,32 @@ MonoBehaviour:
     volume: 0.9
     pitchRange: {x: 1, y: 1}
     cooldown: 0
+  nightCountdownTick:
+    clips:
+    - {fileID: 8300000, guid: 91fd483f1054992458888f64cc13940c, type: 3}
+    volume: 0.72
+    pitchRange: {x: 0.98, y: 1.03}
+    cooldown: 0.15
+  nightCountdownUrgent:
+    clips:
+    - {fileID: 8300000, guid: 8bcd66e369c184648b4a58f9f25c0d27, type: 3}
+    volume: 0.85
+    pitchRange: {x: 1, y: 1.04}
+    cooldown: 0.15
+  resultVictory:
+    clips:
+    - {fileID: 8300000, guid: 50da817a472830b4eb2e9af035364f09, type: 3}
+    - {fileID: 8300000, guid: 4bac9628053cca74ab61a67b742d3ff6, type: 3}
+    volume: 0.95
+    pitchRange: {x: 1, y: 1}
+    cooldown: 0
+  resultLose:
+    clips:
+    - {fileID: 8300000, guid: 2e561166130359b48a2d3ca9b87a5d9d, type: 3}
+    - {fileID: 8300000, guid: 13d5b248e39d1b44aa746737db999b3a, type: 3}
+    volume: 0.92
+    pitchRange: {x: 1, y: 1}
+    cooldown: 0
   tileHover:
     clips:
     - {fileID: 8300000, guid: 4280d1a01182ab548b4a8c3fc2d35520, type: 3}
@@ -102,10 +128,17 @@ MonoBehaviour:
     cooldown: 0.05
   blockCleaningTick:
     clips:
-    - {fileID: 8300000, guid: cb0b9a7f28cd20b4fa7c0db387c65140, type: 3}
-    volume: 0.65
-    pitchRange: {x: 0.92, y: 1.08}
-    cooldown: 0.65
+    - {fileID: 8300000, guid: 8b29e562b01359b4dbc6c53c8c6414c4, type: 3}
+    - {fileID: 8300000, guid: 0e17ee0aa4543c14f835baba0895479c, type: 3}
+    - {fileID: 8300000, guid: e6eb5a7a007728449889add208031954, type: 3}
+    volume: 0.55
+    pitchRange: {x: 0.95, y: 1.07}
+    cooldown: 0.85
+  dirtyStageCleared:
+    clips: []
+    volume: 0.8
+    pitchRange: {x: 0.95, y: 1.08}
+    cooldown: 0.08
   blockCleaned:
     clips:
     - {fileID: 8300000, guid: e56ee6544afab9348b89914d0beedee9, type: 3}
@@ -230,9 +263,11 @@ MonoBehaviour:
   spiritMoveStep:
     clips:
     - {fileID: 8300000, guid: dfe7682e6a98b81439fbefbf2f1973cc, type: 3}
-    volume: 0.35
-    pitchRange: {x: 0.9, y: 1.12}
-    cooldown: 0.36
+    - {fileID: 8300000, guid: fd058dba65b9a0c468b51a9876e85b3f, type: 3}
+    - {fileID: 8300000, guid: fcee5e9c4ec2dcb49bad8026c6db4c4a, type: 3}
+    volume: 0.24
+    pitchRange: {x: 0.94, y: 1.08}
+    cooldown: 0.55
   spiritAttackFire:
     clips:
     - {fileID: 8300000, guid: 9d7aeb135b7b51a47962172843702792, type: 3}
@@ -339,3 +374,99 @@ MonoBehaviour:
     volume: 0.85
     pitchRange: {x: 0.92, y: 1.06}
     cooldown: 0.1
+  introCloudParting:
+    clips: []
+    volume: 0.85
+    pitchRange: {x: 0.97, y: 1.03}
+    cooldown: 0
+  introCameraZoomIn:
+    clips: []
+    volume: 0.75
+    pitchRange: {x: 0.98, y: 1.02}
+    cooldown: 0
+  introTileRise:
+    clips:
+    - {fileID: 8300000, guid: 90bdaf015a9692b4b903b03aa46e0891, type: 3}
+    - {fileID: 8300000, guid: 59b807c9d36316542bdceb91769ce089, type: 3}
+    - {fileID: 8300000, guid: cb56fbaaabca377499522645a8869c3b, type: 3}
+    volume: 0.55
+    pitchRange: {x: 0.92, y: 1.12}
+    cooldown: 0.055
+  introDirtyStageDrop:
+    clips: []
+    volume: 0.65
+    pitchRange: {x: 0.92, y: 1.08}
+    cooldown: 0.07
+  groundDetailPop:
+    clips: []
+    volume: 0.5
+    pitchRange: {x: 0.94, y: 1.14}
+    cooldown: 0.07
+  treeRevealPop:
+    clips: []
+    volume: 0.75
+    pitchRange: {x: 0.95, y: 1.06}
+    cooldown: 0.1
+  spiritSpawn:
+    clips: []
+    volume: 0.85
+    pitchRange: {x: 0.96, y: 1.06}
+    cooldown: 0.08
+  spiritSpawnFire:
+    clips: []
+    volume: 0.9
+    pitchRange: {x: 0.98, y: 1.03}
+    cooldown: 0.05
+  spiritSpawnWater:
+    clips: []
+    volume: 0.9
+    pitchRange: {x: 0.98, y: 1.03}
+    cooldown: 0.05
+  spiritSpawnLightning:
+    clips: []
+    volume: 0.9
+    pitchRange: {x: 0.98, y: 1.03}
+    cooldown: 0.05
+  itemFreeze:
+    clips:
+    - {fileID: 8300000, guid: daa9cdf10be057441aefe4f657ea6285, type: 3}
+    - {fileID: 8300000, guid: 58b2bd9f98e6db64f84cea964fbb2f27, type: 3}
+    - {fileID: 8300000, guid: e4c0ba00ce5cf574c960595eab6b7489, type: 3}
+    volume: 0.9
+    pitchRange: {x: 0.96, y: 1.05}
+    cooldown: 0
+  itemBomb:
+    clips:
+    - {fileID: 8300000, guid: 1edf79a984a897d4689a8b3d7ea0cffe, type: 3}
+    - {fileID: 8300000, guid: 832d173032c71d44eba073fff1716273, type: 3}
+    volume: 0.95
+    pitchRange: {x: 0.94, y: 1.05}
+    cooldown: 0
+  itemInstantGrowth:
+    clips:
+    - {fileID: 8300000, guid: 864abb0f146efce4eae63eddae635fa6, type: 3}
+    - {fileID: 8300000, guid: 7d807bf18bdd10b4382026ab1b84b721, type: 3}
+    volume: 0.92
+    pitchRange: {x: 0.97, y: 1.04}
+    cooldown: 0
+  itemTreeShield:
+    clips:
+    - {fileID: 8300000, guid: 3d3afcae83ab6fa45b11ea35e7434806, type: 3}
+    - {fileID: 8300000, guid: 3d03c252da733094d8a8bba2da796466, type: 3}
+    volume: 0.9
+    pitchRange: {x: 0.97, y: 1.04}
+    cooldown: 0
+  itemHaste:
+    clips:
+    - {fileID: 8300000, guid: 48d3ba71b45dab5459fd9f54d1d69c85, type: 3}
+    - {fileID: 8300000, guid: 015a3bab4189cd045bfe46607158e332, type: 3}
+    volume: 0.88
+    pitchRange: {x: 0.98, y: 1.05}
+    cooldown: 0
+  itemPower:
+    clips:
+    - {fileID: 8300000, guid: 35eabbd6ad04dfd47a1e08171816e654, type: 3}
+    - {fileID: 8300000, guid: edc08188503f1aa42aa4041bd8ae36fa, type: 3}
+    volume: 0.92
+    pitchRange: {x: 0.98, y: 1.04}
+    cooldown: 0

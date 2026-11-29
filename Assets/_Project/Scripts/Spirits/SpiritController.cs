@@ -75,6 +75,10 @@ public class SpiritController : MonoBehaviour
     [SerializeField, Min(1f)] private float _specialAttackDamageMultiplier = 1.6f;
     [Tooltip("Skala ukuran prefab projectile 3D sphere saat Special Attack.")]
     [SerializeField, Min(1f)] private float _specialProjectileScale = 1.65f;
+    [Tooltip("Radius area (AoE) Special Attack dalam satuan meter untuk mengenai musuh lain di sekitar target utama (isi 0 untuk menonaktifkan AoE).")]
+    [SerializeField, Min(0f)] private float _specialAttackAoERadius = 2.2f;
+    [Tooltip("Pengali damage untuk musuh lain yang terkena cipratan area Special Attack (1 = 100% damage Special Attack).")]
+    [SerializeField, Min(0.1f)] private float _specialAoEDamageMultiplier = 1f;
     [Tooltip("Jarak antar Spirit saat berjejer di bibir pantai ketika 2-3 Spirit menyerang bersamaan.")]
     [SerializeField, Min(0.2f)] private float _shoreFormationSpacing = 0.85f;
 
@@ -293,7 +297,9 @@ public class SpiritController : MonoBehaviour
 
     public void MoveTo(Vector3 worldPoint)
     {
+    
         if (PhaseManager.Instance != null && !PhaseManager.Instance.GameplayInputAllowed) return;
+        if (!TutorialControlMask.IsMovePointAllowed(worldPoint)) return;
         CommandId++;
         if (_animator != null) _animator.NotifyPlayerInteraction();
         Stop();
@@ -303,6 +309,7 @@ public class SpiritController : MonoBehaviour
     public void Interact(IInteractable target)
     {
         if (PhaseManager.Instance != null && !PhaseManager.Instance.GameplayInputAllowed) return;
+        if (!TutorialControlMask.CanInteractWithTarget(target)) return;
         if (!IsLiveTarget(target) || !target.CanInteract) return;
 
         CommandId++;
@@ -579,6 +586,12 @@ public class SpiritController : MonoBehaviour
 
     private void Update()
     {
+        if (PhaseManager.Instance != null && !PhaseManager.Instance.SimulationAllowed)
+        {
+            StopNavigation();
+            ClearPendingShot();
+            return;
+        }
         RefreshMovementSpeed();
         if (State == SpiritState.Idle && !_itemStatus.IsActive) enabled = false;
         if (Time.timeScale <= 0f) return;
@@ -688,7 +701,7 @@ public class SpiritController : MonoBehaviour
 
             if (emergeDist > emergeRange)
             {
-                if (TryAutoChainEnemyInRange())
+                if (!_enemy.IsWormAtLastPoint && TryAutoChainEnemyInRange())
                 {
                     return;
                 }
@@ -706,8 +719,14 @@ public class SpiritController : MonoBehaviour
         float distance = toEnemy.magnitude;
         float effectiveRange = GetEffectiveAttackRange(_enemy);
 
-        if (_enemy.IsWormAtLastPoint && distance > effectiveRange)
+        if (_enemy.IsWormAtLastPoint)
         {
+            if (distance <= effectiveRange)
+            {
+                ExecuteRangedAttackAtCurrentPosition(toEnemy, distance);
+                return;
+            }
+
             if (!_hasReachedShoreWaitSpot)
             {
                 UnregisterAttacker();
@@ -716,7 +735,7 @@ public class SpiritController : MonoBehaviour
                     return;
             }
 
-            UnregisterAttacker(); // A shore position is not itself permission to fire out of range.
+            ExecuteRangedAttackAtCurrentPosition(toEnemy, distance);
             return;
         }
 
@@ -1017,6 +1036,7 @@ public class SpiritController : MonoBehaviour
 
     public void TriggerAnimationProjectileRelease()
     {
+        if (PhaseManager.Instance != null && !PhaseManager.Instance.SimulationAllowed) return;
         if (Time.timeScale <= 0f) return;
         if (!_hasPendingShot) return;
 
@@ -1028,7 +1048,19 @@ public class SpiritController : MonoBehaviour
 
         if (target == null || !target.IsTargetableBySpirit) return;
 
-        SpiritProjectile prefab = _view != null ? _view.ProjectilePrefab : null;
+        float aoeRadius = isSpecial ? _specialAttackAoERadius : 0f;
+        float aoeDamageMultiplier = _specialAoEDamageMultiplier;
+
+        if (isSpecial && _view != null && _view.UseTargetVfxForSpecialAttack && _view.SpecialAttackVfxPrefab != null)
+        {
+            SpawnTargetSpecialVfx(target, damage, aoeRadius, aoeDamageMultiplier);
+            return;
+        }
+
+        SpiritProjectile prefab = (isSpecial && _view != null && _view.SpecialProjectilePrefab != null)
+            ? _view.SpecialProjectilePrefab
+            : (_view != null ? _view.ProjectilePrefab : null);
+
         if (prefab != null)
         {
             Transform spawnPoint = _view.ProjectileSpawnPoint;
@@ -1039,14 +1071,67 @@ public class SpiritController : MonoBehaviour
                 : transform.rotation;
 
             SpiritProjectile projectile = Instantiate(prefab, spawnPoint.position, rotation);
-            projectile.Initialize(target, damage, scale);
+            projectile.Initialize(target, damage, scale, Element, aoeRadius, aoeDamageMultiplier);
+
+            if (isSpecial && _view != null && _view.SpecialProjectileAttachedVfxPrefab != null)
+            {
+                GameObject attachedVfx = Instantiate(_view.SpecialProjectileAttachedVfxPrefab, projectile.transform);
+                attachedVfx.transform.localPosition = _view.SpecialProjectileVfxPositionOffset;
+                attachedVfx.transform.localRotation = Quaternion.Euler(_view.SpecialProjectileVfxRotationOffset);
+
+                float vfxScale = _view.SpecialProjectileVfxScale;
+                if (!Mathf.Approximately(vfxScale, 1f))
+                {
+                    attachedVfx.transform.localScale *= Mathf.Max(0.05f, vfxScale);
+                }
+            }
+
             AudioManager.Instance.PlaySpiritAttack(Element, isSpecial, spawnPoint.position);
         }
         else
         {
-            target.TakeDamage(damage, transform.position);
+            Vector3 center = target.transform.position;
+            target.TakeDamage(damage, transform.position, Element);
+            if (aoeRadius > 0f)
+            {
+                SpiritProjectile.ApplyAreaDamage(center, target, damage * aoeDamageMultiplier, aoeRadius, Element);
+            }
             AudioManager.Instance.PlaySpiritAttack(Element, isSpecial, transform.position);
         }
+    }
+
+    private void SpawnTargetSpecialVfx(EnemyController target, float damage, float aoeRadius, float aoeDamageMultiplier)
+    {
+        Vector3 offset = _view.SpecialVfxPositionOffset;
+        Vector3 spawnPos = target.transform.position + offset;
+        Quaternion spawnRot = Quaternion.Euler(_view.SpecialVfxRotationOffset);
+
+        GameObject vfxInstance = Instantiate(_view.SpecialAttackVfxPrefab, spawnPos, spawnRot);
+        float vfxScale = _view.SpecialVfxScale;
+        if (!Mathf.Approximately(vfxScale, 1f))
+        {
+            vfxInstance.transform.localScale *= Mathf.Max(0.05f, vfxScale);
+        }
+
+        SpecialAttackVfxRunner runner = vfxInstance.GetComponent<SpecialAttackVfxRunner>();
+        if (runner == null)
+            runner = vfxInstance.AddComponent<SpecialAttackVfxRunner>();
+
+        runner.Initialize(
+            target: target,
+            damage: damage,
+            attackerElement: Element,
+            hitSourcePosition: transform.position,
+            positionOffset: offset,
+            followTarget: _view.SpecialVfxFollowTarget,
+            damageDelay: _view.SpecialVfxDamageDelay,
+            customDestroyDuration: _view.SpecialVfxDestroyDuration,
+            aoeRadius: aoeRadius,
+            aoeDamageMultiplier: aoeDamageMultiplier
+        );
+
+        if (AudioManager.Instance != null)
+            AudioManager.Instance.PlaySpiritAttack(Element, true, spawnPos);
     }
 
     private void FaceDirection(Vector3 flatDirection)

@@ -135,8 +135,8 @@ TextureImporter:
   assetBundleVariant: 
 AssetOrigin:
   serializedVersion: 1
-  productId: 398182
-  packageName: Wind VFX - URP
-  packageVersion: 1.0
-  assetPath: Assets/Vefects/Wind VFX URP/_ Extra/Textures/Vefects_Smoke_Bombs_VFX_Extra_01.tga
-  uploadId: 972086
+  productId: 242574
+  packageName: Trails VFX - URP
+  packageVersion: 1.0.20251
+  assetPath: Assets/_Project/Art/VFX/Vefects/Wind VFX URP/_ Extra/Textures/Vefects_Smoke_Bombs_VFX_Extra_01.tga
+  uploadId: 770211

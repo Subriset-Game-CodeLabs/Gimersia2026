@@ -8,6 +8,36 @@ public class SpiritView : MonoBehaviour
     [SerializeField] private SpiritProjectile _projectilePrefab;
     [SerializeField] private Transform _projectileSpawnPoint;
 
+    [Header("Special Attack Custom VFX di Posisi Musuh (Water & Lightning)")]
+    [Tooltip("Aktifkan jika Special Attack Spirit ini memunculkan Prefab VFX di posisi musuh (bukan menembakkan projectile).")]
+    [SerializeField] private bool _useTargetVfxForSpecialAttack = false;
+    [Tooltip("Prefab VFX yang akan muncul di posisi musuh saat Special Attack.")]
+    [SerializeField] private GameObject _specialAttackVfxPrefab;
+    [Tooltip("Offset posisi kemunculan VFX dari posisi musuh (isi Y negatif untuk menurunkan posisi lebih ke bawah, serta X/Z jika perlu).")]
+    [SerializeField] private Vector3 _specialVfxPositionOffset = new Vector3(0f, -0.25f, 0f);
+    [Tooltip("Offset rotasi (Euler XYZ) untuk Prefab VFX saat muncul.")]
+    [SerializeField] private Vector3 _specialVfxRotationOffset = Vector3.zero;
+    [Tooltip("Skala ukuran Prefab VFX Special Attack.")]
+    [SerializeField, Min(0.05f)] private float _specialVfxScale = 1f;
+    [Tooltip("Jika aktif, posisi VFX terus mengikuti musuh selama animasi VFX berlangsung.")]
+    [SerializeField] private bool _specialVfxFollowTarget = true;
+    [Tooltip("Jeda waktu (detik) setelah VFX muncul sebelum musuh terkena damage (sesuaikan dengan awalan animasi VFX).")]
+    [SerializeField, Min(0f)] private float _specialVfxDamageDelay = 0.5f;
+    [Tooltip("Detik ke berapa Prefab VFX langsung di-Destroy setelah muncul (misal animasi 2 detik, isi 1 agar langsung hancur di detik ke-1). Isi 0 agar otomatis mengikuti durasi penuh ParticleSystem / Animator.")]
+    [SerializeField, Min(0f)] private float _specialVfxDestroyDuration = 0f;
+
+    [Header("Special Attack Projectile Override (Fire)")]
+    [Tooltip("Opsional: Prefab proyektil khusus untuk Special Attack. Kosongkan jika tetap memakai Projectile Prefab utama.")]
+    [SerializeField] private SpiritProjectile _specialProjectilePrefab;
+    [Tooltip("Prefab VFX (misal api membara) yang ditempelkan ke proyektil saat Special Attack.")]
+    [SerializeField] private GameObject _specialProjectileAttachedVfxPrefab;
+    [Tooltip("Offset posisi lokal VFX terhadap titik tengah proyektil.")]
+    [SerializeField] private Vector3 _specialProjectileVfxPositionOffset = Vector3.zero;
+    [Tooltip("Rotasi lokal VFX terhadap proyektil. Default (-90, 0, 0) memutar arah atas (+Y) kobaran api agar menghadap ke belakang (ke arah Spirit).")]
+    [SerializeField] private Vector3 _specialProjectileVfxRotationOffset = new Vector3(-90f, 0f, 0f);
+    [Tooltip("Skala ukuran VFX yang menempel pada proyektil Special Attack.")]
+    [SerializeField, Min(0.05f)] private float _specialProjectileVfxScale = 1f;
+
     [Header("Selection Indicators")]
     [SerializeField] private GameObject _selectionRing;
     [SerializeField] private GameObject _selectionTriangleIndicator;
@@ -30,6 +60,22 @@ public class SpiritView : MonoBehaviour
     public ElementType Element => _element;
     public SpiritProjectile ProjectilePrefab => _projectilePrefab;
     public Transform ProjectileSpawnPoint => _projectileSpawnPoint != null ? _projectileSpawnPoint : transform;
+
+    public bool UseTargetVfxForSpecialAttack => _useTargetVfxForSpecialAttack;
+    public GameObject SpecialAttackVfxPrefab => _specialAttackVfxPrefab;
+    public Vector3 SpecialVfxPositionOffset => _specialVfxPositionOffset;
+    public Vector3 SpecialVfxRotationOffset => _specialVfxRotationOffset;
+    public float SpecialVfxScale => _specialVfxScale;
+    public bool SpecialVfxFollowTarget => _specialVfxFollowTarget;
+    public float SpecialVfxDamageDelay => _specialVfxDamageDelay;
+    public float SpecialVfxDestroyDuration => _specialVfxDestroyDuration;
+
+    public SpiritProjectile SpecialProjectilePrefab => _specialProjectilePrefab;
+    public GameObject SpecialProjectileAttachedVfxPrefab => _specialProjectileAttachedVfxPrefab;
+    public Vector3 SpecialProjectileVfxPositionOffset => _specialProjectileVfxPositionOffset;
+    public Vector3 SpecialProjectileVfxRotationOffset => _specialProjectileVfxRotationOffset;
+    public float SpecialProjectileVfxScale => _specialProjectileVfxScale;
+
     public bool IsSelected { get; private set; }
 
     public event Action<bool> OnSelectionChanged;

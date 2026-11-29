@@ -235,6 +235,7 @@ public class TreeElementTurret : MonoBehaviour
     private void Update()
     {
         // A ready volley must not fire just because its cooldown was already zero.
+        if (PhaseManager.Instance != null && !PhaseManager.Instance.SimulationAllowed) return;
         if (Time.timeScale <= 0f) return;
         if (!_isCombatActive) return;
 

@@ -49,6 +49,7 @@ public class EnemyProjectile : MonoBehaviour
 
     private void Update()
     {
+        if (PhaseManager.Instance != null && !PhaseManager.Instance.SimulationAllowed) return;
         if (Time.timeScale <= 0f) return;
         if (!_launched || _retired) return;
         if (_target == null || !_target.IsTargetable)

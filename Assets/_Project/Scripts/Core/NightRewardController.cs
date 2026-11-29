@@ -50,6 +50,7 @@ public sealed class NightRewardController : MonoBehaviour
     {
         if (!isActiveAndEnabled) return Error("Enable NightRewardController before completing a night.");
         if (_phases == null) _phases = PhaseManager.Instance;
+        if (_phases != null && !_phases.IsRunPlaying) return false;
         if (_phases == null || _phases.Rewards != this || _phases.CurrentPhase != PhaseType.RewardSelection) return false;
         if (_hud == null || !_hud.IsConfiguredFor(this)) return Error("Assign an enabled BuffSelectionHUD with three configured distinct cards and an active host outside its panel.");
         if (!_selecting)

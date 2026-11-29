@@ -15,6 +15,8 @@ public class CameraFocus : MonoBehaviour
 
     public void FocusOn(Vector3 worldPoint)
     {
+        if (IslandSpawner.IsIntroInProgress) return;
+
         // Where the camera currently looks on the ground plane.
         Plane ground = new Plane(Vector3.up, Vector3.zero);
         Ray ray = new Ray(transform.position, transform.forward);

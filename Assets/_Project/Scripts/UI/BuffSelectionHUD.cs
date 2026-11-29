@@ -110,7 +110,7 @@ public sealed class BuffSelectionHUD : MonoBehaviour
         _confirmButton.interactable = false;
         try
         {
-            if (!_controller.TryChoose(index)) Show();
+            if (!_controller.TryChoose(index) && _controller.IsSelecting) Show();
         }
         finally { _submitting = false; }
     }

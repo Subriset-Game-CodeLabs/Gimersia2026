@@ -52,8 +52,22 @@ public class EnemyController : MonoBehaviour
     [SerializeField] private float _seaSubmergeDepth = 1.35f;
     [SerializeField] private float _halfBodyAboveWaterOffset = 0.45f;
     [SerializeField] private float _jumpArcHeight = 0.95f;
-    [SerializeField, Min(0.15f)] private float _jumpDuration = 0.75f;
+    [SerializeField, Min(0.15f)] private float _jumpDuration = 0.85f;
     [SerializeField, Min(0.3f)] private float _shoreJumpTriggerDistance = 1.55f;
+    [Tooltip("Nama state Jump di Animator Controller agar langsung diputar tanpa menunggu Exit Time.")]
+    [SerializeField] private string _jumpStateName = "Jump";
+    [Tooltip("Menyesuaikan kecepatan animasi Jump (28 frame / 78 frame) agar selesai tepat saat menyentuh daratan.")]
+    [SerializeField] private bool _syncJumpAnimationToDuration = true;
+
+    [Header("Timing Frame Serangan (Animation Event / Frame)")]
+    [Tooltip("Gunakan Animation Event 'OnAttackHit' pada clip animasi (berlaku untuk Melee maupun Ranged seperti Bat).")]
+    [SerializeField] private bool _useAnimationEvent = true;
+    [Tooltip("Aktifkan jika musuh Ranged tidak memakai Animation Event dan ingin memakai nomor frame di bawah.")]
+    [SerializeField] private bool _delayRangedProjectileToHitFrame = false;
+    [Tooltip("Nomor frame pada animasi Basic Attack saat hit/tembakan terjadi (dipakai jika clip belum memiliki Animation Event).")]
+    [SerializeField, Min(0)] private int _basicAttackHitFrame = 12;
+    [Tooltip("Nomor frame pada animasi Special Attack (AttackIndex = 1) saat hit/tembakan terjadi.")]
+    [SerializeField, Min(0)] private int _specialAttackHitFrame = 18;
 
     [Header("Pengaturan Worm (SpawnPoint -> DirectionPoint -> LastPoint)")]
     [Tooltip("Jumlah kemunculan minimum Worm di DirectionPoint sebelum pindah ke LastPoint.")]
@@ -90,6 +104,7 @@ public class EnemyController : MonoBehaviour
     public bool IsWormAtLastPoint => IsWorm && _wormStage == WormStage.LastPoint;
     public int AttackerCount => _attackers.Count;
     public event Action<EnemyController> OnDied;
+    public event Action<EnemyController> OnDeathStarted;
 
     public bool IsOffIslandOrFlying
     {
@@ -147,11 +162,23 @@ public class EnemyController : MonoBehaviour
     private float _nextTargetSearch;
     private float _phaseTimer;
     private float _staggerTimer;
+    private float _jumpClipLength = -1f;
+    private float _maxAttackClipLength = -1f;
+    private bool _hasAttackHitAnimationEvent;
     private bool _hasMovePath;
     private bool _deathStarted;
     private bool _deathNotified;
     private bool _isHovered;
     private bool _isHiddenUnderwater;
+
+    // Pending attack hit frame state (Melee & Ranged)
+    private bool _hasPendingAttackHit;
+    private bool _pendingAttackIsRanged;
+    private int _pendingAttackHitFrame;
+    private float _pendingAttackDamage;
+    private TreeNode _pendingAttackTarget;
+    private bool _pendingAttackEnteredAttackState;
+    private float _pendingAttackSafetyTimer;
 
     // Jump arc state
     private Vector3 _jumpStartPos;
@@ -185,6 +212,11 @@ public class EnemyController : MonoBehaviour
         if (_animator == null)
             _animator = GetComponentInChildren<Animator>();
 
+        if (_animator != null && _animator.GetComponent<EnemyAnimationEvents>() == null)
+            _animator.gameObject.AddComponent<EnemyAnimationEvents>();
+
+        CacheAnimatorClipMetadata();
+
         _hpBar = GetComponent<EnemyHPBar>();
         if (_hpBar == null) _hpBar = gameObject.AddComponent<EnemyHPBar>();
 
@@ -192,6 +224,39 @@ public class EnemyController : MonoBehaviour
         if (_visualFeedback == null) _visualFeedback = gameObject.AddComponent<EnemyVisualFeedback>();
 
         if (_agent != null) _agent.enabled = false;
+    }
+
+    private void CacheAnimatorClipMetadata()
+    {
+        _jumpClipLength = -1f;
+        _maxAttackClipLength = -1f;
+        _hasAttackHitAnimationEvent = false;
+
+        if (_animator == null || _animator.runtimeAnimatorController == null) return;
+
+        AnimationClip[] clips = _animator.runtimeAnimatorController.animationClips;
+        for (int i = 0; i < clips.Length; i++)
+        {
+            AnimationClip clip = clips[i];
+            if (clip == null) continue;
+
+            if (_jumpClipLength < 0f && clip.name.IndexOf("jump", StringComparison.OrdinalIgnoreCase) >= 0)
+            {
+                _jumpClipLength = clip.length;
+            }
+
+            if (ClipHasAttackHitEvent(clip))
+            {
+                _hasAttackHitAnimationEvent = true;
+                if (clip.length > _maxAttackClipLength)
+                    _maxAttackClipLength = clip.length;
+            }
+            else if (clip.name.IndexOf("attack", StringComparison.OrdinalIgnoreCase) >= 0)
+            {
+                if (clip.length > _maxAttackClipLength)
+                    _maxAttackClipLength = clip.length;
+            }
+        }
     }
 
     private void OnEnable()
@@ -209,9 +274,9 @@ public class EnemyController : MonoBehaviour
         if (this == null || _deathNotified) return;
 
         ClearItemStatus();
+        ClearPendingAttackHit();
         DisableAgent();
         Definition = definition;
-        // Spawn snapshot: later selections never resize or heal an existing enemy.
         float baseHp = definition != null ? Mathf.Max(0f, definition.MaxHp) : 0f;
         float hpFactor = StageBuffs != null ? StageBuffs.RemainingFraction(BuffType.EnemyMaxHpReduction) : 1f;
         MaxHp = baseHp > 0f ? Mathf.Max(Mathf.Min(1f, baseHp), baseHp * hpFactor) : 0f;
@@ -411,13 +476,30 @@ public class EnemyController : MonoBehaviour
         RestoreAfterFreeze();
     }
 
+    private void ClearPendingAttackHit()
+    {
+        _hasPendingAttackHit = false;
+        _pendingAttackIsRanged = false;
+        _pendingAttackHitFrame = 0;
+        _pendingAttackDamage = 0f;
+        _pendingAttackTarget = null;
+        _pendingAttackEnteredAttackState = false;
+        _pendingAttackSafetyTimer = 0f;
+    }
+
     public void TakeDamage(float amount)
     {
-        TakeDamage(amount, transform.position - transform.forward);
+        TakeDamage(amount, transform.position - transform.forward, ElementType.None);
     }
 
     public void TakeDamage(float amount, Vector3 hitSourcePosition)
     {
+        TakeDamage(amount, hitSourcePosition, ElementType.None);
+    }
+
+    public void TakeDamage(float amount, Vector3 hitSourcePosition, ElementType attackerElement)
+    {
+        if (PhaseManager.Instance != null && !PhaseManager.Instance.SimulationAllowed) return;
         if (this == null || !isActiveAndEnabled || !IsTargetableBySpirit || _deathStarted || !IsFinite(amount) || amount <= 0f)
             return;
 
@@ -427,7 +509,8 @@ public class EnemyController : MonoBehaviour
         if (_visualFeedback != null)
         {
             GameObject hitVfx = Definition != null ? Definition.HitVfxPrefab : null;
-            _visualFeedback.PlayHitFeedback(hitSourcePosition, hitVfx);
+            bool isWeaknessHit = IsWeakToElement(attackerElement);
+            _visualFeedback.PlayHitFeedback(hitSourcePosition, hitVfx, isWeaknessHit);
         }
 
         if (IsAlive)
@@ -440,10 +523,22 @@ public class EnemyController : MonoBehaviour
         BeginDeathSequence();
     }
 
+    private bool IsWeakToElement(ElementType attackerElement)
+    {
+        if (attackerElement == ElementType.None || Definition == null) return false;
+        TreeRegistry registry = TreeRegistry.Instance;
+        ElementSettings settings = registry != null ? registry.Settings : null;
+        if (settings == null) return false;
+
+        return Definition.GetDamageMultiplierFrom(attackerElement, settings) > 1.01f;
+    }
+
     private void BeginDeathSequence()
     {
         ClearItemStatus();
+        ClearPendingAttackHit();
         _deathStarted = true;
+        OnDeathStarted?.Invoke(this);
         _isHovered = false;
         _isHiddenUnderwater = false;
         State = EnemyState.Idle;
@@ -464,6 +559,7 @@ public class EnemyController : MonoBehaviour
         SetAnimSpeed(0f);
         if (_animator != null)
         {
+            _animator.speed = 1f;
             _animator.ResetTrigger(AnimAttackHash);
             _animator.ResetTrigger(AnimJumpHash);
             _animator.SetTrigger(AnimLoseHash);
@@ -482,6 +578,7 @@ public class EnemyController : MonoBehaviour
     private void OnDisable()
     {
         ClearItemStatus();
+        ClearPendingAttackHit();
         ActiveEnemies.Remove(this);
         SetTargetTree(null);
         _attackers.Clear();
@@ -495,6 +592,7 @@ public class EnemyController : MonoBehaviour
         SetTargetTree(null);
         _attackers.Clear();
         OnDied = null;
+        OnDeathStarted = null;
     }
 
     private void Update()
@@ -508,9 +606,15 @@ public class EnemyController : MonoBehaviour
             return;
         }
 
+        if (PhaseManager.Instance != null && !PhaseManager.Instance.SimulationAllowed)
+        {
+            DisableAgent();
+            return;
+        }
         if (!IsAlive) return;
         if (UpdateItemFreeze()) return;
 
+        UpdatePendingAttackHit();
         _attackCooldown = Mathf.Max(0f, _attackCooldown - Time.deltaTime);
 
         if (_staggerTimer > 0f)
@@ -553,6 +657,131 @@ public class EnemyController : MonoBehaviour
         }
 
         UpdateCombatHighlight();
+    }
+
+    public void OnAttackHitAnimationEvent()
+    {
+        if (PhaseManager.Instance != null && !PhaseManager.Instance.SimulationAllowed) return;
+        if (!IsAlive || IsFrozen) return;
+
+        if (_hasPendingAttackHit)
+        {
+            ExecutePendingAttackHit();
+            return;
+        }
+
+        if (Definition == null || _target == null || !_target.IsEnemyTargetable) return;
+
+        float finalDamage = Definition.Damage
+            * (StageBuffs != null ? StageBuffs.RemainingFraction(BuffType.EnemyDamageReduction) : 1f);
+
+        if (Definition.ApproachType == EnemyApproachType.Ranged)
+        {
+            SpawnAndLaunchProjectile(_target, finalDamage);
+            return;
+        }
+
+        if (AudioManager.Instance != null)
+            AudioManager.Instance.PlayEnemyAttackMelee(transform.position);
+        _target.Data.TakeDamage(finalDamage, this);
+    }
+
+    private void UpdatePendingAttackHit()
+    {
+        if (!_hasPendingAttackHit) return;
+
+        _pendingAttackSafetyTimer -= Time.deltaTime;
+        if (_pendingAttackSafetyTimer <= 0f)
+        {
+            ExecutePendingAttackHit();
+            return;
+        }
+
+        if (_animator == null)
+        {
+            ExecutePendingAttackHit();
+            return;
+        }
+
+        AnimatorStateInfo stateInfo = _animator.GetCurrentAnimatorStateInfo(0);
+        AnimatorClipInfo[] clipInfos = _animator.GetCurrentAnimatorClipInfo(0);
+        AnimationClip activeClip = (clipInfos != null && clipInfos.Length > 0) ? clipInfos[0].clip : null;
+
+        bool hasEventOnClip = _useAnimationEvent && ClipHasAttackHitEvent(activeClip);
+        bool isAttackClip = hasEventOnClip || (activeClip != null &&
+            activeClip.name.IndexOf("attack", StringComparison.OrdinalIgnoreCase) >= 0);
+
+        if (!isAttackClip)
+        {
+            // Jika sebelumnya sudah masuk state Attack lalu keluar lagi sebelum frame tercapai, langsung eksekusi
+            if (_pendingAttackEnteredAttackState && !_animator.IsInTransition(0))
+            {
+                ExecutePendingAttackHit();
+            }
+            return;
+        }
+
+        _pendingAttackEnteredAttackState = true;
+
+        // Jika clip ini sudah punya Animation Event 'OnAttackHit', tunggu event tersebut agar 100% sinkron
+        if (hasEventOnClip)
+            return;
+
+        float totalFrames = Mathf.Max(1f, activeClip.length * activeClip.frameRate);
+        float targetNormalizedTime = Mathf.Clamp01(_pendingAttackHitFrame / totalFrames);
+        float currentNormalizedTime = stateInfo.normalizedTime % 1f;
+
+        if (stateInfo.normalizedTime >= targetNormalizedTime ||
+            (stateInfo.normalizedTime >= 1f && currentNormalizedTime >= targetNormalizedTime))
+        {
+            ExecutePendingAttackHit();
+        }
+    }
+
+    private static bool ClipHasAttackHitEvent(AnimationClip clip)
+    {
+        if (clip == null) return false;
+        AnimationEvent[] events = clip.events;
+        for (int i = 0; i < events.Length; i++)
+        {
+            if (events[i].functionName == nameof(EnemyAnimationEvents.OnAttackHit))
+                return true;
+        }
+        return false;
+    }
+
+    private void ExecutePendingAttackHit()
+    {
+        bool isRanged = _pendingAttackIsRanged;
+        TreeNode target = _pendingAttackTarget != null && _pendingAttackTarget.IsEnemyTargetable
+            ? _pendingAttackTarget
+            : _target;
+        float damage = _pendingAttackDamage;
+        ClearPendingAttackHit();
+
+        if (target == null || !target.IsEnemyTargetable) return;
+
+        if (isRanged)
+        {
+            SpawnAndLaunchProjectile(target, damage);
+            return;
+        }
+
+        if (AudioManager.Instance != null)
+            AudioManager.Instance.PlayEnemyAttackMelee(transform.position);
+        target.Data.TakeDamage(damage, this);
+    }
+
+    private void SpawnAndLaunchProjectile(TreeNode target, float damage)
+    {
+        if (Definition == null || Definition.ProjectilePrefab == null || target == null || !target.IsEnemyTargetable)
+            return;
+
+        Vector3 origin = _firePoint != null ? _firePoint.position : transform.position + Vector3.up * 0.9f;
+        EnemyProjectile projectile = Instantiate(Definition.ProjectilePrefab, origin, transform.rotation);
+        projectile.Launch(target, damage, Definition.ProjectileSpeed, Definition.ProjectileLifetime, this);
+        if (AudioManager.Instance != null)
+            AudioManager.Instance.PlayEnemyAttackRanged(origin);
     }
 
     // =========================================================================
@@ -690,15 +919,38 @@ public class EnemyController : MonoBehaviour
 
         if (_animator != null)
         {
+            float duration = Mathf.Max(0.15f, _jumpDuration);
+            if (_syncJumpAnimationToDuration && _jumpClipLength > 0.01f)
+            {
+                _animator.speed = _jumpClipLength / duration;
+            }
+            else
+            {
+                _animator.speed = 1f;
+            }
+
             _animator.ResetTrigger(AnimAttackHash);
-            _animator.SetTrigger(AnimJumpHash);
+            _animator.ResetTrigger(AnimJumpHash);
+
+            int jumpStateHash = !string.IsNullOrWhiteSpace(_jumpStateName)
+                ? Animator.StringToHash(_jumpStateName)
+                : 0;
+
+            if (jumpStateHash != 0 && _animator.HasState(0, jumpStateHash))
+            {
+                _animator.CrossFadeInFixedTime(jumpStateHash, 0.05f, 0, 0f);
+            }
+            else
+            {
+                _animator.SetTrigger(AnimJumpHash);
+            }
         }
     }
 
     private void UpdateIslandJump()
     {
         _phaseTimer += Time.deltaTime;
-        float t = Mathf.Clamp01(_phaseTimer / Mathf.Max(0.1f, _jumpDuration));
+        float t = Mathf.Clamp01(_phaseTimer / Mathf.Max(0.15f, _jumpDuration));
 
         Vector3 pos = Vector3.Lerp(_jumpStartPos, _jumpEndPos, t);
         pos.y += Mathf.Sin(t * Mathf.PI) * _jumpArcHeight;
@@ -708,6 +960,9 @@ public class EnemyController : MonoBehaviour
         if (t >= 1f)
         {
             transform.position = _jumpEndPos;
+            if (_animator != null)
+                _animator.speed = 1f;
+
             AttachNavMeshOnIsland(_jumpEndPos);
             _phase = BehaviorPhase.AmphibiousOnIsland;
             SetAnimSpeed(1f);
@@ -1039,13 +1294,10 @@ public class EnemyController : MonoBehaviour
     // =========================================================================
     private void PerformMeleeOrRangedAttack()
     {
-        if (IsFrozen || _attackCooldown > 0f || _target == null || !_target.IsEnemyTargetable) return;
+        if (IsFrozen || _hasPendingAttackHit || _attackCooldown > 0f || _target == null || !_target.IsEnemyTargetable) return;
 
         float attackRate = StageBuffs != null ? StageBuffs.RemainingFraction(BuffType.EnemyAttackSpeedReduction) : 1f;
-        // A zero attack rate cannot start a swing. Saturation keeps tiny rates finite.
         if (attackRate <= 0f) return;
-        _attackCooldown = (float)Math.Min(float.MaxValue,
-            (double)Mathf.Max(0.05f, Definition.AttackInterval) / attackRate);
 
         int attackIndex = 0;
         float finalDamage = Definition.Damage
@@ -1060,24 +1312,37 @@ public class EnemyController : MonoBehaviour
             finalDamage *= Definition.SpecialAttackDamageMultiplier;
         }
 
+        _attackCooldown = (float)Math.Min(float.MaxValue,
+            (double)Mathf.Max(0.05f, Definition.AttackInterval) / attackRate);
+
         if (_animator != null)
         {
             _animator.SetInteger(AnimAttackIndexHash, attackIndex);
             _animator.SetTrigger(AnimAttackHash);
         }
 
-        if (Definition.ApproachType == EnemyApproachType.Ranged)
+        bool isRanged = Definition.ApproachType == EnemyApproachType.Ranged;
+        if (isRanged)
         {
             if (Definition.ProjectilePrefab == null) return;
-            Vector3 origin = _firePoint != null ? _firePoint.position : transform.position + Vector3.up * 0.9f;
-            EnemyProjectile projectile = Instantiate(Definition.ProjectilePrefab, origin, transform.rotation);
-            projectile.Launch(_target, finalDamage, Definition.ProjectileSpeed, Definition.ProjectileLifetime, this);
-            AudioManager.Instance.PlayEnemyAttackRanged(origin);
-            return;
+
+            bool syncRangedShot = (_useAnimationEvent && _hasAttackHitAnimationEvent) || _delayRangedProjectileToHitFrame;
+            if (!syncRangedShot)
+            {
+                SpawnAndLaunchProjectile(_target, finalDamage);
+                return;
+            }
         }
 
-        AudioManager.Instance.PlayEnemyAttackMelee(transform.position);
-        _target.Data.TakeDamage(finalDamage, this);
+        float maxClipDuration = _maxAttackClipLength > 0.1f ? _maxAttackClipLength + 0.5f : 4.5f;
+
+        _hasPendingAttackHit = true;
+        _pendingAttackIsRanged = isRanged;
+        _pendingAttackHitFrame = attackIndex == 1 ? _specialAttackHitFrame : _basicAttackHitFrame;
+        _pendingAttackDamage = finalDamage;
+        _pendingAttackTarget = _target;
+        _pendingAttackEnteredAttackState = false;
+        _pendingAttackSafetyTimer = Mathf.Max(maxClipDuration, _attackCooldown + 0.5f);
     }
 
     // =========================================================================
