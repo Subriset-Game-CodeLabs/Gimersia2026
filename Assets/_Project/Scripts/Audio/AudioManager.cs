@@ -348,6 +348,29 @@ public class AudioManager : MonoBehaviour
     public void PlayPhaseNightStart() => PlaySfx(_library != null ? _library.phaseNightStart : null);
     public void PlayNightCleared() => PlaySfx(_library != null ? _library.nightCleared : null);
 
+    public void PlayNightCountdownTick(bool urgent = false)
+    {
+        if (_library == null) return;
+        if (urgent && _library.nightCountdownUrgent != null && _library.nightCountdownUrgent.HasClip)
+        {
+            PlaySfx(_library.nightCountdownUrgent);
+            return;
+        }
+        PlaySfx(_library.nightCountdownTick, urgent ? 1.15f : 1f);
+    }
+
+    public void PlayResultVictory()
+    {
+        StopMusic(0.6f);
+        PlaySfx(_library != null ? _library.resultVictory : null);
+    }
+
+    public void PlayResultLose()
+    {
+        StopMusic(0.6f);
+        PlaySfx(_library != null ? _library.resultLose : null);
+    }
+
     public void PlayTileHover(Vector3 worldPos) => PlaySfxAt(_library != null ? _library.tileHover : null, worldPos);
     public void PlayTileCommandClick(Vector3 worldPos) => PlaySfxAt(_library != null ? _library.tileCommandClick : null, worldPos);
     public void PlayBlockCleaningTick(Vector3 worldPos) => PlaySfxAt(_library != null ? _library.blockCleaningTick : null, worldPos);
@@ -481,4 +504,44 @@ public class AudioManager : MonoBehaviour
     public void PlayEnemyProjectileHit(Vector3 worldPos) => PlaySfxAt(_library != null ? _library.enemyProjectileHit : null, worldPos);
     public void PlayEnemyHit(Vector3 worldPos) => PlaySfxAt(_library != null ? _library.enemyHit : null, worldPos);
     public void PlayEnemyDeath(Vector3 worldPos) => PlaySfxAt(_library != null ? _library.enemyDeath : null, worldPos);
+
+    // =========================================================================
+    // HELPER ITEM CONSUMABLE SFX
+    // =========================================================================
+    public void PlayItemFreeze(Vector3 worldPos) => PlaySfxAt(_library != null ? _library.itemFreeze : null, worldPos);
+    public void PlayItemBomb(Vector3 worldPos) => PlaySfxAt(_library != null ? _library.itemBomb : null, worldPos);
+    public void PlayItemInstantGrowth(Vector3 worldPos) => PlaySfxAt(_library != null ? _library.itemInstantGrowth : null, worldPos);
+    public void PlayItemTreeShield(Vector3 worldPos) => PlaySfxAt(_library != null ? _library.itemTreeShield : null, worldPos);
+    public void PlayItemHaste() => PlaySfx(_library != null ? _library.itemHaste : null);
+    public void PlayItemPower() => PlaySfx(_library != null ? _library.itemPower : null);
+
+    public void PlayItemEffect(ItemEffectType effect, Vector3? worldPos = null)
+    {
+        if (_library == null) return;
+        switch (effect)
+        {
+            case ItemEffectType.AreaFreeze:
+                if (worldPos.HasValue) PlaySfxAt(_library.itemFreeze, worldPos.Value);
+                else PlaySfx(_library.itemFreeze);
+                break;
+            case ItemEffectType.AreaDamage:
+                if (worldPos.HasValue) PlaySfxAt(_library.itemBomb, worldPos.Value);
+                else PlaySfx(_library.itemBomb);
+                break;
+            case ItemEffectType.InstantGrowth:
+                if (worldPos.HasValue) PlaySfxAt(_library.itemInstantGrowth, worldPos.Value);
+                else PlaySfx(_library.itemInstantGrowth);
+                break;
+            case ItemEffectType.TreeInvulnerability:
+                if (worldPos.HasValue) PlaySfxAt(_library.itemTreeShield, worldPos.Value);
+                else PlaySfx(_library.itemTreeShield);
+                break;
+            case ItemEffectType.TeamHaste:
+                PlaySfx(_library.itemHaste);
+                break;
+            case ItemEffectType.TeamEmpowerment:
+                PlaySfx(_library.itemPower);
+                break;
+        }
+    }
 }

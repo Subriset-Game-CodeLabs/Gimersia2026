@@ -149,6 +149,11 @@ public class WinLoseChecker : MonoBehaviour
         _pendingResult = RunResult.Playing;
         _ownsSlowMotion = false; // Transfer the clock to the terminal result/SceneFlow.
         Debug.Log($"[Run] Result: {result}");
+        if (AudioManager.Instance != null)
+        {
+            if (result == RunResult.Won) AudioManager.Instance.PlayResultVictory();
+            else if (result == RunResult.Lost) AudioManager.Instance.PlayResultLose();
+        }
         Time.timeScale = 0f; // ResultHud displays the end screen; SceneFlow restores timeScale on restart/menu.
         OnResult?.Invoke(result);
     }

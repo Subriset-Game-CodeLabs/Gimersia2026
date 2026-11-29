@@ -12,6 +12,10 @@ public sealed class NightCountdownUI : MonoBehaviour
     [SerializeField] private TMP_Text _countdownText;
     [SerializeField] private Image _moonIcon;
     [SerializeField, Min(1)] private int _warningThresholdSeconds = 10;
+    [Tooltip("SFX hitung mundur hanya diputar pada N detik terakhir menjelang malam.")]
+    [SerializeField, Min(1)] private int _soundThresholdSeconds = 5;
+    [Tooltip("SFX hitung mundur utama (nada tegas) pada N detik terakhir menjelang malam.")]
+    [SerializeField, Min(1)] private int _urgentSoundThresholdSeconds = 5;
     [Tooltip("TMP numeric format: use {0} for remaining seconds, e.g. Night in {0}…")]
     [SerializeField] private string _countdownFormat = "Night in {0}…";
     [FormerlySerializedAs("_blinkNumbers")]
@@ -326,6 +330,8 @@ public sealed class NightCountdownUI : MonoBehaviour
             _pulseElapsed = 0f;
             _countdownText.SetText(_countdownFormat, seconds);
             _countdownText.ForceMeshUpdate();
+            if (seconds <= _soundThresholdSeconds && AudioManager.Instance != null)
+                AudioManager.Instance.PlayNightCountdownTick(urgent: seconds <= _urgentSoundThresholdSeconds);
         }
         _countdownText.raycastTarget = false;
         if (_moonIcon != null) _moonIcon.raycastTarget = false;

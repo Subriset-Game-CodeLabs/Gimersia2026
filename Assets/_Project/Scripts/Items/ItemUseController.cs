@@ -116,7 +116,7 @@ public sealed class ItemUseController : MonoBehaviour
                 bool used = _session.TryUseTeam(item);
                 if (used)
                 {
-                    AudioManager.Instance.PlayUiStartGame();
+                    AudioManager.Instance.PlayItemEffect(item.Effect);
                     PlayImpactBurst(item, new Vector2(Screen.width * 0.5f, Screen.height * 0.52f));
                     _bag.Close();
                     Cancel();
@@ -196,20 +196,23 @@ public sealed class ItemUseController : MonoBehaviour
 
         ItemDefinition usedItem = _session.SelectedItem;
         bool used;
+        Vector3 effectWorldPos;
         if (usedItem.Effect == ItemEffectType.InstantGrowth)
         {
             if (!_targetResolver.TryResolveTree(position, out TreeInteractable tree)) return;
+            effectWorldPos = tree.transform.position;
             used = _session.TryUseTree(tree, Time.frameCount);
         }
         else
         {
             if (!_targetResolver.TryResolve(position, out Vector3 point)) return;
+            effectWorldPos = point;
             used = _session.TryUse(point, Time.frameCount);
         }
 
         if (used)
         {
-            AudioManager.Instance.PlayUiStartGame();
+            AudioManager.Instance.PlayItemEffect(usedItem.Effect, effectWorldPos);
             PlayImpactBurst(usedItem, position);
             Cancel();
         }
