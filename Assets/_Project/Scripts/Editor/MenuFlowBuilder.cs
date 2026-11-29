@@ -900,7 +900,31 @@ public static class MenuFlowBuilder
             { "_pressedSprite", pressedSprite },
             { "_disabledSprite", disabledSprite },
         });
+        Vector2 hoverOffset = ComputeHoverContentOffset(defaultSprite, size.y);
+        if (hoverOffset != Vector2.zero)
+        {
+            SerializedObject btnSo = new SerializedObject(stateBtn);
+            SerializedProperty hoverProp = btnSo.FindProperty("_hoverContentOffset");
+            if (hoverProp != null)
+            {
+                hoverProp.vector2Value = hoverOffset;
+                btnSo.ApplyModifiedPropertiesWithoutUndo();
+            }
+        }
         return button;
+    }
+
+    private static Vector2 ComputeHoverContentOffset(Sprite defaultSprite, float buttonHeight)
+    {
+        if (defaultSprite == null || defaultSprite.rect.height <= 0f) return Vector2.zero;
+        string spriteName = defaultSprite.name;
+        float spritePixelOffsetY = 0f;
+        if (spriteName.Contains("Button_Wood_")) spritePixelOffsetY = -10f;
+        else if (spriteName.Contains("Button_Leaf_")) spritePixelOffsetY = -13f;
+        else if (spriteName.Contains("Button_Berry_")) spritePixelOffsetY = -16f;
+        return spritePixelOffsetY != 0f
+            ? new Vector2(0f, spritePixelOffsetY * (buttonHeight / defaultSprite.rect.height))
+            : Vector2.zero;
     }
 
     private static Button CreateIconButton(Transform parent, string name, Vector2 size,

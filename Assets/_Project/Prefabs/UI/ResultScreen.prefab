@@ -162,6 +162,7 @@ MonoBehaviour:
   _hoverSprite: {fileID: 21300000, guid: 6ffa2a7277b5d6d4cb0e1db1e8f5ef6c, type: 3}
   _pressedSprite: {fileID: 21300000, guid: aa88d1ee20383104ebbc08a4e1d38af3, type: 3}
   _disabledSprite: {fileID: 21300000, guid: 783043044627a2842b9fd388a598c0a5, type: 3}
+  _hoverContentOffset: {x: 0, y: -4.42105}
   _pressedContentOffset: {x: 0, y: -4}
   _disabledTint: {r: 0.7, g: 0.7, b: 0.7, a: 0.85}
 --- !u!1 &351876867631455476
@@ -901,6 +902,7 @@ MonoBehaviour:
   _hoverSprite: {fileID: 21300000, guid: 47264bdbef779cc41ae85a9524192b86, type: 3}
   _pressedSprite: {fileID: 21300000, guid: 18c32849af78c264881dcadf22e92750, type: 3}
   _disabledSprite: {fileID: 21300000, guid: 315e30683e779a246a686a2e33629535, type: 3}
+  _hoverContentOffset: {x: 0, y: -5.71728}
   _pressedContentOffset: {x: 0, y: -4}
   _disabledTint: {r: 0.7, g: 0.7, b: 0.7, a: 0.85}
 --- !u!1 &1770938201706626618
