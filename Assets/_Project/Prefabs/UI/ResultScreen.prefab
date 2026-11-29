@@ -162,6 +162,7 @@ MonoBehaviour:
   _hoverSprite: {fileID: 21300000, guid: 6ffa2a7277b5d6d4cb0e1db1e8f5ef6c, type: 3}
   _pressedSprite: {fileID: 21300000, guid: aa88d1ee20383104ebbc08a4e1d38af3, type: 3}
   _disabledSprite: {fileID: 21300000, guid: 783043044627a2842b9fd388a598c0a5, type: 3}
+  _hoverContentOffset: {x: 0, y: -4.42105}
   _pressedContentOffset: {x: 0, y: -4}
   _disabledTint: {r: 0.7, g: 0.7, b: 0.7, a: 0.85}
 --- !u!1 &351876867631455476
@@ -901,6 +902,7 @@ MonoBehaviour:
   _hoverSprite: {fileID: 21300000, guid: 47264bdbef779cc41ae85a9524192b86, type: 3}
   _pressedSprite: {fileID: 21300000, guid: 18c32849af78c264881dcadf22e92750, type: 3}
   _disabledSprite: {fileID: 21300000, guid: 315e30683e779a246a686a2e33629535, type: 3}
+  _hoverContentOffset: {x: 0, y: -5.71728}
   _pressedContentOffset: {x: 0, y: -4}
   _disabledTint: {r: 0.7, g: 0.7, b: 0.7, a: 0.85}
 --- !u!1 &1770938201706626618
@@ -1763,7 +1765,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: HUTAN BERHASIL BERTAHAN 7 MALAM!
+  m_text: THE FOREST SURVIVED ALL 7 NIGHTS!
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: dbff2b544d6cffe41aeb819d7b4de12c, type: 2}
   m_sharedMaterial: {fileID: -4255217627084835123, guid: dbff2b544d6cffe41aeb819d7b4de12c, type: 2}
@@ -2032,7 +2034,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: 'Waktu: 00:00'
+  m_text: 'Time: 00:00'
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 22fcfc462213f4748a4f03f229052dc5, type: 2}
   m_sharedMaterial: {fileID: 4625123518514183056, guid: 22fcfc462213f4748a4f03f229052dc5, type: 2}
@@ -2169,7 +2171,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: PILIH LEVEL
+  m_text: SELECT LEVEL
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: dbff2b544d6cffe41aeb819d7b4de12c, type: 2}
   m_sharedMaterial: {fileID: 2100000, guid: 14d7629d5528b724d848d75b0de826a0, type: 2}
@@ -2731,7 +2733,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: 'Pohon tersisa: 12'
+  m_text: 'Trees left: 12'
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 22fcfc462213f4748a4f03f229052dc5, type: 2}
   m_sharedMaterial: {fileID: 4625123518514183056, guid: 22fcfc462213f4748a4f03f229052dc5, type: 2}
@@ -2869,7 +2871,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: Kalian bekerja sama dengan hebat. Gotong royong menyelamatkan hutan!
+  m_text: Great teamwork! Together you saved the forest!
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 22fcfc462213f4748a4f03f229052dc5, type: 2}
   m_sharedMaterial: {fileID: 4625123518514183056, guid: 22fcfc462213f4748a4f03f229052dc5, type: 2}
@@ -3177,7 +3179,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: MENANG!
+  m_text: VICTORY!
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: dbff2b544d6cffe41aeb819d7b4de12c, type: 2}
   m_sharedMaterial: {fileID: 2100000, guid: 14d7629d5528b724d848d75b0de826a0, type: 2}

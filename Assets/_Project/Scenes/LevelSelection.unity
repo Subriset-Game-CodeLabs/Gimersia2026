@@ -349,7 +349,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: 7 Malam
+  m_text: 7 Nights
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 22fcfc462213f4748a4f03f229052dc5, type: 2}
   m_sharedMaterial: {fileID: 4625123518514183056, guid: 22fcfc462213f4748a4f03f229052dc5, type: 2}
@@ -797,7 +797,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!224 &182112019
 RectTransform:
   m_ObjectHideFlags: 0
@@ -857,7 +857,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: Rekor terbaik
+  m_text: Best record
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 22fcfc462213f4748a4f03f229052dc5, type: 2}
   m_sharedMaterial: {fileID: 4625123518514183056, guid: 22fcfc462213f4748a4f03f229052dc5, type: 2}
@@ -2633,7 +2633,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: Map lain akan terbuka setelah update
+  m_text: More maps will unlock in future updates
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 22fcfc462213f4748a4f03f229052dc5, type: 2}
   m_sharedMaterial: {fileID: 4625123518514183056, guid: 22fcfc462213f4748a4f03f229052dc5, type: 2}
@@ -3233,7 +3233,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!224 &532942208
 RectTransform:
   m_ObjectHideFlags: 0
@@ -3250,8 +3250,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: 0, y: -1}
-  m_SizeDelta: {x: -112, y: -22}
+  m_AnchoredPosition: {x: 0, y: 2}
+  m_SizeDelta: {x: -64, y: -16}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &532942209
 MonoBehaviour:
@@ -3273,7 +3273,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: PILIH LEVEL
+  m_text: SELECT LEVEL
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: dbff2b544d6cffe41aeb819d7b4de12c, type: 2}
   m_sharedMaterial: {fileID: 2100000, guid: 14d7629d5528b724d848d75b0de826a0, type: 2}
@@ -3811,7 +3811,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: HUTAN PINUS TUA
+  m_text: ANCIENT PINE FOREST
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: dbff2b544d6cffe41aeb819d7b4de12c, type: 2}
   m_sharedMaterial: {fileID: -4255217627084835123, guid: dbff2b544d6cffe41aeb819d7b4de12c, type: 2}
@@ -3975,7 +3975,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!224 &767064612
 RectTransform:
   m_ObjectHideFlags: 0
@@ -5426,7 +5426,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "\xB1 17 Menit"
+  m_text: "\xB1 17 Mins"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 22fcfc462213f4748a4f03f229052dc5, type: 2}
   m_sharedMaterial: {fileID: 4625123518514183056, guid: 22fcfc462213f4748a4f03f229052dc5, type: 2}
@@ -5823,7 +5823,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: 3 Spirit
+  m_text: 3 Spirits
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 22fcfc462213f4748a4f03f229052dc5, type: 2}
   m_sharedMaterial: {fileID: 4625123518514183056, guid: 22fcfc462213f4748a4f03f229052dc5, type: 2}
@@ -7851,125 +7851,125 @@ MonoBehaviour:
   - {fileID: 516881645}
   _levels:
   - BannerLabel: LEVEL 1
-    LevelTitle: HUTAN PINUS TUA
-    Description: Bersihkan 5 grid yang tercemar, tumbuhkan pohon elemen, lalu lindungi
-      hutan dari 7 gelombang monster bersama 3 Forest Spirit.
+    LevelTitle: ANCIENT PINE FOREST
+    Description: Cleanse 5 corrupted grids, grow elemental trees, and defend the
+      forest from 7 monster waves with 3 Forest Spirits.
     PreviewSprite: {fileID: 21300000, guid: 7f5f99c03735cb948aa11b18af1e6366, type: 3}
     Tags:
-    - 7 Malam
-    - "\xB1 17 Menit"
-    - 5 Grid
-    - 3 Spirit
+    - 7 Nights
+    - "\xB1 17 Mins"
+    - 5 Grids
+    - 3 Spirits
     SceneName: test_level
     Id: stage_01
     WinCoins: 300
     Unlocked: 1
   - BannerLabel: LEVEL 2
-    LevelTitle: MAP 2 (TERKUNCI)
-    Description: Map ini akan terbuka setelah update berikutnya.
+    LevelTitle: MAP 2 (LOCKED)
+    Description: This map will unlock in a future update.
     PreviewSprite: {fileID: 21300000, guid: 7f5f99c03735cb948aa11b18af1e6366, type: 3}
     Tags:
-    - Terkunci
+    - Locked
     SceneName: test_level
     Id: stage_02
     WinCoins: 120
     Unlocked: 0
   - BannerLabel: LEVEL 3
-    LevelTitle: MAP 3 (TERKUNCI)
-    Description: Map ini akan terbuka setelah update berikutnya.
+    LevelTitle: MAP 3 (LOCKED)
+    Description: This map will unlock in a future update.
     PreviewSprite: {fileID: 21300000, guid: 7f5f99c03735cb948aa11b18af1e6366, type: 3}
     Tags:
-    - Terkunci
+    - Locked
     SceneName: test_level
     Id: stage_03
     WinCoins: 0
     Unlocked: 0
   - BannerLabel: LEVEL 4
-    LevelTitle: MAP 4 (TERKUNCI)
-    Description: Map ini akan terbuka setelah update berikutnya.
+    LevelTitle: MAP 4 (LOCKED)
+    Description: This map will unlock in a future update.
     PreviewSprite: {fileID: 21300000, guid: 7f5f99c03735cb948aa11b18af1e6366, type: 3}
     Tags:
-    - Terkunci
+    - Locked
     SceneName: test_level
     Id: stage_04
     WinCoins: 0
     Unlocked: 0
   - BannerLabel: LEVEL 5
-    LevelTitle: MAP 5 (TERKUNCI)
-    Description: Map ini akan terbuka setelah update berikutnya.
+    LevelTitle: MAP 5 (LOCKED)
+    Description: This map will unlock in a future update.
     PreviewSprite: {fileID: 21300000, guid: 7f5f99c03735cb948aa11b18af1e6366, type: 3}
     Tags:
-    - Terkunci
+    - Locked
     SceneName: 
     Id: 
     WinCoins: 0
     Unlocked: 0
   - BannerLabel: LEVEL 6
-    LevelTitle: MAP 6 (TERKUNCI)
-    Description: Map ini akan terbuka setelah update berikutnya.
+    LevelTitle: MAP 6 (LOCKED)
+    Description: This map will unlock in a future update.
     PreviewSprite: {fileID: 21300000, guid: 7f5f99c03735cb948aa11b18af1e6366, type: 3}
     Tags:
-    - Terkunci
+    - Locked
     SceneName: 
     Id: 
     WinCoins: 0
     Unlocked: 0
   - BannerLabel: LEVEL 7
-    LevelTitle: MAP 7 (TERKUNCI)
-    Description: Map ini akan terbuka setelah update berikutnya.
+    LevelTitle: MAP 7 (LOCKED)
+    Description: This map will unlock in a future update.
     PreviewSprite: {fileID: 21300000, guid: 7f5f99c03735cb948aa11b18af1e6366, type: 3}
     Tags:
-    - Terkunci
+    - Locked
     SceneName: 
     Id: 
     WinCoins: 0
     Unlocked: 0
   - BannerLabel: LEVEL 8
-    LevelTitle: MAP 8 (TERKUNCI)
-    Description: Map ini akan terbuka setelah update berikutnya.
+    LevelTitle: MAP 8 (LOCKED)
+    Description: This map will unlock in a future update.
     PreviewSprite: {fileID: 21300000, guid: 7f5f99c03735cb948aa11b18af1e6366, type: 3}
     Tags:
-    - Terkunci
+    - Locked
     SceneName: 
     Id: 
     WinCoins: 0
     Unlocked: 0
   - BannerLabel: LEVEL 9
-    LevelTitle: MAP 9 (TERKUNCI)
-    Description: Map ini akan terbuka setelah update berikutnya.
+    LevelTitle: MAP 9 (LOCKED)
+    Description: This map will unlock in a future update.
     PreviewSprite: {fileID: 21300000, guid: 7f5f99c03735cb948aa11b18af1e6366, type: 3}
     Tags:
-    - Terkunci
+    - Locked
     SceneName: 
     Id: 
     WinCoins: 0
     Unlocked: 0
   - BannerLabel: LEVEL 10
-    LevelTitle: MAP 10 (TERKUNCI)
-    Description: Map ini akan terbuka setelah update berikutnya.
+    LevelTitle: MAP 10 (LOCKED)
+    Description: This map will unlock in a future update.
     PreviewSprite: {fileID: 21300000, guid: 7f5f99c03735cb948aa11b18af1e6366, type: 3}
     Tags:
-    - Terkunci
+    - Locked
     SceneName: 
     Id: 
     WinCoins: 0
     Unlocked: 0
   - BannerLabel: LEVEL 11
-    LevelTitle: MAP 11 (TERKUNCI)
-    Description: Map ini akan terbuka setelah update berikutnya.
+    LevelTitle: MAP 11 (LOCKED)
+    Description: This map will unlock in a future update.
     PreviewSprite: {fileID: 21300000, guid: 7f5f99c03735cb948aa11b18af1e6366, type: 3}
     Tags:
-    - Terkunci
+    - Locked
     SceneName: 
     Id: 
     WinCoins: 0
     Unlocked: 0
   - BannerLabel: LEVEL 12
-    LevelTitle: MAP 12 (TERKUNCI)
-    Description: Map ini akan terbuka setelah update berikutnya.
+    LevelTitle: MAP 12 (LOCKED)
+    Description: This map will unlock in a future update.
     PreviewSprite: {fileID: 21300000, guid: 7f5f99c03735cb948aa11b18af1e6366, type: 3}
     Tags:
-    - Terkunci
+    - Locked
     SceneName: 
     Id: 
     WinCoins: 0
@@ -9539,8 +9539,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: 0, y: -1}
-  m_SizeDelta: {x: -112, y: -22}
+  m_AnchoredPosition: {x: 0, y: 1}
+  m_SizeDelta: {x: -40, y: -12}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1682688593
 MonoBehaviour:
@@ -9562,7 +9562,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: DAFTAR MAP
+  m_text: MAP LIST
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: dbff2b544d6cffe41aeb819d7b4de12c, type: 2}
   m_sharedMaterial: {fileID: 2100000, guid: 14d7629d5528b724d848d75b0de826a0, type: 2}
@@ -10106,7 +10106,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!224 &1799218130
 RectTransform:
   m_ObjectHideFlags: 0
@@ -10124,8 +10124,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 1}
   m_AnchorMax: {x: 0.5, y: 1}
-  m_AnchoredPosition: {x: 14, y: 2}
-  m_SizeDelta: {x: 440, y: 108}
+  m_AnchoredPosition: {x: 0, y: -44}
+  m_SizeDelta: {x: 360, y: 74}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1799218131
 MonoBehaviour:
@@ -10134,7 +10134,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1799218129}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
   m_Name: 
@@ -10859,7 +10859,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: 5 Grid
+  m_text: 5 Grids
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 22fcfc462213f4748a4f03f229052dc5, type: 2}
   m_sharedMaterial: {fileID: 4625123518514183056, guid: 22fcfc462213f4748a4f03f229052dc5, type: 2}
@@ -11386,8 +11386,8 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: Bersihkan 5 grid yang tercemar, tumbuhkan pohon elemen, lalu lindungi hutan
-    dari 7 gelombang monster bersama 3 Forest Spirit.
+  m_text: Cleanse 5 corrupted grids, grow elemental trees, and defend the forest
+    from 7 monster waves with 3 Forest Spirits.
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 22fcfc462213f4748a4f03f229052dc5, type: 2}
   m_sharedMaterial: {fileID: 4625123518514183056, guid: 22fcfc462213f4748a4f03f229052dc5, type: 2}
