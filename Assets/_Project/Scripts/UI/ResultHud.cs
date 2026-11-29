@@ -77,7 +77,7 @@ public class ResultHud : MonoBehaviour
         if (_bannerImage != null)
             _bannerImage.sprite = won ? _winBannerSprite : _loseBannerSprite;
         if (_bannerLabel != null)
-            _bannerLabel.text = won ? "MENANG!" : "KALAH...";
+            _bannerLabel.text = won ? "VICTORY!" : "DEFEAT...";
 
         if (_winMascots != null) _winMascots.SetActive(won);
         if (_loseMascot != null) _loseMascot.SetActive(!won);
@@ -85,27 +85,27 @@ public class ResultHud : MonoBehaviour
         if (_label != null)
         {
             _label.text = won
-                ? $"HUTAN BERHASIL BERTAHAN {totalDays} MALAM!"
-                : "SEMUA POHON TELAH TUMBANG...";
+                ? $"THE FOREST SURVIVED ALL {totalDays} NIGHTS!"
+                : "ALL TREES HAVE FALLEN...";
         }
 
         if (_subtitle != null)
         {
             _subtitle.text = won
-                ? "Kalian bekerja sama dengan hebat. Gotong royong menyelamatkan hutan!"
-                : "Jangan menyerah! Coba ganti elemen pohon sesuai kelemahan musuh.";
+                ? "Great teamwork! Together you saved the forest!"
+                : "Don't give up! Try matching tree elements to enemy weaknesses.";
         }
 
         if (won)
         {
-            SetTag(_tag1Root, _tag1Text, $"Pohon tersisa: {aliveTrees}");
-            SetTag(_tag2Root, _tag2Text, $"Waktu: {FormatDuration(Time.timeSinceLevelLoad)}");
+            SetTag(_tag1Root, _tag1Text, $"Trees left: {aliveTrees}");
+            SetTag(_tag2Root, _tag2Text, $"Time: {FormatDuration(Time.timeSinceLevelLoad)}");
             SetTag(_tag3Root, _tag3Text, $"Wave {totalDays}/{totalDays}");
         }
         else
         {
-            SetTag(_tag1Root, _tag1Text, "Pohon tersisa: 0");
-            SetTag(_tag2Root, _tag2Text, $"Bertahan sampai Wave {currentDay}");
+            SetTag(_tag1Root, _tag1Text, "Trees left: 0");
+            SetTag(_tag2Root, _tag2Text, $"Survived to Wave {currentDay}");
             SetTag(_tag3Root, _tag3Text, null);
         }
 

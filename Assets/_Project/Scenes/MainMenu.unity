@@ -1401,7 +1401,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: NAMA ANGGOTA 1
+  m_text: MEMBER NAME 1
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: dbff2b544d6cffe41aeb819d7b4de12c, type: 2}
   m_sharedMaterial: {fileID: -4255217627084835123, guid: dbff2b544d6cffe41aeb819d7b4de12c, type: 2}
@@ -1696,7 +1696,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: NAMA ANGGOTA 5
+  m_text: MEMBER NAME 5
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: dbff2b544d6cffe41aeb819d7b4de12c, type: 2}
   m_sharedMaterial: {fileID: -4255217627084835123, guid: dbff2b544d6cffe41aeb819d7b4de12c, type: 2}
@@ -2014,7 +2014,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: NAMA ANGGOTA 3
+  m_text: MEMBER NAME 3
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: dbff2b544d6cffe41aeb819d7b4de12c, type: 2}
   m_sharedMaterial: {fileID: -4255217627084835123, guid: dbff2b544d6cffe41aeb819d7b4de12c, type: 2}
@@ -3637,7 +3637,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: NAMA ANGGOTA 4
+  m_text: MEMBER NAME 4
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: dbff2b544d6cffe41aeb819d7b4de12c, type: 2}
   m_sharedMaterial: {fileID: -4255217627084835123, guid: dbff2b544d6cffe41aeb819d7b4de12c, type: 2}
@@ -5918,7 +5918,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: NAMA ANGGOTA 2
+  m_text: MEMBER NAME 2
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: dbff2b544d6cffe41aeb819d7b4de12c, type: 2}
   m_sharedMaterial: {fileID: -4255217627084835123, guid: dbff2b544d6cffe41aeb819d7b4de12c, type: 2}

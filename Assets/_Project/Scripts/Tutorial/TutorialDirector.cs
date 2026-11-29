@@ -27,7 +27,7 @@ public class TutorialDirector : MonoBehaviour
     {
         public TutorialStepId stepId;
         public string stepCode = "1.1";
-        public string stepTitle = "Seleksi & Gerak 1 Spirit";
+        public string stepTitle = "Select & Move 1 Spirit";
 
         [Header("Bubble Chat Slot & Slide Movement")]
         public bool showBubbleChat = true;
@@ -777,7 +777,7 @@ public class TutorialDirector : MonoBehaviour
             {
                 stepId = TutorialStepId.Step_1_1_SelectAndMoveSingleSpirit,
                 stepCode = "1.1",
-                stepTitle = "Seleksi & Gerak 1 Spirit",
+                stepTitle = "Select & Move 1 Spirit",
                 slideFromPosition = new Vector2(-1430f, -330f),
                 slideToPosition = new Vector2(-521f, -330f),
                 bubbleMessage = "Welcome, Guardian! Each Spirit carries Fire, Water, or Lightning power. Left-Click a Spirit to select it, then Left-Click the ground to move."
@@ -786,7 +786,7 @@ public class TutorialDirector : MonoBehaviour
             {
                 stepId = TutorialStepId.Step_1_2_MultiSelectSpirits,
                 stepCode = "1.2",
-                stepTitle = "Multi-Select Spirit (Group)",
+                stepTitle = "Multi-Select Spirits (Group)",
                 slideFromPosition = new Vector2(-1430f, -330f),
                 slideToPosition = new Vector2(-521f, -330f),
                 bubbleMessage = "Command your Spirits together! Hold Left Shift + Left-Click on the other Spirits to group them (Right-Click anytime to deselect)."
@@ -795,7 +795,7 @@ public class TutorialDirector : MonoBehaviour
             {
                 stepId = TutorialStepId.Step_1_3a_CleanDirtyGridWithTeamwork,
                 stepCode = "1.3a",
-                stepTitle = "Membersihkan Grid Kotor (Teamwork)",
+                stepTitle = "Purify Corrupted Grid (Teamwork)",
                 slideFromPosition = new Vector2(-1430f, -330f),
                 slideToPosition = new Vector2(-521f, -330f),
                 bubbleMessage = "Corrupted tiles choke the island's life! Left-Click the polluted grid block—sending multiple Spirits together purifies it much faster!"
@@ -804,7 +804,7 @@ public class TutorialDirector : MonoBehaviour
             {
                 stepId = TutorialStepId.Step_1_3b_GrowInitialSprout,
                 stepCode = "1.3b",
-                stepTitle = "Menumbuhkan Tunas Awal",
+                stepTitle = "Grow Initial Sprout",
                 slideFromPosition = new Vector2(-1430f, -330f),
                 slideToPosition = new Vector2(-521f, -330f),
                 bubbleMessage = "A dormant sprout has emerged! Left-Click the young sprout to channel Spirit energy and help it grow."
@@ -813,7 +813,7 @@ public class TutorialDirector : MonoBehaviour
             {
                 stepId = TutorialStepId.Step_1_4_GrowTreeToCompleteAndCancelTip,
                 stepCode = "1.4",
-                stepTitle = "Pertumbuhan ke Complete & Cancel",
+                stepTitle = "Grow to Complete & Cancel",
                 slideFromPosition = new Vector2(-1430f, -330f),
                 slideToPosition = new Vector2(-521f, -330f),
                 bubbleMessage = "Keep channeling until the tree reaches the Complete stage! (Tip: Left-Click a selected Spirit again to cancel its current action)."
@@ -822,7 +822,7 @@ public class TutorialDirector : MonoBehaviour
             {
                 stepId = TutorialStepId.Step_1_5_ChooseTreeElement,
                 stepCode = "1.5",
-                stepTitle = "Memilih Elemen Pohon",
+                stepTitle = "Choose Tree Element",
                 slideFromPosition = new Vector2(-1430f, -330f),
                 slideToPosition = new Vector2(-521f, -330f),
                 bubbleMessage = "Your tree is fully grown! Left-Click the tree and choose an Element to awaken its turret and boost your Spirits' Element Power."
@@ -831,7 +831,7 @@ public class TutorialDirector : MonoBehaviour
             {
                 stepId = TutorialStepId.Step_1_6_Day1FreePreparation,
                 stepCode = "1.6",
-                stepTitle = "Persiapan Sisa Waktu Siang 1",
+                stepTitle = "Prepare with Remaining Daylight",
                 slideFromPosition = new Vector2(-1430f, -330f),
                 slideToPosition = new Vector2(-521f, -330f),
                 bubbleMessage = "Great job! Use the remaining daylight to cleanse nearby tiles and grow more trees before night falls."

@@ -7373,7 +7373,8 @@ MonoBehaviour:
   _hoverSprite: {fileID: 21300000, guid: 510c524d56cd36840a9bd5fbf236a329, type: 3}
   _pressedSprite: {fileID: 21300000, guid: 53ccf013573d9264aa80758015d3fe2e, type: 3}
   _disabledSprite: {fileID: 21300000, guid: 7fa3c6df30cff3a4d881172f13a751f3, type: 3}
-  _pressedContentOffset: {x: 0, y: -4}
+  _hoverContentOffset: {x: 0, y: 2.75}
+  _pressedContentOffset: {x: 0, y: -1.8}
   _disabledTint: {r: 0.7, g: 0.7, b: 0.7, a: 0.85}
 --- !u!1 &3000001213
 GameObject:
@@ -8875,7 +8876,8 @@ MonoBehaviour:
   _hoverSprite: {fileID: 21300000, guid: 510c524d56cd36840a9bd5fbf236a329, type: 3}
   _pressedSprite: {fileID: 21300000, guid: 53ccf013573d9264aa80758015d3fe2e, type: 3}
   _disabledSprite: {fileID: 21300000, guid: 7fa3c6df30cff3a4d881172f13a751f3, type: 3}
-  _pressedContentOffset: {x: 0, y: -4}
+  _hoverContentOffset: {x: 0, y: 3.24}
+  _pressedContentOffset: {x: 0, y: -2.1}
   _disabledTint: {r: 0.7, g: 0.7, b: 0.7, a: 0.85}
 --- !u!1 &3000001324
 GameObject:

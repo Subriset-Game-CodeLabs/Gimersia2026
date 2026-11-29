@@ -15,11 +15,11 @@ public class LevelSelection : MonoBehaviour
     public class LevelEntry
     {
         public string BannerLabel = "LEVEL 1";
-        public string LevelTitle = "HUTAN PINUS TUA";
+        public string LevelTitle = "ANCIENT PINE FOREST";
         [TextArea(2, 4)] public string Description =
-            "Bersihkan 5 grid yang tercemar, tumbuhkan pohon elemen, lalu lindungi hutan dari 7 gelombang monster bersama 3 Forest Spirit.";
+            "Cleanse 5 corrupted grids, grow elemental trees, and defend the forest from 7 monster waves with 3 Forest Spirits.";
         public Sprite PreviewSprite;
-        public string[] Tags = { "7 Malam", "± 17 Menit", "5 Grid", "3 Spirit" };
+        public string[] Tags = { "7 Nights", "± 17 Mins", "5 Grids", "3 Spirits" };
         public string SceneName = SceneFlow.GameplayScene;
         public string Id;
         // TODO(balance): configure a fixed reward per stage; zero until designed.

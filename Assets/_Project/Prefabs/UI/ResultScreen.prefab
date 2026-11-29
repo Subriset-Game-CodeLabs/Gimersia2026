@@ -1765,7 +1765,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: HUTAN BERHASIL BERTAHAN 7 MALAM!
+  m_text: THE FOREST SURVIVED ALL 7 NIGHTS!
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: dbff2b544d6cffe41aeb819d7b4de12c, type: 2}
   m_sharedMaterial: {fileID: -4255217627084835123, guid: dbff2b544d6cffe41aeb819d7b4de12c, type: 2}
@@ -2034,7 +2034,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: 'Waktu: 00:00'
+  m_text: 'Time: 00:00'
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 22fcfc462213f4748a4f03f229052dc5, type: 2}
   m_sharedMaterial: {fileID: 4625123518514183056, guid: 22fcfc462213f4748a4f03f229052dc5, type: 2}
@@ -2171,7 +2171,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: PILIH LEVEL
+  m_text: SELECT LEVEL
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: dbff2b544d6cffe41aeb819d7b4de12c, type: 2}
   m_sharedMaterial: {fileID: 2100000, guid: 14d7629d5528b724d848d75b0de826a0, type: 2}
@@ -2733,7 +2733,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: 'Pohon tersisa: 12'
+  m_text: 'Trees left: 12'
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 22fcfc462213f4748a4f03f229052dc5, type: 2}
   m_sharedMaterial: {fileID: 4625123518514183056, guid: 22fcfc462213f4748a4f03f229052dc5, type: 2}
@@ -2871,7 +2871,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: Kalian bekerja sama dengan hebat. Gotong royong menyelamatkan hutan!
+  m_text: Great teamwork! Together you saved the forest!
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 22fcfc462213f4748a4f03f229052dc5, type: 2}
   m_sharedMaterial: {fileID: 4625123518514183056, guid: 22fcfc462213f4748a4f03f229052dc5, type: 2}
@@ -3179,7 +3179,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: MENANG!
+  m_text: VICTORY!
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: dbff2b544d6cffe41aeb819d7b4de12c, type: 2}
   m_sharedMaterial: {fileID: 2100000, guid: 14d7629d5528b724d848d75b0de826a0, type: 2}

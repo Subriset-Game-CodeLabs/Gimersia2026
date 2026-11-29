@@ -10961,7 +10961,7 @@ MonoBehaviour:
   _steps:
   - stepId: 1
     stepCode: 1.1
-    stepTitle: Seleksi & Gerak 1 Spirit
+    stepTitle: Select & Move 1 Spirit
     showBubbleChat: 1
     customBubbleChatObject: {fileID: 1935493321}
     slideFromPosition: {x: -1430, y: -330}
@@ -10983,7 +10983,7 @@ MonoBehaviour:
         m_Calls: []
   - stepId: 2
     stepCode: 1.2
-    stepTitle: Multi-Select Spirit (Group)
+    stepTitle: Multi-Select Spirits (Group)
     showBubbleChat: 1
     customBubbleChatObject: {fileID: 1935493321}
     slideFromPosition: {x: -1430, y: -330}
@@ -11005,7 +11005,7 @@ MonoBehaviour:
         m_Calls: []
   - stepId: 3
     stepCode: 1.3a
-    stepTitle: Membersihkan Grid Kotor (Teamwork)
+    stepTitle: Purify Corrupted Grid (Teamwork)
     showBubbleChat: 1
     customBubbleChatObject: {fileID: 1935493321}
     slideFromPosition: {x: -1430, y: -330}
@@ -11027,7 +11027,7 @@ MonoBehaviour:
         m_Calls: []
   - stepId: 4
     stepCode: 1.3b
-    stepTitle: Menumbuhkan Tunas Awal
+    stepTitle: Grow Initial Sprout
     showBubbleChat: 1
     customBubbleChatObject: {fileID: 1935493321}
     slideFromPosition: {x: -1430, y: -330}
@@ -11049,7 +11049,7 @@ MonoBehaviour:
         m_Calls: []
   - stepId: 5
     stepCode: 1.4
-    stepTitle: Pertumbuhan ke Complete & Cancel
+    stepTitle: Grow to Complete & Cancel
     showBubbleChat: 1
     customBubbleChatObject: {fileID: 1935493321}
     slideFromPosition: {x: -1430, y: -330}
@@ -11071,7 +11071,7 @@ MonoBehaviour:
         m_Calls: []
   - stepId: 6
     stepCode: 1.5
-    stepTitle: Memilih Elemen Pohon
+    stepTitle: Choose Tree Element
     showBubbleChat: 1
     customBubbleChatObject: {fileID: 1935493321}
     slideFromPosition: {x: -1430, y: -330}
@@ -11093,7 +11093,7 @@ MonoBehaviour:
         m_Calls: []
   - stepId: 7
     stepCode: 1.6
-    stepTitle: Persiapan Sisa Waktu Siang 1
+    stepTitle: Prepare with Remaining Daylight
     showBubbleChat: 1
     customBubbleChatObject: {fileID: 1935493321}
     slideFromPosition: {x: -1430, y: -330}

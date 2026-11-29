@@ -251,8 +251,8 @@ public static class MenuFlowBuilder
         VerticalLayoutGroup vLayout = AddVertical(content, 44f, new RectOffset(0, 0, 12, 0));
         vLayout.childAlignment = TextAnchor.MiddleCenter;
 
-        musicSlider = CreateStyledSliderSection(content.transform, "MusicSection", "MUSIK", "Volume musik latar");
-        sfxSlider = CreateStyledSliderSection(content.transform, "SfxSection", "EFEK SUARA", "Volume SFX");
+        musicSlider = CreateStyledSliderSection(content.transform, "MusicSection", "MUSIC", "Background music volume");
+        sfxSlider = CreateStyledSliderSection(content.transform, "SfxSection", "SOUND EFFECTS", "SFX volume");
         return popup;
     }
 
@@ -330,9 +330,9 @@ public static class MenuFlowBuilder
             LoadSprite("Buttons/IconButton_Wood_Pressed_Blank.png"),
             LoadSprite("Icons/Icon_ArrowLeft.png"), new Vector2(46f, 42f));
 
-        // Top-center title banner ("PILIH LEVEL")
+        // Top-center title banner ("SELECT LEVEL")
         CreateBanner(canvas.transform, "HeaderBanner", LoadSprite("Panels/Banner_Wood_Blank.png"),
-            "PILIH LEVEL", new Vector2(430f, 106f), new Vector2(0.5f, 1f), new Vector2(0f, -66f), 44f);
+            "SELECT LEVEL", new Vector2(430f, 106f), new Vector2(0.5f, 1f), new Vector2(0f, -66f), 44f);
 
         // ---- Left Panel: Selected Level Info Board + START button below ----
         GameObject leftBoard = CreateUI("LevelInfoBoard", canvas.transform);
@@ -371,7 +371,7 @@ public static class MenuFlowBuilder
         Image previewImg = AddSpriteImage(previewGo, level1Preview, preserveAspect: true);
         previewImg.raycastTarget = false;
 
-        // Title + "Rekor terbaik" row
+        // Title + "Best record" row
         GameObject titleRow = CreateUI("TitleRow", leftContent.transform);
         AddLayout(titleRow, 686f, 68f);
         HorizontalLayoutGroup trLayout = titleRow.AddComponent<HorizontalLayoutGroup>();
@@ -380,7 +380,7 @@ public static class MenuFlowBuilder
         trLayout.childControlWidth = trLayout.childControlHeight = true;
         trLayout.childForceExpandWidth = trLayout.childForceExpandHeight = false;
 
-        TextMeshProUGUI levelTitle = CreateText(titleRow.transform, "LevelTitle", "HUTAN PINUS TUA", 34f,
+        TextMeshProUGUI levelTitle = CreateText(titleRow.transform, "LevelTitle", "ANCIENT PINE FOREST", 34f,
             BodyDarkText, _headingFont);
         levelTitle.alignment = TextAlignmentOptions.MidlineLeft;
         AddLayout(levelTitle.gameObject, 440f, 56f).flexibleWidth = 1f;
@@ -390,7 +390,7 @@ public static class MenuFlowBuilder
         VerticalLayoutGroup rcLayout = AddVertical(recordCol, 4f, new RectOffset(0, 0, 0, 0));
         rcLayout.childAlignment = TextAnchor.UpperCenter;
 
-        TextMeshProUGUI recordLbl = CreateText(recordCol.transform, "RecordLabel", "Rekor terbaik", 16f,
+        TextMeshProUGUI recordLbl = CreateText(recordCol.transform, "RecordLabel", "Best record", 16f,
             BodyMutedText, _bodyFont);
         AddLayout(recordLbl.gameObject, 170f, 22f);
 
@@ -417,12 +417,12 @@ public static class MenuFlowBuilder
 
         // Level description
         TextMeshProUGUI desc = CreateText(leftContent.transform, "Description",
-            "Bersihkan 5 grid yang tercemar, tumbuhkan pohon elemen, lalu lindungi hutan dari 7 gelombang monster bersama 3 Forest Spirit.",
+            "Cleanse 5 corrupted grids, grow elemental trees, and defend the forest from 7 monster waves with 3 Forest Spirits.",
             21f, BodyDarkText, _bodyFont);
         desc.alignment = TextAlignmentOptions.TopLeft;
         AddLayout(desc.gameObject, 686f, 64f);
 
-        // 4 Info Tags Row ("7 Malam", "± 17 Menit", "5 Grid", "3 Spirit")
+        // 4 Info Tags Row ("7 Nights", "± 17 Mins", "5 Grids", "3 Spirits")
         GameObject tagsRow = CreateUI("TagsRow", leftContent.transform);
         AddLayout(tagsRow, 686f, 48f);
         HorizontalLayoutGroup tagsLayout = tagsRow.AddComponent<HorizontalLayoutGroup>();
@@ -432,7 +432,7 @@ public static class MenuFlowBuilder
         tagsLayout.childForceExpandWidth = tagsLayout.childForceExpandHeight = false;
 
         Sprite tagSprite = LoadSprite("Panels/Tag_Blank.png");
-        string[] defaultTags = { "7 Malam", "± 17 Menit", "5 Grid", "3 Spirit" };
+        string[] defaultTags = { "7 Nights", "± 17 Mins", "5 Grids", "3 Spirits" };
         var tagLabels = new TMP_Text[defaultTags.Length];
         for (int t = 0; t < defaultTags.Length; t++)
             tagLabels[t] = CreateInfoTagPill(tagsRow.transform, $"Tag_{t + 1}", defaultTags[t], tagSprite, 19f, 44f, 18);
@@ -452,7 +452,7 @@ public static class MenuFlowBuilder
         rightBoardImg.raycastTarget = true;
 
         CreateBanner(rightBoard.transform, "MapListBanner", LoadSprite("Panels/Banner_Wood_Blank.png"),
-            "DAFTAR MAP", new Vector2(440f, 108f), new Vector2(0.5f, 1f), new Vector2(14f, 2f), 42f);
+            "MAP LIST", new Vector2(440f, 108f), new Vector2(0.5f, 1f), new Vector2(14f, 2f), 42f);
 
         GameObject mapArea = CreateUI("MapNodesArea", rightBoard.transform);
         Stretch(mapArea);
@@ -501,7 +501,7 @@ public static class MenuFlowBuilder
 
         // Bottom note inside MapListBoard
         TextMeshProUGUI mapNote = CreateText(rightBoard.transform, "UpdateNote",
-            "Map lain akan terbuka setelah update", 19f, BodyMutedText, _bodyFont);
+            "More maps will unlock in future updates", 19f, BodyMutedText, _bodyFont);
         RectTransform mnRect = (RectTransform)mapNote.transform;
         mnRect.anchorMin = mnRect.anchorMax = new Vector2(0.5f, 0f);
         mnRect.pivot = new Vector2(0.5f, 0.5f);
@@ -553,7 +553,7 @@ public static class MenuFlowBuilder
         Image boardImg = AddSpriteImage(board, LoadSprite("Panels/Board_M.png"), preserveAspect: false);
         boardImg.raycastTarget = true;
 
-        // Top ribbon banner (swaps between Leaf "MENANG!" and Berry "KALAH...")
+        // Top ribbon banner (swaps between Leaf "VICTORY!" and Berry "KALAH...")
         Sprite winBannerSprite = LoadSprite("Panels/Banner_Leaf_Blank.png");
         Sprite loseBannerSprite = LoadSprite("Panels/Banner_Berry_Blank.png");
         GameObject bannerGo = CreateUI("TitleBanner", board.transform);
@@ -565,7 +565,7 @@ public static class MenuFlowBuilder
         Image bannerImg = AddSpriteImage(bannerGo, winBannerSprite, preserveAspect: true);
         bannerImg.raycastTarget = false;
 
-        TextMeshProUGUI bannerLabel = CreateText(bannerGo.transform, "BannerTitle", "MENANG!", 46f,
+        TextMeshProUGUI bannerLabel = CreateText(bannerGo.transform, "BannerTitle", "VICTORY!", 46f,
             HeadingText, _headingFont, useHeadingOutline: true);
         Stretch(bannerLabel.gameObject);
         RectTransform blRect = (RectTransform)bannerLabel.transform;
@@ -614,11 +614,11 @@ public static class MenuFlowBuilder
 
         // Headline & encouraging subtitle
         TextMeshProUGUI title = CreateText(content.transform, "Headline",
-            "HUTAN BERHASIL BERTAHAN 7 MALAM!", 32f, BodyDarkText, _headingFont);
+            "THE FOREST SURVIVED ALL 7 NIGHTS!", 32f, BodyDarkText, _headingFont);
         AddLayout(title.gameObject, 680f, 44f);
 
         TextMeshProUGUI subtitle = CreateText(content.transform, "Subtitle",
-            "Kalian bekerja sama dengan hebat. Gotong royong menyelamatkan hutan!", 20f, BodyMutedText, _bodyFont);
+            "Great teamwork! Together you saved the forest!", 20f, BodyMutedText, _bodyFont);
         AddLayout(subtitle.gameObject, 620f, 52f);
 
         // Stat tags row (auto-sized Tag_Blank pills)
@@ -631,8 +631,8 @@ public static class MenuFlowBuilder
         statsLayout.childForceExpandWidth = statsLayout.childForceExpandHeight = false;
 
         Sprite tagSprite = LoadSprite("Panels/Tag_Blank.png");
-        TMP_Text tag1Text = CreateInfoTagPill(statsRow.transform, "Tag_Trees", "Pohon tersisa: 12", tagSprite, 19f, 44f, 20);
-        TMP_Text tag2Text = CreateInfoTagPill(statsRow.transform, "Tag_TimeOrWave", "Waktu: 00:00", tagSprite, 19f, 44f, 20);
+        TMP_Text tag1Text = CreateInfoTagPill(statsRow.transform, "Tag_Trees", "Trees left: 12", tagSprite, 19f, 44f, 20);
+        TMP_Text tag2Text = CreateInfoTagPill(statsRow.transform, "Tag_TimeOrWave", "Time: 00:00", tagSprite, 19f, 44f, 20);
         TMP_Text tag3Text = CreateInfoTagPill(statsRow.transform, "Tag_Wave", "Wave 7/7", tagSprite, 19f, 44f, 20);
 
         // Action buttons row (3-state Wood RESTART + 3-state Leaf PILIH LEVEL)
@@ -651,7 +651,7 @@ public static class MenuFlowBuilder
             LoadSprite("Buttons/Button_Wood_Pressed_Blank.png"),
             LoadSprite("Buttons/Button_Wood_Disabled_Blank.png"), 34f, useLayoutElement: true);
 
-        Button levelSelect = CreateActionButton(buttonsRow.transform, "LevelSelectButton", "PILIH LEVEL",
+        Button levelSelect = CreateActionButton(buttonsRow.transform, "LevelSelectButton", "SELECT LEVEL",
             new Vector2(268f, 84f), Vector2.zero,
             LoadSprite("Buttons/Button_Leaf_Default_Blank.png"),
             LoadSprite("Buttons/Button_Leaf_Hover_Blank.png"),
@@ -1497,18 +1497,18 @@ public static class MenuFlowBuilder
             SerializedProperty elem = levels.GetArrayElementAtIndex(i);
             bool isFirst = i == 0;
             elem.FindPropertyRelative("BannerLabel").stringValue = $"LEVEL {i + 1}";
-            elem.FindPropertyRelative("LevelTitle").stringValue = isFirst ? "HUTAN PINUS TUA" : $"MAP {i + 1} (TERKUNCI)";
+            elem.FindPropertyRelative("LevelTitle").stringValue = isFirst ? "ANCIENT PINE FOREST" : $"MAP {i + 1} (LOCKED)";
             elem.FindPropertyRelative("Description").stringValue = isFirst
-                ? "Bersihkan 5 grid yang tercemar, tumbuhkan pohon elemen, lalu lindungi hutan dari 7 gelombang monster bersama 3 Forest Spirit."
-                : "Map ini akan terbuka setelah update berikutnya.";
+                ? "Cleanse 5 corrupted grids, grow elemental trees, and defend the forest from 7 monster waves with 3 Forest Spirits."
+                : "This map will unlock in a future update.";
             elem.FindPropertyRelative("PreviewSprite").objectReferenceValue = level1Preview;
             elem.FindPropertyRelative("SceneName").stringValue = isFirst ? SceneFlow.GameplayScene : "";
             elem.FindPropertyRelative("Unlocked").boolValue = isFirst;
 
             SerializedProperty tags = elem.FindPropertyRelative("Tags");
             string[] values = isFirst
-                ? new[] { "7 Malam", "± 17 Menit", "5 Grid", "3 Spirit" }
-                : new[] { "Terkunci" };
+                ? new[] { "7 Nights", "± 17 Mins", "5 Grids", "3 Spirits" }
+                : new[] { "Locked" };
             tags.arraySize = values.Length;
             for (int t = 0; t < values.Length; t++)
                 tags.GetArrayElementAtIndex(t).stringValue = values[t];
