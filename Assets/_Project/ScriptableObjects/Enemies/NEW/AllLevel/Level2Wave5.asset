@@ -38,7 +38,7 @@ MonoBehaviour:
     - Skeleton_20
     _spawnPointId: 
     _count: 5
-    _spawnInterval: 9
+    _spawnInterval: 6
     _initialDelay: 0
   - _enemyDefinition: {fileID: 11400000, guid: 9bfede768b2d4df4680442878380d61b, type: 2}
     _enemyPrefab: {fileID: 1314879306631500610, guid: 1eb6b898445248b468d0fdca70af0f33, type: 3}
@@ -94,7 +94,7 @@ MonoBehaviour:
     _spawnPointId: 
     _count: 5
     _spawnInterval: 15
-    _initialDelay: 27
+    _initialDelay: 13.5
   - _enemyDefinition: {fileID: 11400000, guid: b61dde56f67e714459659e1f74521c8e, type: 2}
     _enemyPrefab: {fileID: 317441185378356274, guid: fb1a85c2ca0ae174db4da3207f352aef, type: 3}
     _spawnPointIds:
@@ -120,8 +120,8 @@ MonoBehaviour:
     - Spawn_Bat_20
     _spawnPointId: 
     _count: 5
-    _spawnInterval: 9
-    _initialDelay: 72
+    _spawnInterval: 6
+    _initialDelay: 36
   - _enemyDefinition: {fileID: 11400000, guid: 47ec2b7831f14c744a623247ff2dc6b6, type: 2}
     _enemyPrefab: {fileID: 7959222860272486927, guid: e3e3486eaf7068d43abd5e647cc182f8, type: 3}
     _spawnPointIds:
@@ -152,8 +152,8 @@ MonoBehaviour:
     - Monster_25
     _spawnPointId: 
     _count: 6
-    _spawnInterval: 8
-    _initialDelay: 108
+    _spawnInterval: 6
+    _initialDelay: 54
   - _enemyDefinition: {fileID: 11400000, guid: 25d2846d50547284e8b78aedaf5cfe68, type: 2}
     _enemyPrefab: {fileID: 4772325014094560857, guid: 4901e196761efb84fb4dfe87f397172b, type: 3}
     _spawnPointIds:
@@ -184,5 +184,5 @@ MonoBehaviour:
     - Monster_25
     _spawnPointId: 
     _count: 4
-    _spawnInterval: 8
-    _initialDelay: 140
+    _spawnInterval: 6
+    _initialDelay: 70

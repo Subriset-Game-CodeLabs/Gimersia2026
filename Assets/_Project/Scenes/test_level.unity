@@ -1494,6 +1494,8 @@ MonoBehaviour:
   _pointingHotspot: {x: 0, y: 0}
   _attackTexture: {fileID: 2800000, guid: c64222a3dd635804daae1aba3a3a7ec4, type: 3}
   _attackHotspot: {x: 0, y: 0}
+  _cursorImage: {fileID: 0}
+  _cursorSize: {x: 64, y: 64}
 --- !u!4 &249904512
 Transform:
   m_ObjectHideFlags: 0
@@ -3871,9 +3873,7 @@ MonoBehaviour:
   - _id: Spawn_Bat_20
     _point: {fileID: 1556074152}
   _waves:
-  - {fileID: 11400000, guid: 471b27e8ee6ba194fa10e4a6c833cd9d, type: 2}
-  - {fileID: 11400000, guid: 3d23077da0f92df4b8a4e2a185c8a108, type: 2}
-  - {fileID: 11400000, guid: d3b2c8731a6069446b202dc4a36f76e7, type: 2}
+  - {fileID: 11400000, guid: db34d5688933196419bee717b2468f2f, type: 2}
 --- !u!4 &538230579
 Transform:
   m_ObjectHideFlags: 0

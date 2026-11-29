@@ -66,5 +66,5 @@ MonoBehaviour:
     - Last_Worm_20
     _spawnPointId: 
     _count: 10
-    _spawnInterval: 15
+    _spawnInterval: 7.5
     _initialDelay: 0

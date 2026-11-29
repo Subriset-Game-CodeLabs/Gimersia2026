@@ -38,7 +38,7 @@ MonoBehaviour:
     - Skeleton_20
     _spawnPointId: 
     _count: 3
-    _spawnInterval: 9
+    _spawnInterval: 6
     _initialDelay: 0
   - _enemyDefinition: {fileID: 11400000, guid: b61dde56f67e714459659e1f74521c8e, type: 2}
     _enemyPrefab: {fileID: 317441185378356274, guid: fb1a85c2ca0ae174db4da3207f352aef, type: 3}
@@ -65,5 +65,5 @@ MonoBehaviour:
     - Spawn_Bat_20
     _spawnPointId: 
     _count: 3
-    _spawnInterval: 9
-    _initialDelay: 27
+    _spawnInterval: 6
+    _initialDelay: 13.5
