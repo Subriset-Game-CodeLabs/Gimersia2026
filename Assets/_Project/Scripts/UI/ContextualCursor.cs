@@ -19,14 +19,18 @@ public sealed class ContextualCursor : MonoBehaviour
     [SerializeField] private Texture2D _attackTexture;
     [SerializeField] private Vector2 _attackHotspot;
 
+    [Header("UI rendering (dedicated RawImage, no layout controller)")]
+    [SerializeField] private RawImage _cursorImage;
+    [Tooltip("Aspect-fit bounding box in Canvas units, not source texture pixels.")]
+    [SerializeField] private Vector2 _cursorSize = new Vector2(64f, 64f);
+
     private readonly List<RaycastResult> _uiHits = new List<RaycastResult>(16);
     private EventSystem _eventSystem;
     private PointerEventData _pointerData;
     private GameObject _uiObject;
     private Selectable _uiSelectable;
-    private Texture2D _appliedTexture;
-    private Vector2 _appliedHotspot;
-    private bool _hasApplied;
+    private bool _ownsCursor;
+    private bool _previousVisible;
     private bool _focused;
 
     private void Awake()
@@ -37,23 +41,35 @@ public sealed class ContextualCursor : MonoBehaviour
     private void OnEnable()
     {
         _focused = Application.isFocused;
-        _hasApplied = false;
+        _previousVisible = Cursor.visible;
+        if (_cursorImage != null)
+        {
+            _cursorImage.raycastTarget = false;
+            _cursorImage.enabled = false;
+        }
     }
 
     private void LateUpdate()
     {
-        if (!_focused) return;
-        SpiritClickSelector.PointerContext context = SpiritClickSelector.PointerContext.Normal;
         Mouse mouse = Mouse.current;
-        if (mouse != null)
+        if (!_focused || mouse == null || Cursor.lockState == CursorLockMode.Locked)
         {
-            Vector2 position = mouse.position.ReadValue();
-            if (TryGetUIContext(position, out bool usable))
-                context = usable ? SpiritClickSelector.PointerContext.Pointing : SpiritClickSelector.PointerContext.Normal;
-            else if (_worldInput != null)
-                context = _worldInput.GetPointerContext(position);
+            RestoreSystemCursor();
+            return;
         }
-        Apply(context);
+        Vector2 position = mouse.position.ReadValue();
+        if (!IsFinite(position.x) || !IsFinite(position.y) || position.x < 0f || position.y < 0f
+            || position.x >= Screen.width || position.y >= Screen.height)
+        {
+            RestoreSystemCursor();
+            return;
+        }
+        SpiritClickSelector.PointerContext context = SpiritClickSelector.PointerContext.Normal;
+        if (TryGetUIContext(position, out bool usable))
+            context = usable ? SpiritClickSelector.PointerContext.Pointing : SpiritClickSelector.PointerContext.Normal;
+        else if (_worldInput != null)
+            context = _worldInput.GetPointerContext(position);
+        Apply(context, position);
     }
 
     private bool TryGetUIContext(Vector2 position, out bool usable)
@@ -75,7 +91,8 @@ public sealed class ContextualCursor : MonoBehaviour
         for (int i = 0; i < _uiHits.Count; i++)
         {
             RaycastResult hit = _uiHits[i];
-            if (!(hit.module is GraphicRaycaster) || hit.gameObject == null) continue;
+            if (!(hit.module is GraphicRaycaster) || hit.gameObject == null
+                || (_cursorImage != null && hit.gameObject == _cursorImage.gameObject)) continue;
             // Only the front UI hit may point; inert overlays still mask the world.
             if (_uiObject != hit.gameObject)
             {
@@ -90,7 +107,7 @@ public sealed class ContextualCursor : MonoBehaviour
         return false;
     }
 
-    private void Apply(SpiritClickSelector.PointerContext context)
+    private void Apply(SpiritClickSelector.PointerContext context, Vector2 position)
     {
         Texture2D texture = _normalTexture;
         Vector2 hotspot = _normalHotspot;
@@ -104,12 +121,49 @@ public sealed class ContextualCursor : MonoBehaviour
             texture = _attackTexture;
             hotspot = _attackHotspot;
         }
-        hotspot = texture != null ? ClampHotspot(hotspot, texture) : Vector2.zero;
-        if (_hasApplied && _appliedTexture == texture && _appliedHotspot == hotspot) return;
-        Cursor.SetCursor(texture, hotspot, CursorMode.Auto);
-        _appliedTexture = texture;
-        _appliedHotspot = hotspot;
-        _hasApplied = true;
+        if (_cursorImage == null || !_cursorImage.gameObject.activeInHierarchy || texture == null
+            || texture.width <= 0 || texture.height <= 0
+            || !IsFinite(_cursorSize.x) || !IsFinite(_cursorSize.y) || _cursorSize.x <= 0f || _cursorSize.y <= 0f)
+        {
+            RestoreSystemCursor();
+            return;
+        }
+        Canvas canvas = _cursorImage.canvas;
+        RectTransform rect = _cursorImage.rectTransform;
+        RectTransform parent = rect.parent as RectTransform;
+        Canvas root = canvas != null ? canvas.rootCanvas : null;
+        if (root == null || !canvas.isActiveAndEnabled || !root.isActiveAndEnabled || parent == null
+            || root.renderMode == RenderMode.WorldSpace
+            || (root.renderMode == RenderMode.ScreenSpaceCamera && root.worldCamera == null))
+        {
+            RestoreSystemCursor();
+            return;
+        }
+        Camera camera = root.renderMode == RenderMode.ScreenSpaceOverlay ? null : root.worldCamera;
+        if (!RectTransformUtility.ScreenPointToLocalPointInRectangle(parent, position, camera, out Vector2 local))
+        {
+            RestoreSystemCursor();
+            return;
+        }
+        hotspot = ClampHotspot(hotspot, texture);
+        float scale = Mathf.Min(_cursorSize.x / texture.width, _cursorSize.y / texture.height);
+        // The pivot is the original pixel hotspot: resizing never moves the click point.
+        rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 0.5f);
+        rect.pivot = new Vector2(hotspot.x / texture.width, 1f - hotspot.y / texture.height);
+        rect.sizeDelta = new Vector2(texture.width * scale, texture.height * scale);
+        rect.localScale = Vector3.one;
+        rect.localEulerAngles = Vector3.zero;
+        rect.localPosition = new Vector3(local.x, local.y, 0f);
+        _cursorImage.raycastTarget = false;
+        if (_cursorImage.texture != texture) _cursorImage.texture = texture;
+        _cursorImage.enabled = true;
+        if (!_ownsCursor)
+        {
+            // Clear any native texture left by the previous renderer/script reload.
+            Cursor.SetCursor(null, Vector2.zero, CursorMode.Auto);
+            _ownsCursor = true;
+        }
+        Cursor.visible = false;
     }
 
     private static Vector2 ClampHotspot(Vector2 hotspot, Texture2D texture)
@@ -119,18 +173,20 @@ public sealed class ContextualCursor : MonoBehaviour
         return new Vector2(Mathf.Clamp(x, 0f, texture.width - 1), Mathf.Clamp(y, 0f, texture.height - 1));
     }
 
+    private static bool IsFinite(float value) => !float.IsNaN(value) && !float.IsInfinity(value);
+
     private void RestoreSystemCursor()
     {
-        if (!_hasApplied) return;
-        Cursor.SetCursor(null, Vector2.zero, CursorMode.Auto);
-        _hasApplied = false;
+        if (_cursorImage != null) _cursorImage.enabled = false;
+        if (!_ownsCursor) return;
+        Cursor.visible = _previousVisible;
+        _ownsCursor = false;
     }
 
     private void OnApplicationFocus(bool focused)
     {
         _focused = focused;
         if (!focused) RestoreSystemCursor();
-        else _hasApplied = false;
     }
 
     private void OnDisable() => RestoreSystemCursor();

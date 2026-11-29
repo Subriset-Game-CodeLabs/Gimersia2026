@@ -1615,6 +1615,8 @@ MonoBehaviour:
   _pointingHotspot: {x: 0, y: 0}
   _attackTexture: {fileID: 2800000, guid: c64222a3dd635804daae1aba3a3a7ec4, type: 3}
   _attackHotspot: {x: 0, y: 0}
+  _cursorImage: {fileID: 0}
+  _cursorSize: {x: 64, y: 64}
 --- !u!4 &249904512
 Transform:
   m_ObjectHideFlags: 0
@@ -2892,6 +2894,8 @@ MonoBehaviour:
   _countdownText: {fileID: 1765600973}
   _moonIcon: {fileID: 863224513}
   _warningThresholdSeconds: 15
+  _soundThresholdSeconds: 5
+  _urgentSoundThresholdSeconds: 5
   _countdownFormat: '{0}'
   _pulseNumbers: 1
   _pulseMaxScale: 1.2
@@ -5041,6 +5045,103 @@ Transform:
   m_Children: []
   m_Father: {fileID: 64992780}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1001 &670349801
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 3431976412081692485, guid: ec4eb7a25bc150844a66bc5e6093d48e, type: 3}
+      propertyPath: m_Pivot.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3431976412081692485, guid: ec4eb7a25bc150844a66bc5e6093d48e, type: 3}
+      propertyPath: m_Pivot.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3431976412081692485, guid: ec4eb7a25bc150844a66bc5e6093d48e, type: 3}
+      propertyPath: m_AnchorMax.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3431976412081692485, guid: ec4eb7a25bc150844a66bc5e6093d48e, type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3431976412081692485, guid: ec4eb7a25bc150844a66bc5e6093d48e, type: 3}
+      propertyPath: m_AnchorMin.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3431976412081692485, guid: ec4eb7a25bc150844a66bc5e6093d48e, type: 3}
+      propertyPath: m_AnchorMin.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3431976412081692485, guid: ec4eb7a25bc150844a66bc5e6093d48e, type: 3}
+      propertyPath: m_SizeDelta.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3431976412081692485, guid: ec4eb7a25bc150844a66bc5e6093d48e, type: 3}
+      propertyPath: m_SizeDelta.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3431976412081692485, guid: ec4eb7a25bc150844a66bc5e6093d48e, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3431976412081692485, guid: ec4eb7a25bc150844a66bc5e6093d48e, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3431976412081692485, guid: ec4eb7a25bc150844a66bc5e6093d48e, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3431976412081692485, guid: ec4eb7a25bc150844a66bc5e6093d48e, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 3431976412081692485, guid: ec4eb7a25bc150844a66bc5e6093d48e, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3431976412081692485, guid: ec4eb7a25bc150844a66bc5e6093d48e, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3431976412081692485, guid: ec4eb7a25bc150844a66bc5e6093d48e, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3431976412081692485, guid: ec4eb7a25bc150844a66bc5e6093d48e, type: 3}
+      propertyPath: m_AnchoredPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3431976412081692485, guid: ec4eb7a25bc150844a66bc5e6093d48e, type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3431976412081692485, guid: ec4eb7a25bc150844a66bc5e6093d48e, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3431976412081692485, guid: ec4eb7a25bc150844a66bc5e6093d48e, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3431976412081692485, guid: ec4eb7a25bc150844a66bc5e6093d48e, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4788004127829876136, guid: ec4eb7a25bc150844a66bc5e6093d48e, type: 3}
+      propertyPath: m_Name
+      value: CursorCanvas
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: ec4eb7a25bc150844a66bc5e6093d48e, type: 3}
 --- !u!1 &712625454
 GameObject:
   m_ObjectHideFlags: 0
@@ -11236,6 +11337,11 @@ MonoBehaviour:
   _dialogueController: {fileID: 0}
   _worldMarkerIndicator: {fileID: 1100397230}
   _hudHighlightRing: {fileID: 1367258167}
+  _defaultImageBoardRoot: {fileID: 0}
+  _defaultImageBoardDisplayImage: {fileID: 0}
+  _defaultImageBoardNextButton: {fileID: 0}
+  _defaultImageBoardNextButtonText: {fileID: 0}
+  _imageBoardFadeDuration: 0.35
   _hudCanvas: {fileID: 838127541}
   _alwaysInteractableHudObjects:
   - {fileID: 1950000096}
@@ -11267,6 +11373,24 @@ MonoBehaviour:
   - stepId: 1
     stepCode: 1.1
     stepTitle: Select & Move 1 Spirit
+    beforeBubbleBoard:
+      enabled: 0
+      customBoardObject: {fileID: 0}
+      customDisplayImage: {fileID: 0}
+      customNextButton: {fileID: 0}
+      customNextButtonText: {fileID: 0}
+      pages: []
+      nextPageButtonLabel: Next
+      finishBoardButtonLabel: Got It
+    afterBubbleBoard:
+      enabled: 0
+      customBoardObject: {fileID: 0}
+      customDisplayImage: {fileID: 0}
+      customNextButton: {fileID: 0}
+      customNextButtonText: {fileID: 0}
+      pages: []
+      nextPageButtonLabel: Next
+      finishBoardButtonLabel: Got It
     showBubbleChat: 1
     customBubbleChatObject: {fileID: 1935493321}
     slideFromPosition: {x: -1430, y: -330}
@@ -11289,6 +11413,24 @@ MonoBehaviour:
   - stepId: 2
     stepCode: 1.2
     stepTitle: Multi-Select Spirits (Group)
+    beforeBubbleBoard:
+      enabled: 0
+      customBoardObject: {fileID: 0}
+      customDisplayImage: {fileID: 0}
+      customNextButton: {fileID: 0}
+      customNextButtonText: {fileID: 0}
+      pages: []
+      nextPageButtonLabel: Next
+      finishBoardButtonLabel: Got It
+    afterBubbleBoard:
+      enabled: 0
+      customBoardObject: {fileID: 0}
+      customDisplayImage: {fileID: 0}
+      customNextButton: {fileID: 0}
+      customNextButtonText: {fileID: 0}
+      pages: []
+      nextPageButtonLabel: Next
+      finishBoardButtonLabel: Got It
     showBubbleChat: 1
     customBubbleChatObject: {fileID: 1935493321}
     slideFromPosition: {x: -1430, y: -330}
@@ -11311,6 +11453,24 @@ MonoBehaviour:
   - stepId: 3
     stepCode: 1.3a
     stepTitle: Purify Corrupted Grid (Teamwork)
+    beforeBubbleBoard:
+      enabled: 0
+      customBoardObject: {fileID: 0}
+      customDisplayImage: {fileID: 0}
+      customNextButton: {fileID: 0}
+      customNextButtonText: {fileID: 0}
+      pages: []
+      nextPageButtonLabel: Next
+      finishBoardButtonLabel: Got It
+    afterBubbleBoard:
+      enabled: 0
+      customBoardObject: {fileID: 0}
+      customDisplayImage: {fileID: 0}
+      customNextButton: {fileID: 0}
+      customNextButtonText: {fileID: 0}
+      pages: []
+      nextPageButtonLabel: Next
+      finishBoardButtonLabel: Got It
     showBubbleChat: 1
     customBubbleChatObject: {fileID: 1935493321}
     slideFromPosition: {x: -1430, y: -330}
@@ -11333,6 +11493,24 @@ MonoBehaviour:
   - stepId: 4
     stepCode: 1.3b
     stepTitle: Grow Initial Sprout
+    beforeBubbleBoard:
+      enabled: 0
+      customBoardObject: {fileID: 0}
+      customDisplayImage: {fileID: 0}
+      customNextButton: {fileID: 0}
+      customNextButtonText: {fileID: 0}
+      pages: []
+      nextPageButtonLabel: Next
+      finishBoardButtonLabel: Got It
+    afterBubbleBoard:
+      enabled: 0
+      customBoardObject: {fileID: 0}
+      customDisplayImage: {fileID: 0}
+      customNextButton: {fileID: 0}
+      customNextButtonText: {fileID: 0}
+      pages: []
+      nextPageButtonLabel: Next
+      finishBoardButtonLabel: Got It
     showBubbleChat: 1
     customBubbleChatObject: {fileID: 1935493321}
     slideFromPosition: {x: -1430, y: -330}
@@ -11355,6 +11533,24 @@ MonoBehaviour:
   - stepId: 5
     stepCode: 1.4
     stepTitle: Grow to Complete & Cancel
+    beforeBubbleBoard:
+      enabled: 0
+      customBoardObject: {fileID: 0}
+      customDisplayImage: {fileID: 0}
+      customNextButton: {fileID: 0}
+      customNextButtonText: {fileID: 0}
+      pages: []
+      nextPageButtonLabel: Next
+      finishBoardButtonLabel: Got It
+    afterBubbleBoard:
+      enabled: 0
+      customBoardObject: {fileID: 0}
+      customDisplayImage: {fileID: 0}
+      customNextButton: {fileID: 0}
+      customNextButtonText: {fileID: 0}
+      pages: []
+      nextPageButtonLabel: Next
+      finishBoardButtonLabel: Got It
     showBubbleChat: 1
     customBubbleChatObject: {fileID: 1935493321}
     slideFromPosition: {x: -1430, y: -330}
@@ -11377,6 +11573,24 @@ MonoBehaviour:
   - stepId: 6
     stepCode: 1.5
     stepTitle: Choose Tree Element
+    beforeBubbleBoard:
+      enabled: 0
+      customBoardObject: {fileID: 0}
+      customDisplayImage: {fileID: 0}
+      customNextButton: {fileID: 0}
+      customNextButtonText: {fileID: 0}
+      pages: []
+      nextPageButtonLabel: Next
+      finishBoardButtonLabel: Got It
+    afterBubbleBoard:
+      enabled: 0
+      customBoardObject: {fileID: 0}
+      customDisplayImage: {fileID: 0}
+      customNextButton: {fileID: 0}
+      customNextButtonText: {fileID: 0}
+      pages: []
+      nextPageButtonLabel: Next
+      finishBoardButtonLabel: Got It
     showBubbleChat: 1
     customBubbleChatObject: {fileID: 1935493321}
     slideFromPosition: {x: -1430, y: -330}
@@ -11399,6 +11613,24 @@ MonoBehaviour:
   - stepId: 7
     stepCode: 1.6
     stepTitle: Prepare with Remaining Daylight
+    beforeBubbleBoard:
+      enabled: 0
+      customBoardObject: {fileID: 0}
+      customDisplayImage: {fileID: 0}
+      customNextButton: {fileID: 0}
+      customNextButtonText: {fileID: 0}
+      pages: []
+      nextPageButtonLabel: Next
+      finishBoardButtonLabel: Got It
+    afterBubbleBoard:
+      enabled: 0
+      customBoardObject: {fileID: 0}
+      customDisplayImage: {fileID: 0}
+      customNextButton: {fileID: 0}
+      customNextButtonText: {fileID: 0}
+      pages: []
+      nextPageButtonLabel: Next
+      finishBoardButtonLabel: Got It
     showBubbleChat: 1
     customBubbleChatObject: {fileID: 1935493321}
     slideFromPosition: {x: -1430, y: -330}
@@ -11421,6 +11653,24 @@ MonoBehaviour:
   - stepId: 8
     stepCode: 2.1
     stepTitle: Elemental Weakness & Menyerang Musuh
+    beforeBubbleBoard:
+      enabled: 0
+      customBoardObject: {fileID: 0}
+      customDisplayImage: {fileID: 0}
+      customNextButton: {fileID: 0}
+      customNextButtonText: {fileID: 0}
+      pages: []
+      nextPageButtonLabel: Next
+      finishBoardButtonLabel: Got It
+    afterBubbleBoard:
+      enabled: 0
+      customBoardObject: {fileID: 0}
+      customDisplayImage: {fileID: 0}
+      customNextButton: {fileID: 0}
+      customNextButtonText: {fileID: 0}
+      pages: []
+      nextPageButtonLabel: Next
+      finishBoardButtonLabel: Got It
     showBubbleChat: 1
     customBubbleChatObject: {fileID: 1935493321}
     slideFromPosition: {x: -1430, y: -330}
@@ -11444,6 +11694,24 @@ MonoBehaviour:
   - stepId: 9
     stepCode: 2.2
     stepTitle: Pertahanan Pohon Elemen & Tree Healing
+    beforeBubbleBoard:
+      enabled: 0
+      customBoardObject: {fileID: 0}
+      customDisplayImage: {fileID: 0}
+      customNextButton: {fileID: 0}
+      customNextButtonText: {fileID: 0}
+      pages: []
+      nextPageButtonLabel: Next
+      finishBoardButtonLabel: Got It
+    afterBubbleBoard:
+      enabled: 0
+      customBoardObject: {fileID: 0}
+      customDisplayImage: {fileID: 0}
+      customNextButton: {fileID: 0}
+      customNextButtonText: {fileID: 0}
+      pages: []
+      nextPageButtonLabel: Next
+      finishBoardButtonLabel: Got It
     showBubbleChat: 1
     customBubbleChatObject: {fileID: 1935493321}
     slideFromPosition: {x: -1430, y: -330}
@@ -11465,6 +11733,24 @@ MonoBehaviour:
   - stepId: 10
     stepCode: 2.3
     stepTitle: Syarat Bertahan Hidup (Win/Lose)
+    beforeBubbleBoard:
+      enabled: 0
+      customBoardObject: {fileID: 0}
+      customDisplayImage: {fileID: 0}
+      customNextButton: {fileID: 0}
+      customNextButtonText: {fileID: 0}
+      pages: []
+      nextPageButtonLabel: Next
+      finishBoardButtonLabel: Got It
+    afterBubbleBoard:
+      enabled: 0
+      customBoardObject: {fileID: 0}
+      customDisplayImage: {fileID: 0}
+      customNextButton: {fileID: 0}
+      customNextButtonText: {fileID: 0}
+      pages: []
+      nextPageButtonLabel: Next
+      finishBoardButtonLabel: Got It
     showBubbleChat: 1
     customBubbleChatObject: {fileID: 1935493321}
     slideFromPosition: {x: -1430, y: -330}
@@ -11488,6 +11774,24 @@ MonoBehaviour:
   - stepId: 11
     stepCode: 2.4
     stepTitle: Pemilihan Roguelite Blessing Card
+    beforeBubbleBoard:
+      enabled: 0
+      customBoardObject: {fileID: 0}
+      customDisplayImage: {fileID: 0}
+      customNextButton: {fileID: 0}
+      customNextButtonText: {fileID: 0}
+      pages: []
+      nextPageButtonLabel: Next
+      finishBoardButtonLabel: Got It
+    afterBubbleBoard:
+      enabled: 0
+      customBoardObject: {fileID: 0}
+      customDisplayImage: {fileID: 0}
+      customNextButton: {fileID: 0}
+      customNextButtonText: {fileID: 0}
+      pages: []
+      nextPageButtonLabel: Next
+      finishBoardButtonLabel: Got It
     showBubbleChat: 1
     customBubbleChatObject: {fileID: 1935493321}
     slideFromPosition: {x: -1430, y: -330}
@@ -11510,6 +11814,24 @@ MonoBehaviour:
   - stepId: 12
     stepCode: 5.1
     stepTitle: Pelepasan Pemain (Free Play Mode)
+    beforeBubbleBoard:
+      enabled: 0
+      customBoardObject: {fileID: 0}
+      customDisplayImage: {fileID: 0}
+      customNextButton: {fileID: 0}
+      customNextButtonText: {fileID: 0}
+      pages: []
+      nextPageButtonLabel: Next
+      finishBoardButtonLabel: Got It
+    afterBubbleBoard:
+      enabled: 0
+      customBoardObject: {fileID: 0}
+      customDisplayImage: {fileID: 0}
+      customNextButton: {fileID: 0}
+      customNextButtonText: {fileID: 0}
+      pages: []
+      nextPageButtonLabel: Next
+      finishBoardButtonLabel: Got It
     showBubbleChat: 1
     customBubbleChatObject: {fileID: 1935493321}
     slideFromPosition: {x: -1430, y: -330}
@@ -11533,6 +11855,24 @@ MonoBehaviour:
   - stepId: 13
     stepCode: 5.2
     stepTitle: Victory Condition (Level Tutorial Selesai)
+    beforeBubbleBoard:
+      enabled: 0
+      customBoardObject: {fileID: 0}
+      customDisplayImage: {fileID: 0}
+      customNextButton: {fileID: 0}
+      customNextButtonText: {fileID: 0}
+      pages: []
+      nextPageButtonLabel: Next
+      finishBoardButtonLabel: Got It
+    afterBubbleBoard:
+      enabled: 0
+      customBoardObject: {fileID: 0}
+      customDisplayImage: {fileID: 0}
+      customNextButton: {fileID: 0}
+      customNextButtonText: {fileID: 0}
+      pages: []
+      nextPageButtonLabel: Next
+      finishBoardButtonLabel: Got It
     showBubbleChat: 1
     customBubbleChatObject: {fileID: 1935493321}
     slideFromPosition: {x: -1430, y: -330}
@@ -25409,3 +25749,4 @@ SceneRoots:
   - {fileID: 1876337977}
   - {fileID: 1100397234}
   - {fileID: 871321070}
+  - {fileID: 670349801}

@@ -14,7 +14,7 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/_Project/Scenes/Hakim_playground.unity
     guid: 46707dc7f0e93154a9d738d45429f7fb
-  - enabled: 1
+  - enabled: 0
     path: Assets/_Project/Scenes/SampleScene.unity
     guid: 99c9720ab356a0642a771bea13969a05
   - enabled: 1
@@ -23,5 +23,17 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/_Project/Scenes/test_level.unity
     guid: cfe3e53f49fe66c4292ea6339898d76d
+  - enabled: 1
+    path: Assets/_Project/Scenes/Tutorial_Level.unity
+    guid: 203c13894339102489045186be59008e
+  - enabled: 1
+    path: Assets/_Project/Scenes/Level1.unity
+    guid: 6ddcc65f0cf82b84cacecb2d5e74e2e8
+  - enabled: 1
+    path: Assets/_Project/Scenes/Level2.unity
+    guid: 3f5d7eb443729d44186ed1586cf65053
+  - enabled: 1
+    path: Assets/_Project/Scenes/Level3.unity
+    guid: f213ac94818d79c49854f0b60be46122
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
