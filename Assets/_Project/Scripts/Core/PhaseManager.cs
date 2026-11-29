@@ -20,7 +20,7 @@ public class PhaseManager : MonoBehaviour
     public GameplayInputGate InputGate { get; } = new GameplayInputGate();
     public bool GameplayInputAllowed => GameplayPhaseAllowsInput && !InputGate.IsBlocked(Time.frameCount);
     // Item UI checks the phase without rejecting the input lock it owns itself.
-    public bool GameplayPhaseAllowsInput => !IslandSpawner.IsIntroInProgress
+    public bool GameplayPhaseAllowsInput => !SceneFlow.GameplayTransitionBlocksInput && !IslandSpawner.IsIntroInProgress
         && (CurrentPhase == PhaseType.Day || CurrentPhase == PhaseType.Night)
         && Time.frameCount > _inputBlockedFrame && (_results == null || _results.IsPlaying);
     internal bool SimulationAllowed => _results == null || _results.AllowsSimulation;
@@ -102,6 +102,7 @@ public class PhaseManager : MonoBehaviour
 
     private void Update()
     {
+        if (SceneFlow.IsGameplayLoading) return;
         if (!IsRunPlaying) return;
         // Tahan permulaan Day 1 hingga seluruh rangkaian intro pulau & Spirit selesai
         if (IslandSpawner.IsIntroInProgress) return;

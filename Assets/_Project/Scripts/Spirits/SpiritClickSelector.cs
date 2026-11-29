@@ -54,12 +54,14 @@ public class SpiritClickSelector : MonoBehaviour
         }
     }
 
-    // Cursor feedback and commands use the same nearest-hit query, including blockers.
+    // Cursor feedback and commands share tree-only piercing while a spirit is selected.
     private bool TryGetPointerHit(Vector2 screenPosition, out RaycastHit hit)
     {
         hit = default;
-        return _camera != null && Physics.Raycast(_camera.ScreenPointToRay(screenPosition), out hit,
-            _maxDistance, _clickLayers & Physics.DefaultRaycastLayers, QueryTriggerInteraction.Collide);
+        bool canAttack = _selection != null && _selection.Selected.Count > 0;
+        return _camera != null && EnemyHoverSelector.TryGetTargetHit(
+            _camera.ScreenPointToRay(screenPosition), _maxDistance,
+            _clickLayers & Physics.DefaultRaycastLayers, canAttack, 0f, out hit);
     }
 
     public PointerContext GetPointerContext(Vector2 screenPosition)

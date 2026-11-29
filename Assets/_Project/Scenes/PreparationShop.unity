@@ -448,6 +448,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PreparationShopController
   _config: {fileID: 11400000, guid: 8a3c24aa724fb6441a5a9fa5fee3bcf2, type: 2}
+  _loadingScreenPrefab: {fileID: 1962159274713696602, guid: b5ba6506d15a303438b80af728904902, type: 3}
   _cards:
   - {fileID: 3000001014}
   - {fileID: 3000001048}

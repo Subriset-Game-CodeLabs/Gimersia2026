@@ -100,13 +100,14 @@ public class IntroCloudCameraDirector : MonoBehaviour
         }
     }
 
-    private void Start()
+    private IEnumerator Start()
     {
         if (!_playOpeningSequence)
         {
+            while (SceneFlow.IsGameplayLoading) yield return null;
             IsOpeningFinished = true;
             SetHudVisibility(1f, interactable: true);
-            return;
+            yield break;
         }
 
         _cameraRig.EnsureFramed();
@@ -117,6 +118,8 @@ public class IntroCloudCameraDirector : MonoBehaviour
         _camera.orthographicSize = Mathf.Max(_startOrthoSize, targetSize);
         transform.position = targetPos + Vector3.up * _startCraneHeightOffset;
 
+        // Prepare the camera under cover, but do not animate clouds unseen behind the overlay.
+        while (SceneFlow.IsGameplayLoading) yield return null;
         SetupCloudPlayableGraph();
         StartCoroutine(RunOpeningSequenceRoutine(targetPos, targetSize));
     }

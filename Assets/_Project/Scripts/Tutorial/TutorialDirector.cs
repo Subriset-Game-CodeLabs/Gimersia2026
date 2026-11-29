@@ -387,7 +387,7 @@ public class TutorialDirector : MonoBehaviour
         SetPhaseTimerPaused(true);
         ApplyHudLockState();
 
-        while (IslandSpawner.IsIntroInProgress)
+        while (SceneFlow.IsGameplayLoading || IslandSpawner.IsIntroInProgress)
             yield return null;
 
         while (SpiritController.RegisteredSpirits.Count == 0)

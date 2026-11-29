@@ -15,6 +15,7 @@ public sealed class PreparationShopController : MonoBehaviour
     private static readonly Color TagBrown = new Color(0.55f, 0.38f, 0.22f, 1f);
 
     [SerializeField] private PreparationShopConfig _config;
+    [SerializeField] private LoadingScreen _loadingScreenPrefab;
     [SerializeField] private ShopItemCardUI[] _cards = Array.Empty<ShopItemCardUI>();
     [SerializeField] private Button _backButton;
     [SerializeField] private Button _startButton;
@@ -236,7 +237,7 @@ public sealed class PreparationShopController : MonoBehaviour
             return;
         }
         AudioManager.Instance.PlayUiStartGame();
-        SceneFlow.Load(stage.SceneName);
+        SceneFlow.LoadGameplay(stage.SceneName, _loadingScreenPrefab);
     }
 
     private void ShowError(string error)

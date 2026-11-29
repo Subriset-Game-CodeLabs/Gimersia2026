@@ -8,12 +8,21 @@ public static class SceneFlow
     public const string LevelSelectionScene = "LevelSelection";
     public const string PreparationShopScene = "PreparationShop";
     public static bool IsLoading { get; private set; }
+    public static bool IsGameplayLoading { get; private set; }
+    private static int _gameplayReleasedFrame = -1;
+    public static bool GameplayTransitionBlocksInput => IsGameplayLoading || Time.frameCount <= _gameplayReleasedFrame;
     public static event System.Action OnLoadingChanged;
     private static bool _openLevelSelectionOnArrival;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     private static void ResetLoading()
-    { IsLoading = false; OnLoadingChanged = null; _openLevelSelectionOnArrival = false; }
+    {
+        IsLoading = false;
+        IsGameplayLoading = false;
+        _gameplayReleasedFrame = -1;
+        OnLoadingChanged = null;
+        _openLevelSelectionOnArrival = false;
+    }
     // TODO: point this at the final gameplay scene once it replaces the playground.
     public const string GameplayScene = "Hakim_playground";
 
@@ -29,6 +38,62 @@ public static class SceneFlow
     }
 
     public static void Load(string sceneName) => Load(sceneName, openLevelSelection: false);
+
+    // Gameplay entry only. Menus, result Back and Retry keep their existing routing.
+    public static void LoadGameplay(string sceneName, LoadingScreen loadingScreenPrefab)
+    {
+        if (IsLoading) return;
+        if (!Application.CanStreamedLevelBeLoaded(sceneName))
+        {
+            Debug.LogError($"[SceneFlow] Gameplay scene '{sceneName}' is not in the active Build Profile.");
+            return;
+        }
+        if (loadingScreenPrefab == null)
+        {
+            Debug.LogError("[SceneFlow] Assign the LoadingScreen prefab before entering gameplay.");
+            return;
+        }
+        if (!loadingScreenPrefab.TryValidate(out string error))
+        {
+            Debug.LogError("[SceneFlow] LoadingScreen prefab: " + error);
+            return;
+        }
+        if (!ShopRuntime.TryCheckpoint()) return;
+
+        float previousTimeScale = Time.timeScale;
+        bool completed = false;
+        LoadingScreen instance = null;
+        System.Action<bool> finish = succeeded =>
+        {
+            if (completed) return;
+            completed = true;
+            IsGameplayLoading = false;
+            IsLoading = false;
+            _gameplayReleasedFrame = Time.frameCount;
+            Time.timeScale = succeeded ? 1f : previousTimeScale;
+            OnLoadingChanged?.Invoke();
+        };
+        IsLoading = true;
+        IsGameplayLoading = true;
+        _openLevelSelectionOnArrival = false;
+        try
+        {
+            Time.timeScale = 1f;
+            OnLoadingChanged?.Invoke();
+            instance = Object.Instantiate(loadingScreenPrefab);
+            if (!instance.Begin(sceneName, finish))
+            {
+                finish(false);
+                Object.Destroy(instance.gameObject);
+            }
+        }
+        catch (System.Exception exception)
+        {
+            if (instance != null) Object.Destroy(instance.gameObject);
+            finish(false);
+            Debug.LogError("Gameplay loading transition failed: " + exception.Message);
+        }
+    }
 
     private static void Load(string sceneName, bool openLevelSelection)
     {

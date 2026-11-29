@@ -898,11 +898,10 @@ MonoBehaviour:
   - {x: -0.65, y: 1.85, z: 0}
   - {x: 0, y: 2.25, z: 0.25}
   - {x: 0.65, y: 1.85, z: 0}
-  _projectilePower: 10
-  _fireInterval: 1.6
+  _projectilePower: 3
+  _fireInterval: 3.5
   _defenseRange: 7.5
   _projectileScale: 1
-  _underAttackMemoryDuration: 3.5
   _enableDowngradeShot: 1
   _neutralDowngradeProjectilePrefab: {fileID: 5453607566418548200, guid: 55b649725a774114db9df67c415a2b1f, type: 3}
   _downgradeSpawnPoint: {fileID: 7248248469070322090}
