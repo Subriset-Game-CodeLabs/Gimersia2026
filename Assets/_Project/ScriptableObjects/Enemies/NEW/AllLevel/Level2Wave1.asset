@@ -66,4 +66,4 @@ MonoBehaviour:
     _spawnPointId: 
     _count: 3
     _spawnInterval: 6
-    _initialDelay: 13.5
+    _initialDelay: 6.75

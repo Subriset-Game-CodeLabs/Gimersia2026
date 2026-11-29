@@ -10710,7 +10710,7 @@ MonoBehaviour:
     SceneName: Level1
     Id: stage_02
     WinCoins: 350
-    Unlocked: 0
+    Unlocked: 1
     FlowSettings: {fileID: 11400000, guid: 25a856f420a16d04b8aa81c7acfa5a3e, type: 2}
   - BannerLabel: LEVEL 3
     LevelTitle: The Withering Wilds

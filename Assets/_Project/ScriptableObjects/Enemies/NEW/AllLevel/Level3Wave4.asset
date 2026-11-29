@@ -94,7 +94,7 @@ MonoBehaviour:
     _spawnPointId: 
     _count: 3
     _spawnInterval: 15
-    _initialDelay: 13.5
+    _initialDelay: 6.75
   - _enemyDefinition: {fileID: 11400000, guid: b61dde56f67e714459659e1f74521c8e, type: 2}
     _enemyPrefab: {fileID: 317441185378356274, guid: fb1a85c2ca0ae174db4da3207f352aef, type: 3}
     _spawnPointIds:
@@ -121,7 +121,7 @@ MonoBehaviour:
     _spawnPointId: 
     _count: 4
     _spawnInterval: 6
-    _initialDelay: 36
+    _initialDelay: 9
   - _enemyDefinition: {fileID: 11400000, guid: 47ec2b7831f14c744a623247ff2dc6b6, type: 2}
     _enemyPrefab: {fileID: 7959222860272486927, guid: e3e3486eaf7068d43abd5e647cc182f8, type: 3}
     _spawnPointIds:
@@ -153,7 +153,7 @@ MonoBehaviour:
     _spawnPointId: 
     _count: 4
     _spawnInterval: 6
-    _initialDelay: 54
+    _initialDelay: 13.5
   - _enemyDefinition: {fileID: 11400000, guid: 25d2846d50547284e8b78aedaf5cfe68, type: 2}
     _enemyPrefab: {fileID: 4772325014094560857, guid: 4901e196761efb84fb4dfe87f397172b, type: 3}
     _spawnPointIds:
@@ -185,4 +185,4 @@ MonoBehaviour:
     _spawnPointId: 
     _count: 4
     _spawnInterval: 6
-    _initialDelay: 70
+    _initialDelay: 17.5
