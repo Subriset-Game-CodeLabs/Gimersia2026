@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: TestBat
   m_EditorClassIdentifier: Assembly-CSharp::EnemyWaveDefinition
   _groups:
-  - _enemyDefinition: {fileID: 11400000, guid: 5c88748d0a078f8458bfe79a36d863f4, type: 2}
+  - _enemyDefinition: {fileID: 11400000, guid: b61dde56f67e714459659e1f74521c8e, type: 2}
     _enemyPrefab: {fileID: 317441185378356274, guid: fb1a85c2ca0ae174db4da3207f352aef, type: 3}
     _spawnPointIds:
     - Spawn_Bat_1
