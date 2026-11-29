@@ -15,10 +15,10 @@ MonoBehaviour:
   _blocks:
   - _id: 1
     _startState: 0
-    _viewPrefab: {fileID: 5182603957607029715, guid: 28647a05a7d6730458b2378a7c80319b, type: 3}
+    _viewPrefab: {fileID: 1489590913498016431, guid: a17007c7b74cf6c41b00b2700b6144d1, type: 3}
   - _id: 2
     _startState: 1
-    _viewPrefab: {fileID: 7609970977643960186, guid: 4fdb8e6762a40d0419a5791746ff1a63, type: 3}
+    _viewPrefab: {fileID: 3499291604332137471, guid: 17ce898ef33f94d4fa9df949280b03e2, type: 3}
   - _id: 3
     _startState: 0
-    _viewPrefab: {fileID: 7297955703187549045, guid: 0c9c32d651d4b174ea934bf57e72359b, type: 3}
+    _viewPrefab: {fileID: 1194906697898414683, guid: 00c3604fcc33e3742b1f76f38608ed9d, type: 3}

@@ -3871,11 +3871,9 @@ MonoBehaviour:
   - _id: Spawn_Bat_20
     _point: {fileID: 1556074152}
   _waves:
-  - {fileID: 11400000, guid: a5cd256ed91d1ea4ca01b9c1d6ac64f7, type: 2}
-  - {fileID: 11400000, guid: 85734fcb23351c142be8ffa8978140dd, type: 2}
-  - {fileID: 11400000, guid: 1bcb60b3935e56b4a836ddf8b5a95eeb, type: 2}
-  - {fileID: 11400000, guid: 1613cc1acb828b74e9f4bd841a0545ff, type: 2}
-  - {fileID: 11400000, guid: 0a203cbabdacafa479f888aca2264ba8, type: 2}
+  - {fileID: 11400000, guid: 471b27e8ee6ba194fa10e4a6c833cd9d, type: 2}
+  - {fileID: 11400000, guid: 3d23077da0f92df4b8a4e2a185c8a108, type: 2}
+  - {fileID: 11400000, guid: d3b2c8731a6069446b202dc4a36f76e7, type: 2}
 --- !u!4 &538230579
 Transform:
   m_ObjectHideFlags: 0
@@ -10420,7 +10418,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ad9cb48ca65dfb046b18fcb4603658ca, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PhaseManager
-  _settings: {fileID: 11400000, guid: cab747a05d6201e4296e8368bf4a18a6, type: 2}
+  _settings: {fileID: 11400000, guid: 789a78d9d37786243bf7b7f845542f90, type: 2}
   _rewards: {fileID: 2109000005}
   _results: {fileID: 782771560}
   _dayTransition: {fileID: 190922452}
@@ -11233,7 +11231,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 891db75065a8c9e47bfcac126c6158fe, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::IslandSpawner
-  _definition: {fileID: 11400000, guid: a243e76e6d7b180489a9a602329123f3, type: 2}
+  _definition: {fileID: 11400000, guid: 95bf98829b73fb04193ec8f8f3bbfe45, type: 2}
   _blocksParent: {fileID: 1261826051}
   _playIntroSequence: 1
   _tileStartDepth: 2.4
