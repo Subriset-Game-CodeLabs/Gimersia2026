@@ -2590,9 +2590,9 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 4051892260695360467}
   - {fileID: 1923329045748859061}
   - {fileID: 5857942881486467703}
+  - {fileID: 4051892260695360467}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &511287310103279963
@@ -2633,6 +2633,22 @@ MonoBehaviour:
   - {fileID: 1660384648252431049}
   - {fileID: 8948616115433054932}
   - {fileID: 9000746687644647051}
+  - {fileID: 8794497750898208019}
+  - {fileID: 5514569009355483666}
+  - {fileID: 5097989824045477909}
+  - {fileID: 1567627250394639461}
+  - {fileID: 2910271190719774323}
+  - {fileID: 6713733026935581061}
+  - {fileID: 8234223136684251042}
+  - {fileID: 6476339294255850149}
+  - {fileID: 6311330296580509933}
+  - {fileID: 7458438193282124263}
+  - {fileID: 6988282193865901013}
+  - {fileID: 2464946831232397136}
+  - {fileID: 2279204307254218652}
+  - {fileID: 6935496023214697480}
+  - {fileID: 6416237753819758681}
+  - {fileID: 2761292833883946528}
   _startClean: 0
   _spiritSpawnAnchor: {fileID: 0}
   _spiritSpawnPoints: []
@@ -12498,8 +12514,8 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 8.3742695, y: 2.0954723, z: 8.3999}
-  m_Center: {x: -9.846624, y: -0.995883, z: -0.42691803}
+  m_Size: {x: 8.3742695, y: 2.0954723, z: 16.451633}
+  m_Center: {x: -9.846624, y: -0.995883, z: -4.4527845}
 --- !u!1 &6686316478422733046
 GameObject:
   m_ObjectHideFlags: 0

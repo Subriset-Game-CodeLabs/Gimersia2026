@@ -2745,8 +2745,8 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 8.400661, y: 2.0954723, z: 16.367664}
-  m_Center: {x: -7.522064, y: -0.995883, z: -4.704342}
+  m_Size: {x: 16.433022, y: 2.0954723, z: 8.026181}
+  m_Center: {x: -11.538244, y: -0.995883, z: -0.53360033}
 --- !u!1 &1364532294768087956
 GameObject:
   m_ObjectHideFlags: 0
@@ -8312,30 +8312,30 @@ MonoBehaviour:
   - {fileID: 3447937234329365379}
   - {fileID: 2067339656867406456}
   - {fileID: 3949542485442603239}
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
   - {fileID: 3410707445674173564}
   - {fileID: 425523274341979522}
   - {fileID: 2964619031295420213}
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
   - {fileID: 3033558301691357643}
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
   - {fileID: 2730049981567653702}
   - {fileID: 3085144381291664841}
   - {fileID: 5971455895582887643}
   - {fileID: 4415693679635422657}
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
+  - {fileID: 6452383705953223509}
+  - {fileID: 6905627400749482449}
+  - {fileID: 7972204238441438176}
+  - {fileID: 8463384145598303452}
+  - {fileID: 2225802364498560511}
+  - {fileID: 4829440909631084377}
+  - {fileID: 304884846637432108}
+  - {fileID: 3326054430428041034}
+  - {fileID: 2174465451685396475}
+  - {fileID: 8380304061351763514}
+  - {fileID: 6710546025823167184}
+  - {fileID: 5355916910352711997}
+  - {fileID: 8699787602986930352}
+  - {fileID: 286742057242581364}
+  - {fileID: 4173037364836756133}
+  - {fileID: 4235850932690775872}
   _startClean: 0
   _spiritSpawnAnchor: {fileID: 0}
   _spiritSpawnPoints: []

@@ -472,7 +472,7 @@ Transform:
   m_GameObject: {fileID: 935884325978766180}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -14.77, y: 0.49, z: 0.46}
+  m_LocalPosition: {x: -12.82, y: 0.49, z: 0.46}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -1956,10 +1956,7 @@ MonoBehaviour:
   - {fileID: 4058619960874771019}
   _cleaningPoint: {fileID: 484062655123678188}
   _dirtyVisualsRoot: {fileID: 5266945534924306531}
-  _dirtyStageGroups:
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
+  _dirtyStageGroups: []
   _groundRenderers:
   - {fileID: 4307968251481576437}
   - {fileID: 5947012603823147624}
@@ -1993,9 +1990,12 @@ MonoBehaviour:
   - {fileID: 8246415511513575773}
   - {fileID: 2809532885038999803}
   - {fileID: 6832544066566761084}
-  _startClean: 0
-  _spiritSpawnAnchor: {fileID: 0}
-  _spiritSpawnPoints: []
+  _startClean: 1
+  _spiritSpawnAnchor: {fileID: 6113702960215654417}
+  _spiritSpawnPoints:
+  - {fileID: 1820712820494632168}
+  - {fileID: 459099214194461985}
+  - {fileID: 459099214194461985}
   _dirtyStageClearPopScale: 1.18
   _dirtyStageClearDuration: 0.28
   _dirtyStageClearSpinAngle: 14
@@ -3202,8 +3202,8 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 8.089607, y: 2.0954723, z: 16.362038}
-  m_Center: {x: -7.7025833, y: -0.995883, z: -4.4079876}
+  m_Size: {x: 8.089607, y: 2.0954723, z: 8.366811}
+  m_Center: {x: -7.7025833, y: -0.995883, z: -0.41037273}
 --- !u!1 &5719156270873952423
 GameObject:
   m_ObjectHideFlags: 0

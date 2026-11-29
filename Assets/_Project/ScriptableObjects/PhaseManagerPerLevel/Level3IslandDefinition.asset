@@ -1,0 +1,36 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 81a0cc56a10ef9348b30a486decd853e, type: 3}
+  m_Name: Level3IslandDefinition
+  m_EditorClassIdentifier: Assembly-CSharp::IslandDefinition
+  _blocks:
+  - _id: 1
+    _startState: 1
+    _viewPrefab: {fileID: 1940499281075857483, guid: 3a3a75e4523563f47bf07a7ac1838251, type: 3}
+  - _id: 2
+    _startState: 0
+    _viewPrefab: {fileID: 511287310103279963, guid: 9730a3524f1e5c641852d8be0b916791, type: 3}
+  - _id: 3
+    _startState: 0
+    _viewPrefab: {fileID: 8866032972092111873, guid: 5cb65b4486533654698a7b9ab5618b2a, type: 3}
+  - _id: 4
+    _startState: 0
+    _viewPrefab: {fileID: 6027275863272643953, guid: 6e5343aac0b6a6c4695cafb6d79d863f, type: 3}
+  - _id: 5
+    _startState: 0
+    _viewPrefab: {fileID: 2336348227479045552, guid: b251360bdf5007b46a476a96510f713b, type: 3}
+  - _id: 6
+    _startState: 0
+    _viewPrefab: {fileID: 2379514505734432763, guid: 64d5ec4948c119e4dbb02ed30b0eb515, type: 3}
+  - _id: 7
+    _startState: 0
+    _viewPrefab: {fileID: 823154247439390529, guid: fa397a4d3adcd46449b9c6636fbf8d60, type: 3}

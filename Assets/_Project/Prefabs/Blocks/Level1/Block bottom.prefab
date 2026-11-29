@@ -42382,6 +42382,7 @@ GameObject:
   - component: {fileID: 1210101216983161347}
   - component: {fileID: 8574221864753051862}
   - component: {fileID: 5825908869844245978}
+  - component: {fileID: 3581836216299185287}
   m_Layer: 0
   m_Name: BlockTile
   m_TagString: Untagged
@@ -42526,6 +42527,27 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 8.364412, y: 2.1336546, z: 7.986308}
   m_Center: {x: -15.841567, y: -0.9976151, z: 5.5022902}
+--- !u!65 &3581836216299185287
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8828770157166220105}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 1
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 16.364386, y: 2.1336546, z: 8.239897}
+  m_Center: {x: -11.84158, y: -0.9976151, z: 13.629056}
 --- !u!1 &8838513160501114893
 GameObject:
   m_ObjectHideFlags: 0

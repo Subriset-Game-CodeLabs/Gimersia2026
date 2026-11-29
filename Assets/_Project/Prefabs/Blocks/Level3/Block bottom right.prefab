@@ -1897,9 +1897,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BlockView
   _tileRenderer: {fileID: 0}
-  _tileCollider: {fileID: 8599924891679809908}
+  _tileCollider: {fileID: 0}
   _tileColliders:
-  - {fileID: 8599924891679809908}
   - {fileID: 211597973103405653}
   _cleaningPoint: {fileID: 5763598918519026683}
   _dirtyVisualsRoot: {fileID: 7917749896676569854}
@@ -3243,7 +3242,6 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 2645906489049613135}
-  - component: {fileID: 8599924891679809908}
   - component: {fileID: 211597973103405653}
   m_Layer: 0
   m_Name: BlockTile
@@ -3283,27 +3281,6 @@ Transform:
   - {fileID: 1386856556598498155}
   m_Father: {fileID: 8350760737177545898}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!65 &8599924891679809908
-BoxCollider:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2965439167055360313}
-  m_Material: {fileID: 0}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_LayerOverridePriority: 0
-  m_IsTrigger: 1
-  m_ProvidesContacts: 0
-  m_Enabled: 1
-  serializedVersion: 3
-  m_Size: {x: 16.397476, y: 2.0954723, z: 8.410213}
-  m_Center: {x: -11.83066, y: -0.995883, z: -2.7274628}
 --- !u!65 &211597973103405653
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -3323,8 +3300,8 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 8.364412, y: 2.1336546, z: 7.986308}
-  m_Center: {x: -15.841567, y: -0.9976151, z: 5.5022902}
+  m_Size: {x: 8.364412, y: 2.1336546, z: 8.497115}
+  m_Center: {x: -15.841567, y: -0.9976151, z: -2.7403064}
 --- !u!1 &3072903807223895172
 GameObject:
   m_ObjectHideFlags: 0
